@@ -1,12 +1,10 @@
-/*
-This component is the main calendar component that contains the calendar grid and navigation buttons.
-It is used in the CalendarPage and in GameCalendar.
+/* MAIN CALENDAR COMPONENT 
 
-It contains:
-  - the calendar grid and navigation buttons. 
-  - the logic for displaying the current week and month
-  - logic for for navigating between weeks and months. 
-  - handles the display of the calendar widget on desktop and mobile views.
+Structure:
+|-Calendar: navigation between weeks/months, calendar container
+ |--CalendarContainer: container for the grid + select all and change slots state
+   |--CalendarGrid: grid with slots + select od drag
+    |--TimeSlotBtn: button for each slot + handle click
 */
 
 import React from "react";

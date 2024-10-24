@@ -1,13 +1,3 @@
-/*
-This component is the calendar container that contains the calendar grid and the logic for handling the state of the hour slots.
-
-It contains:
-  - the calendar grid that displays the availability of a user for a week.
-  - the logic for handling the state of the hour slots.
-  - the logic for handling the select all functionality.
-  - the logic for displaying the mobile and desktop versions of the calendar.
-*/
-
 import React, { useState, useEffect } from "react";
 import { updateHourStateInLocalStorage } from "@/lib/utils/localStorageUtils";
 import { startOfWeek, format } from "date-fns";

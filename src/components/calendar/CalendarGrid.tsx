@@ -1,11 +1,3 @@
-/*
-This is the calendar grid that displays the availability of a user / team for a week.
-
-It contains:
-  - the calendar grid that displays the availability of a user for a week.
-  - the logic for handling the state of the hour slots.
-*/
-
 "use client";
 import TimeSlotBtn from "./TimeSlotBtn";
 import DayButton from "../buttons/DayButton"; // for mobile
