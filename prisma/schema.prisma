@@ -86,27 +86,40 @@ model PasswordResetToken {
 }
 
 model Team {
-  id          Int           @id @default(autoincrement())
-  teamName    String        // Team name
-  image       String        // Team image URL or file path
-  createdAt   DateTime      @default(now()) // Timestamp for when the team is created
-  updatedAt   DateTime      @updatedAt      // Automatically update when the record is modified
-  gameSessions GameSession[]  // Add this to establish the relation to GameSession
-  teamUsers    TeamUser[]    // Relation to TeamUser to track players in the team
+  id           Int           @id @default(autoincrement())
+  teamName     String        
+  image        String        
+  createdAt    DateTime      @default(now()) 
+  updatedAt    DateTime      @updatedAt      
+  gameSessions GameSession[] 
+  teamUsers    TeamUser[]    
 }
 
 model GameSession {
   id              Int      @id @default(autoincrement())
-  gameName        String   // The name of the game
-  gameId          Int      // Game ID to match the external source
-  backgroundImage String?  // URL for the game's background image
-  genres          String[] // List of game genres (as an array of strings)
-  platforms       String[] // List of platforms (as an array of strings)
-  rating          Float?   // Game rating
-  team            Team     @relation(fields: [teamId], references: [id])
+  gameName        String   
+  gameId          Int      
+  backgroundImage String?  
+  genres          String[] 
+  platforms       String[] 
+  rating          Float?   
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)  // Specify cascade delete here
   teamId          Int
   createdAt       DateTime @default(now())
 }
+
+model TeamUser {
+  id        Int      @id @default(autoincrement())
+  teamId    Int
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)  // Specify cascade delete here
+  status    String   @default("pending") 
+  createdAt DateTime @default(now())     
+
+  @@unique([teamId, userId]) 
+}
+
 
 model favouritedGame {
   id        Int      @id @default(autoincrement())
@@ -120,16 +133,4 @@ model favouritedGame {
   favouritedAt DateTime @default(now()) // Timestamp when the game was favourited
 
   user      User     @relation(fields: [userId], references: [id]) // Relation to the user
-}
-
-model TeamUser {
-  id        Int      @id @default(autoincrement())
-  teamId    Int
-  userId    String
-  user      User     @relation(fields: [userId], references: [id])
-  team      Team     @relation(fields: [teamId], references: [id])
-  status    String   @default("pending") // Status field to track if player is pending or confirmed
-  createdAt DateTime @default(now())     // Timestamp for when the player was added to the team
-
-  @@unique([teamId, userId]) // Ensure that each player can only be added to a team once
 }

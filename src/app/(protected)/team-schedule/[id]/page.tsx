@@ -13,7 +13,6 @@ import { GoTrash } from "react-icons/go";
 import Footer from "@/components/layout/Footer";
 import PurpleButton from "@/components/buttons/PurpleButton";
 import WhiteArrow from "@/components/icons/WhiteArrow";
-import CalendarWrapper from "@/components/calendar/CalendarWrapper";
 import GameCard from "@/components/game/GameCard";
 import AddPlayerModal from "@/components/modals/AddPlayerModal";
 import { RxTimer } from "react-icons/rx";

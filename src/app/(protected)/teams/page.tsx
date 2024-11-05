@@ -106,14 +106,20 @@ export default function Page() {
   
 
   const confirmDeleteTeam = async () => {
+    console.log("Delete confirmed"); // Log to confirm function call
     if (deleteIndex !== null) {
       const teamToDelete = teams[deleteIndex];
+      console.log("Team to delete:", teamToDelete); // Log the team to delete for debugging
       try {
         const response = await fetch(`/api/teams/${teamToDelete.id}`, {
+          
           method: 'DELETE',
         });
 
+        console.log(response);
+  
         if (response.ok) {
+          console.log("Team deleted successfully"); // Log if delete is successful
           const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
           setTeams(updatedTeams);
           setIsDeleteModalVisible(false);
@@ -123,8 +129,11 @@ export default function Page() {
       } catch (error) {
         console.error('Error deleting team:', error);
       }
+    } else {
+      console.warn("No team selected for deletion");
     }
   };
+  
 
   // Trigger the avatar change modal
   const handleAvatarChange = (index: number) => {

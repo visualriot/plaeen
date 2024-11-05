@@ -212,7 +212,7 @@ export default function Page() {
                         </div>
 
                         {/* Game name and session button */}
-                        <div className="py-4 rounded-b-3xl">
+                        <div className="py-4 rounded-b-3xl w-48">
                           <h3 className="text-white text-center font-extralight">{game.gameName}</h3>
                           <GreenButton
                             className="mt-4 w-full"
