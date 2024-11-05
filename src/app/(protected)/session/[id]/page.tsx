@@ -360,7 +360,7 @@ export default function Page() {
               rating={`${game.rating}/5`}
               onCreateSession={async () => {
                 try {
-                  const parsedTeamId = Array.isArray(teamId) ? parseInt(teamId[0], 10) : parseInt(teamId, 10);
+                  const parsedTeamId = teamId ? (Array.isArray(teamId) ? parseInt(teamId[0], 10) : parseInt(teamId, 10)) : null;
             
                   const response = await fetch('/api/sessions', {
                     method: 'POST',
