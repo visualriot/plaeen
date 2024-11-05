@@ -3,21 +3,23 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// Handle POST (add to favourites) and DELETE (remove from favourites)
-export async function POST(req: Request, { params }: { params: { gameId: string } }) {
+// Handle POST (add to favourites)
+export async function POST(req: Request) {
   try {
-    const gameId = parseInt(params.gameId, 10); // Get the gameId from the params
     const body = await req.json();
-    const { userId, gameName, backgroundImage, genres, platforms, rating } = body;
+    const { userId, gameId, gameName, backgroundImage, genres, platforms, rating } = body;
 
-    // Check if required fields are provided
-    if (!userId || !gameName) {
+    // Validate required fields
+    if (!userId || !gameId || !gameName) {
       return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
     }
 
+    // Convert gameId to integer if necessary
+    const parsedGameId = parseInt(gameId, 10);
+
     // Check if the game is already in favourites
     const existingFavourite = await prisma.favouritedGame.findFirst({
-      where: { userId, gameId },
+      where: { userId, gameId: parsedGameId },
     });
 
     if (existingFavourite) {
@@ -28,7 +30,7 @@ export async function POST(req: Request, { params }: { params: { gameId: string 
     const favouritedGame = await prisma.favouritedGame.create({
       data: {
         userId,
-        gameId,
+        gameId: parsedGameId,
         gameName,
         backgroundImage,
         genres,
@@ -44,6 +46,7 @@ export async function POST(req: Request, { params }: { params: { gameId: string 
   }
 }
 
+// Handle DELETE (remove from favourites)
 export async function DELETE(req: Request, { params }: { params: { gameId: string } }) {
   try {
     const gameId = parseInt(params.gameId, 10); // Get the gameId from the params

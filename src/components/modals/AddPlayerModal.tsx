@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import GreenButton from "@/components/buttons/GreenButton";
 import OutlineButton from "@/components/buttons/OutlineButton";
+import Image from "next/image";
 
 interface User {
   id: string;
@@ -92,7 +93,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, on
                     onChange={() => handleSelectUser(user)}
                     className="mr-4"
                   />
-                  <img
+                  <Image
                     src={
                       user.image
                         ? user.image.startsWith("data:image") || user.image.startsWith("http")
@@ -102,6 +103,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, on
                     }
                     alt={user.name || "Unnamed Player"}
                     className="w-8 h-8 rounded-full mr-4"
+                    layout="fill"
                   />
                   {user.name || "Unnamed Player"} {/* Safely handle missing names */}
                 </div>

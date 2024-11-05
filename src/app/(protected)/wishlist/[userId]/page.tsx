@@ -2,12 +2,14 @@
 
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation"; // Use Next.js router
+import { useRouter } from "next/navigation"; 
 import Navbar from "@/components/layout/Navbar";
 import WishlistGameCard from "@/components/game/WishlistGameCard";
-import TeamSelectionModal from "@/components/modals/teamSelectionModal"; // Ensure this exists
+import TeamSelectionModal from "@/components/modals/teamSelectionModal"; 
 import { MdEdit, MdDelete, MdCheck } from "react-icons/md"; // For edit and delete icons
-import GreenButton from "@/components/buttons/GreenButton"; // Ensure this exists
+import GreenButton from "@/components/buttons/GreenButton"; 
+import Image from 'next/image';
+
 
 interface FavouritedGame {
   id: number;
@@ -193,10 +195,11 @@ export default function Page() {
                         {/* Game card with cover art and overlay in edit mode */}
                         <div className="relative group">
                           <div className="bg-darkPurple w-48 h-48 rounded-t-3xl rounded-e-3xl overflow-hidden">
-                            <img
+                            <Image
                               src={game.backgroundImage}
                               alt={game.gameName}
                               className="w-full h-full object-cover rounded-t-3xl rounded-e-3xl hover:border-neonGreen hover:border-2"
+                              layout="fill"
                             />
                             {isEditMode && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-t-3xl rounded-e-3xl">
