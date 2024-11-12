@@ -4,13 +4,14 @@ import { NextResponse } from 'next/server';
 const prisma = new PrismaClient();
 
 // GET: Fetch all game sessions for a team
-export async function GET(request: Request, { params }: { params: { id: string } }) {
-  const { id } = params;
+export async function GET(request: Request) {
+  // Extract `id` from the request URL
+  const id = new URL(request.url).pathname.split('/').slice(-2, -1)[0]; // Gets the second-to-last segment as `id`
 
   try {
     const gameSessions = await prisma.gameSession.findMany({
       where: {
-        teamId: parseInt(id),
+        teamId: parseInt(id, 10),
       },
     });
 
@@ -22,8 +23,9 @@ export async function GET(request: Request, { params }: { params: { id: string }
 }
 
 // POST: Add a game to a team's schedule
-export async function POST(request: Request, { params }: { params: { id: string } }) {
-  const { id } = params; // team ID from the URL params
+export async function POST(request: Request) {
+  // Extract `id` from the request URL
+  const id = new URL(request.url).pathname.split('/').slice(-2, -1)[0];
   const body = await request.json(); // parse the request body for game details
   const { gameId, gameName, backgroundImage, genres, platforms, rating } = body;
 
@@ -35,7 +37,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
     // Check if the game is already associated with the team
     const existingGame = await prisma.gameSession.findFirst({
       where: {
-        teamId: parseInt(id),
+        teamId: parseInt(id, 10),
         gameId,
       },
     });
@@ -53,7 +55,7 @@ export async function POST(request: Request, { params }: { params: { id: string 
         genres,
         platforms,
         rating,
-        teamId: parseInt(id),
+        teamId: parseInt(id, 10),
       },
     });
 

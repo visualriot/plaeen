@@ -15,6 +15,7 @@ import { FaPlus } from "react-icons/fa";
 import PurpleButton from "@/components/buttons/PurpleButton";
 import WhiteArrow from "@/components/icons/WhiteArrow"; // Import WhiteArrow component
 import gamesData from "../../api/games/rawgGames.json"
+import Image from "next/image";
 
 interface Game {
   id: number;
@@ -149,10 +150,12 @@ export default function Page() {
                       className="p-4 hover:bg-gray-200 cursor-pointer flex items-center"
                     >
                       {game.background_image && (
-                        <img
+                        <Image
                           src={game.background_image}
                           alt={game.name}
-                          className="w-10 h-10 mr-4 rounded"
+                          className="mr-4 rounded"
+                          width={40}
+                          height={40}
                         />
                       )}
                       {game.name}

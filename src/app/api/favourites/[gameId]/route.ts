@@ -47,15 +47,16 @@ export async function POST(req: Request) {
 }
 
 // Handle DELETE (remove from favourites)
-export async function DELETE(req: Request, { params }: { params: { gameId: string } }) {
+export async function DELETE(req: Request) {
   try {
-    const gameId = parseInt(params.gameId, 10); // Get the gameId from the params
+    // Retrieve the gameId from the request URL
+    const gameId = parseInt(new URL(req.url).pathname.split('/').pop() as string, 10);
     const body = await req.json();
     const { userId } = body;
 
     // Check if required fields are provided
-    if (!userId || !gameId) {
-      return NextResponse.json({ error: 'Missing userId or gameId' }, { status: 400 });
+    if (!userId || isNaN(gameId)) {
+      return NextResponse.json({ error: 'Missing userId or invalid gameId' }, { status: 400 });
     }
 
     // Remove game from favourites

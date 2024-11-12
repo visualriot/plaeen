@@ -16,6 +16,7 @@ import WhiteArrow from "@/components/icons/WhiteArrow";
 import GameCard from "@/components/game/GameCard";
 import AddPlayerModal from "@/components/modals/AddPlayerModal";
 import { RxTimer } from "react-icons/rx";
+import Image from "next/image";
 
 interface GameSession {
   id: number;
@@ -301,10 +302,12 @@ export default function TeamSchedulePage() {
               {/* Avatar container with relative positioning */}
               <div className="relative">
                 {/* User's image */}
-                <img
+                <Image
                   src={player.user.image}
                   alt={player.user.name}
-                  className="w-[100px] h-[100px] rounded-full object-cover border-2 border-lightGrey"
+                  className="rounded-full object-cover border-2 border-lightGrey"
+                  width={100}
+                  height={100}
                 />
                 {/* Timer icon positioned on the bottom-right of the avatar if pending */}
                 {player.status === "pending" && (

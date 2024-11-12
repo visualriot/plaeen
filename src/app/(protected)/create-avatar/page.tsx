@@ -6,6 +6,7 @@ import Navbar from "@/components/layout/Navbar";
 import GreenButton from "@/components/buttons/GreenButton";
 import { useSession } from "next-auth/react"; // For session data
 import { useRouter } from "next/navigation"; // For navigation
+import Image from "next/image";
 
 export default function Page() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -157,10 +158,12 @@ export default function Page() {
               </div>
               <div className="flex mt-8 items-center">
                 {selectedImage ? (
-                  <img
+                  <Image
                     src={selectedImage}
                     alt="Selected Avatar"
-                    className="w-[77px] h-[77px] rounded-full object-cover"
+                    className="rounded-full object-cover"
+                    width={77}
+                    height={77}
                   />
                 ) : (
                   <div

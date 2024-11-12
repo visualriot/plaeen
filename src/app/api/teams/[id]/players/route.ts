@@ -3,11 +3,12 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-export async function GET(req: Request, { params }: { params: { id: string } }) {
-  const teamId = parseInt(params.id, 10);
+// GET: Fetch all players for a team
+export async function GET(req: Request) {
+  // Extract `id` from the URL
+  const teamId = parseInt(new URL(req.url).pathname.split('/').slice(-2, -1)[0], 10);
 
   try {
-    // Fetch team players including full user details (name, image)
     const teamPlayers = await prisma.teamUser.findMany({
       where: { teamId },
       include: {
@@ -21,7 +22,7 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       },
     });
 
-    console.log("Fetched team users: ", teamPlayers); // This should now include full user info
+    console.log("Fetched team users: ", teamPlayers);
     return NextResponse.json(teamPlayers);
   } catch (error) {
     console.error('Error fetching team players:', error);
@@ -29,17 +30,18 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-export async function POST(req: Request, { params }: { params: { id: string } }) {
-  const teamId = parseInt(params.id, 10);
+// POST: Add a player to the team
+export async function POST(req: Request) {
+  // Extract `id` from the URL
+  const teamId = parseInt(new URL(req.url).pathname.split('/').slice(-2, -1)[0], 10);
   const { userId } = await req.json();
 
   try {
-    // Add a new player to the team with status set to 'pending'
     const newPlayer = await prisma.teamUser.create({
       data: {
         teamId,
         userId,
-        status: 'pending',  // Set the status as 'pending' initially
+        status: 'pending', // Set the status as 'pending' initially
       },
     });
 
@@ -50,18 +52,19 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   }
 }
 
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
-  const teamId = parseInt(params.id, 10);
+// PUT: Update player status in the team
+export async function PUT(req: Request) {
+  // Extract `id` from the URL
+  const teamId = parseInt(new URL(req.url).pathname.split('/').slice(-2, -1)[0], 10);
   const { userId, status } = await req.json();
 
   try {
-    // Update the player's status (either 'pending' or 'confirmed')
     const updatedPlayer = await prisma.teamUser.update({
       where: {
-        teamId_userId: { teamId, userId },  // Update based on teamId and userId composite key
+        teamId_userId: { teamId, userId }, // Update based on teamId and userId composite key
       },
       data: {
-        status,  // Update the status of the player
+        status, // Update the status of the player
       },
     });
 

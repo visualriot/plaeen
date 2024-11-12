@@ -1,15 +1,21 @@
-// app/api/teams/[id]/route.ts
-
 import { NextResponse } from 'next/server';
 import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// RETRIEVE: Team Name
-export async function GET(req: Request, { params }: { params: { id: string } }) {
+// GET: Retrieve Team by ID
+export async function GET(req: Request) {
+  // Extract `id` from the URL
+  const id = new URL(req.url).pathname.split('/').slice(-1)[0];
+  const teamId = parseInt(id, 10);
+
+  if (isNaN(teamId)) {
+    return NextResponse.json({ error: 'Invalid team ID' }, { status: 400 });
+  }
+
   try {
     const team = await prisma.team.findUnique({
-      where: { id: parseInt(params.id, 10) },
+      where: { id: teamId },
     });
 
     if (!team) {
@@ -22,26 +28,31 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
-// PUT: Update a team
-export async function PUT(req: Request, { params }: { params: { id: string } }) {
+// PUT: Update a Team
+export async function PUT(req: Request) {
+  // Extract `id` from the URL
+  const id = new URL(req.url).pathname.split('/').slice(-1)[0];
+  const teamId = parseInt(id, 10);
+
+  if (isNaN(teamId)) {
+    return NextResponse.json({ error: 'Invalid team ID' }, { status: 400 });
+  }
+
   try {
     const body = await req.json();
     const { teamName, image } = body;
 
-    // Validate input: Only require teamName, make image optional
     if (!teamName) {
       return NextResponse.json({ error: 'Team name is required' }, { status: 400 });
     }
 
-    // Prepare data for update, conditionally include the image field if provided
     const updateData: { teamName: string; image?: string } = { teamName };
     if (image) {
       updateData.image = image;
     }
 
-    // Update the team in the database
     const updatedTeam = await prisma.team.update({
-      where: { id: Number(params.id) },
+      where: { id: teamId },
       data: updateData,
     });
 
@@ -52,13 +63,19 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
   }
 }
 
+// DELETE: Remove a Team
+export async function DELETE(req: Request) {
+  // Extract `id` from the URL
+  const id = new URL(req.url).pathname.split('/').slice(-1)[0];
+  const teamId = parseInt(id, 10);
 
-// DELETE: Remove a team
-export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  if (isNaN(teamId)) {
+    return NextResponse.json({ error: 'Invalid team ID' }, { status: 400 });
+  }
+
   try {
-    // Delete the team from the database
     const deletedTeam = await prisma.team.delete({
-      where: { id: Number(params.id) },
+      where: { id: teamId },
     });
 
     return NextResponse.json(deletedTeam, { status: 200 });

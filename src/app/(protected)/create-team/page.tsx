@@ -7,6 +7,7 @@ import GreenButton from "@/components/buttons/GreenButton";
 import AvatarButton from "@/components/buttons/AvatarButton";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 
 export default function Page() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
@@ -121,7 +122,15 @@ export default function Page() {
                   className="w-[103px] h-[103px] mx-auto my-6"
                 >
                   {selectedTeamAvatar ? (
-                    <img src={selectedTeamAvatar} alt="Selected Team Avatar" className="w-full h-full rounded-e-3xl rounded-t-3xl object-cover" />
+                    <div className="relative w-full h-full">
+                      <Image
+                        src={selectedTeamAvatar}
+                        alt="Selected Team Avatar"
+                        layout="fill"
+                        className="rounded-e-3xl rounded-t-3xl object-cover"
+                      />
+                    </div>
+                  
                   ) : (
                     <AvatarButton onClick={handleChooseAvatarClick}>
                       <ImPlus className="w-[21px] h-[21px] text-white group-hover:text-green" />
