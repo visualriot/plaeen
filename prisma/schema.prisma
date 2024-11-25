@@ -1,37 +1,27 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
   provider  = "postgresql"
-  url       = env("POSTGRES_PRISMA_URL") // uses connection pooling
-  directUrl = env("POSTGRES_URL_NON_POOLING") // uses a direct connection
-}
-
-enum UserRole {
-  ADMIN
-  USER
+  url       = env("POSTGRES_PRISMA_URL")
+  directUrl = env("POSTGRES_URL_NON_POOLING")
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  password      String?
-  role          UserRole  @default(USER)
-  accounts      Account[]
-  sessions      Session[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String           @id @default(cuid())
+  name           String?
+  email          String           @unique
+  emailVerified  DateTime?
+  image          String?
+  password       String?
+  role           UserRole         @default(USER)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  accounts       Account[]
+  sessions       Session[]
+  teams          TeamUser[]
+  favouritedGame favouritedGame[]
 }
 
 model Account {
@@ -46,11 +36,9 @@ model Account {
   scope             String?
   id_token          String?
   session_state     String?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([provider, providerAccountId])
 }
@@ -59,26 +47,78 @@ model Session {
   sessionToken String   @unique
   userId       String
   expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
   user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 model VerificationToken {
-  id String  @id @default(cuid())
-  email      String
-  token      String
-  expires    DateTime
+  id      String   @id @default(cuid())
+  email   String
+  token   String
+  expires DateTime
 
   @@unique([email, token])
 }
 
 model PasswordResetToken {
-  id String  @id @default(cuid())
-  email      String
-  token      String
-  expires    DateTime
+  id      String   @id @default(cuid())
+  email   String
+  token   String
+  expires DateTime
 
   @@unique([email, token])
+}
+
+model Team {
+  id          Int           @id @default(autoincrement())
+  image       String
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  teamName    String
+  GameSession GameSession[]
+  members     TeamUser[]
+}
+
+model TeamUser {
+  id        Int      @id @default(autoincrement())
+  teamId    Int
+  userId    String
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id])
+
+  @@unique([teamId, userId])
+}
+
+model GameSession {
+  id              Int      @id @default(autoincrement())
+  teamId          Int
+  gameName        String
+  gameId          Int
+  createdAt       DateTime @default(now())
+  backgroundImage String?
+  genres          String[]
+  platforms       String[]
+  rating          Float?
+  Team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
+}
+
+model favouritedGame {
+  id              Int      @id @default(autoincrement())
+  userId          String
+  gameId          Int
+  gameName        String
+  backgroundImage String?
+  genres          String[]
+  platforms       String[]
+  rating          Float?
+  favouritedAt    DateTime @default(now())
+  User            User     @relation(fields: [userId], references: [id])
+}
+
+enum UserRole {
+  ADMIN
+  USER
 }
