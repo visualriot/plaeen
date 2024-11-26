@@ -29,6 +29,10 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
   gameId: string;
 }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const [sessionType, setSessionType] = useState<"Admin" | "Member" | "New">(
+    "New"
+  );
+
   const user_id = "user-001"; // user_id is hardcoded for now
 
   const [isLoading, setIsLoading] = useState(true);
@@ -36,6 +40,11 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
   const [dayHours, setDayHours] = useState<{
     [key: string]: { [key: number]: string };
   }>({});
+
+  const handleOpenModal = (type: string) => {
+    setSessionType(type as "Admin" | "Member" | "New");
+    onOpen();
+  };
 
   // Fetch team calendar data and process it
   async function fetchTeamCalendarData(teamId: string, gameId: string) {
@@ -301,14 +310,18 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
           {/* save button on desktop */}
           <OutlineButton
             className="align-middle hidden items-center lg:flex"
-            onPress={onOpen}
+            onClick={() => handleOpenModal("Member")}
           >
             Create new session
           </OutlineButton>
         </div>
       </div>
       {/* MODAL */}
-      <GamingSessionModal isOpen={isOpen} onClose={onClose} />
+      <GamingSessionModal
+        isOpen={isOpen}
+        onClose={onClose}
+        sessionType={sessionType}
+      />
     </>
   );
 };
