@@ -73,7 +73,6 @@ const CalendarContainer: React.FC<CalendarContainerProps> = ({
 
   // SELECT ALL -----------------------------------------------------------------------
   const getNextState = (currentState: string) => {
-    if (!isActive) return;
     switch (currentState) {
       case TimeSlotState.AvailableNever:
         return TimeSlotState.AvailableOnce;
@@ -93,7 +92,7 @@ const CalendarContainer: React.FC<CalendarContainerProps> = ({
   ) => {
     if (!isActive) return;
     const firstHourState =
-      currentStates[hoursOfDay[0]] || TimeSlotState.AvailableNever;
+      currentStates[hoursOfDay[0]] ?? TimeSlotState.AvailableNever;
     const nextState = getNextState(firstHourState);
 
     setDayHours((prevDayHours) => {
