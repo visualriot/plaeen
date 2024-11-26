@@ -224,42 +224,49 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
       <div key={hour} className="text-center justify-center items-center">
         <div className="h-10 flex items-center relative">
           {/* Display Hours */}
-          <button
-            className="text-lightPurple font-robotoMono font-regular uppercase text-center w-full h-10 pb-2"
-            onClick={() => {
-              // Get the current states for all days for the selected hour
-              const currentStates = daysOfWeek.reduce(
-                (states, { dayKey }) => ({
-                  ...states,
-                  [dayKey]:
-                    dayHours[dayKey]?.[hour] || TimeSlotState.AvailableNever,
-                }),
-                {}
-              );
 
-              // Call the function to select all slots for this hour
-              if (onSelectAllSlotsForHours) {
-                // Call the function to select all slots for this hour
-                onSelectAllSlotsForHours(
-                  hour,
-                  currentStates,
-                  daysOfWeek.map(({ dayKey }) => dayKey)
+          {isActive ? (
+            <button
+              className="text-lightPurple font-robotoMono font-regular uppercase text-center w-full h-10 pb-2"
+              onClick={() => {
+                // Get the current states for all days for the selected hour
+                const currentStates = daysOfWeek.reduce(
+                  (states, { dayKey }) => ({
+                    ...states,
+                    [dayKey]:
+                      dayHours[dayKey]?.[hour] || TimeSlotState.AvailableNever,
+                  }),
+                  {}
                 );
-              } else {
-                console.error("onSelectAllSlotsForHours is not defined");
-              }
-            }}
-          >
-            <Tooltip
-              closeDelay={50}
-              content="Select all"
-              key={"default"}
-              color="default"
-              className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
+
+                // Call the function to select all slots for this hour
+                if (onSelectAllSlotsForHours) {
+                  // Call the function to select all slots for this hour
+                  onSelectAllSlotsForHours(
+                    hour,
+                    currentStates,
+                    daysOfWeek.map(({ dayKey }) => dayKey)
+                  );
+                } else {
+                  console.error("onSelectAllSlotsForHours is not defined");
+                }
+              }}
             >
+              <Tooltip
+                closeDelay={50}
+                content="Select all"
+                key={"default"}
+                color="default"
+                className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
+              >
+                {hour}
+              </Tooltip>
+            </button>
+          ) : (
+            <p className="text-lightPurple font-robotoMono font-regular uppercase text-center w-full h-10 pb-2">
               {hour}
-            </Tooltip>
-          </button>
+            </p>
+          )}
         </div>
         <div className="flex flex-col">
           {daysOfWeek.map(({ dayKey }) => (
@@ -285,34 +292,41 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   const renderDesktopDays = () => {
     return daysOfWeek.map(({ dayKey, dayDate, dayName }) => (
       <div key={dayKey} className="h-10 flex items-center relative">
-        <Tooltip
-          closeDelay={50}
-          placement="left"
-          content="Select all"
-          key={"default"}
-          color="default"
-          className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
-        >
-          <button
-            className="hidden md:inline text-lightPurple font-robotoMono font-regular uppercase text-nowrap"
-            onClick={() => {
-              if (onSelectAllSlotsForDays) {
-                onSelectAllSlotsForDays(
-                  dayKey,
-                  dayHours[dayKey] || {},
-                  hoursOfDay
-                );
-              } else {
-                console.error("onSelectAllSlotsForDays is not defined");
-              }
-            }}
+        {isActive ? (
+          <Tooltip
+            closeDelay={50}
+            placement="left"
+            content="Select all"
+            key={"default"}
+            color="default"
+            className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
           >
-            <div className="flex items-center gap-x-3">
-              <span className="text-base">{dayName}</span>
-              <span className="text-sm opacity-50">{`${dayDate}`}</span>
-            </div>
-          </button>
-        </Tooltip>
+            <button
+              className="hidden md:inline text-lightPurple font-robotoMono font-regular uppercase text-nowrap"
+              onClick={() => {
+                if (onSelectAllSlotsForDays) {
+                  onSelectAllSlotsForDays(
+                    dayKey,
+                    dayHours[dayKey] || {},
+                    hoursOfDay
+                  );
+                } else {
+                  console.error("onSelectAllSlotsForDays is not defined");
+                }
+              }}
+            >
+              <div className="flex items-center gap-x-3">
+                <span className="text-base">{dayName}</span>
+                <span className="text-sm opacity-50">{`${dayDate}`}</span>
+              </div>
+            </button>
+          </Tooltip>
+        ) : (
+          <div className="flex items-center gap-x-3 text-lightPurple font-robotoMono font-regular uppercase text-nowrap">
+            <span className="text-base">{dayName}</span>
+            <span className="text-sm opacity-50">{`${dayDate}`}</span>
+          </div>
+        )}
       </div>
     ));
   };
