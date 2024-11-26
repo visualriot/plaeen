@@ -2,19 +2,21 @@ import React from "react";
 
 const RejectIcon = ({ className }: { className?: string }) => (
   <svg
-    clip-rule="evenodd"
-    fill-rule="evenodd"
-    image-rendering="optimizeQuality"
-    shape-rendering="geometricPrecision"
-    text-rendering="geometricPrecision"
-    viewBox="0 0 254000 254000"
+    id="Layer_1"
+    enable-background="new 0 0 512 512"
+    height="512"
+    viewBox="0 0 512 512"
+    width="512"
     xmlns="http://www.w3.org/2000/svg"
     className={className}
   >
-    <g id="&#x56FE;&#x5C42;_x0020_1">
-      <circle cx="127000" cy="127000" fill="#48b02c" r="127000" />
+    <g clip-rule="evenodd" fill-rule="evenodd">
       <path
-        d="m87344 188938-46448-49713c-6359-6806-5994-17574 812-23933 6806-6359 17574-5993 23933 812l35828 38346 56711-52987c510-477 1043-914 1594-1316l26669-24917c6806-6359 17575-5993 23933 813 6359 6805 5993 17574-812 23933l-81454 76105-87-93-28176 26326-12503-13382z"
+        d="m256 0c-141.2 0-256 114.8-256 256s114.8 256 256 256 256-114.8 256-256-114.8-256-256-256z"
+        fill="#f34235"
+      />
+      <path
+        d="m346.9 346.9c-6.2 6.2-16.4 6.2-22.6 0l-68.3-68.3-68.2 68.3c-6.2 6.2-16.4 6.2-22.6 0s-6.2-16.4 0-22.6l68.3-68.2-68.3-68.2c-6.2-6.2-6.2-16.4 0-22.6s16.4-6.2 22.6 0l68.2 68.2 68.2-68.2c6.2-6.2 16.4-6.2 22.6 0s6.2 16.4 0 22.6l-68.2 68.1 68.2 68.2c6.3 6.3 6.3 16.4.1 22.7z"
         fill="#fff"
       />
     </g>

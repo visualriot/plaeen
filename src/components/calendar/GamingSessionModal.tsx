@@ -25,17 +25,16 @@ interface Invitee {
   notes: string;
 }
 
-const statusIcons: { [key in Invitee["status"]]: JSX.Element } = {
-  accepted: <AcceptIcon className="w-4 h-4" />,
-  rejected: <RejectIcon className="w-4 h-4" />,
-  maybe: <MaybeIcon className="w-4 h-4" />,
-};
-
 const GamingSessionModal: React.FC<GamingSessionModalProps> = ({
   isOpen,
   onClose,
   sessionType,
 }) => {
+  const statusIcons: { [key in Invitee["status"]]: JSX.Element } = {
+    accepted: <AcceptIcon className="w-4 h-4 fill-success" />,
+    rejected: <RejectIcon className="w-4 h-4 fill-error" />,
+    maybe: <MaybeIcon className="w-4 h-4 fill-warning" />,
+  };
   //   hardcoded for now
   const invitees: Invitee[] = [
     { name: "John Doe", status: "accepted", notes: "Confirmed attendance" },
@@ -146,7 +145,7 @@ const GamingSessionModal: React.FC<GamingSessionModalProps> = ({
                   )}
                 </ModalHeader>
                 <ModalBody>
-                  <div className="flex flex-row justify-between items-start">
+                  <div className="flex flex-col justify-between items-start">
                     <table className="w-full border-collapse table-auto">
                       <thead>
                         <tr>
@@ -181,9 +180,9 @@ const GamingSessionModal: React.FC<GamingSessionModalProps> = ({
                     </table>
 
                     {sessionType == "Admin" && (
-                      <>
+                      <div className="flex flex-row w-full mt-16 mb-12 gap-x-32">
                         <div className="flex flex-col gap-4">
-                          <p>Start Time</p>
+                          <p>Edit Start Time</p>
                           <div className="flex flex-row gap-4 items-center">
                             <input className="w-8 h-10 rounded border-mediumGrey border-2 bg-transparent text-center"></input>
                             <p>:</p>
@@ -192,7 +191,7 @@ const GamingSessionModal: React.FC<GamingSessionModalProps> = ({
                         </div>
 
                         <div className="flex flex-col gap-4">
-                          <p>End Time</p>
+                          <p>Edit End Time</p>
                           <div className="flex flex-row gap-4 items-center">
                             <input className="w-8 h-10 rounded border-mediumGrey border-2 bg-transparent text-center"></input>
                             <p>:</p>
@@ -207,7 +206,7 @@ const GamingSessionModal: React.FC<GamingSessionModalProps> = ({
                           />
                           <label htmlFor="some_id">Repeat Weekly</label>
                         </div>
-                      </>
+                      </div>
                     )}
                   </div>
                   <div className="my-8 space-y-4">

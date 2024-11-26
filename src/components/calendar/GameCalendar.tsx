@@ -310,7 +310,7 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
           {/* save button on desktop */}
           <OutlineButton
             className="align-middle hidden items-center lg:flex"
-            onClick={() => handleOpenModal("Member")}
+            onClick={() => handleOpenModal("New")}
           >
             Create new session
           </OutlineButton>
