@@ -9,19 +9,20 @@ datasource db {
 }
 
 model User {
-  id             String           @id @default(cuid())
-  name           String?
-  email          String           @unique
-  emailVerified  DateTime?
-  image          String?
-  password       String?
-  role           UserRole         @default(USER)
-  createdAt      DateTime         @default(now())
-  updatedAt      DateTime         @updatedAt
-  accounts       Account[]
-  sessions       Session[]
-  teams          TeamUser[]
-  favouritedGame favouritedGame[]
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  password      String?
+  role          UserRole  @default(USER)
+  accounts      Account[]
+  sessions      Session[]
+  favouritedGames  favouritedGame[]
+  teamUsers     TeamUser[]  // Relation to TeamUser to track team memberships
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Account {
@@ -71,54 +72,51 @@ model PasswordResetToken {
 }
 
 model Team {
-  id          Int           @id @default(autoincrement())
-  image       String
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  teamName    String
-  GameSession GameSession[]
-  members     TeamUser[]
+  id           Int           @id @default(autoincrement())
+  teamName     String        
+  image        String        
+  createdAt    DateTime      @default(now()) 
+  updatedAt    DateTime      @updatedAt      
+  gameSessions GameSession[] 
+  teamUsers    TeamUser[]    
+}
+
+model GameSession {
+  id              Int      @id @default(autoincrement())
+  gameName        String   
+  gameId          Int      
+  backgroundImage String?  
+  genres          String[] 
+  platforms       String[] 
+  rating          Float?   
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)  // Specify cascade delete here
+  teamId          Int
+  createdAt       DateTime @default(now())
 }
 
 model TeamUser {
   id        Int      @id @default(autoincrement())
   teamId    Int
   userId    String
-  status    String   @default("pending")
-  createdAt DateTime @default(now())
-  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   user      User     @relation(fields: [userId], references: [id])
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)  // Specify cascade delete here
+  status    String   @default("pending") 
+  createdAt DateTime @default(now())     
 
-  @@unique([teamId, userId])
+  @@unique([teamId, userId]) 
 }
 
-model GameSession {
-  id              Int      @id @default(autoincrement())
-  teamId          Int
-  gameName        String
-  gameId          Int
-  createdAt       DateTime @default(now())
-  backgroundImage String?
-  genres          String[]
-  platforms       String[]
-  rating          Float?
-  Team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
-}
 
 model favouritedGame {
-  id              Int      @id @default(autoincrement())
-  userId          String
-  gameId          Int
-  gameName        String
-  backgroundImage String?
-  genres          String[]
-  platforms       String[]
-  rating          Float?
-  favouritedAt    DateTime @default(now())
-  User            User     @relation(fields: [userId], references: [id])
-}
+  id        Int      @id @default(autoincrement())
+  userId    String      // The ID of the user who favourited the game
+  gameId    Int      // ID of the game that was favourited
+  gameName  String   // Name of the favourited game
+  backgroundImage String? // URL of the game's background image
+  genres    String[] // Array of game genres
+  platforms String[] // Array of platforms
+  rating    Float?   // Game rating
+  favouritedAt DateTime @default(now()) // Timestamp when the game was favourited
 
-enum UserRole {
-  ADMIN
-  USER
+  user      User     @relation(fields: [userId], references: [id]) // Relation to the user
 }
