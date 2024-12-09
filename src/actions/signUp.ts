@@ -27,9 +27,6 @@ export const signUp = async (values: z.infer<typeof SignUpSchema>) => {
     data: {
       email,
       password: hashedPassword,
-      userCalendar: {
-        create: {},
-      },
     },
   });
 

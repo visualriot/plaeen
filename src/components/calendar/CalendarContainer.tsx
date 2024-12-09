@@ -60,8 +60,6 @@ const CalendarContainer: React.FC<CalendarContainerProps> = ({
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  console.log("Screen size: ", isMobile ? "Mobile" : "Desktop");
-
   // Function to handle the change of the state of a specific hour slot
   const handleHourStateChange = (
     day: string,
