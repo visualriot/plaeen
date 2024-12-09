@@ -20,41 +20,59 @@ export async function POST(req: NextRequest) {
     }: { userId: string; calendarData: CalendarData } = await req.json();
 
     if (!userId || !calendarData) {
-      console.log("Missing required fields"); // Add logging
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
       );
     }
 
-    console.log("Received calendar data:", calendarData); // Add logging
-
     for (const [day, hours] of Object.entries(calendarData)) {
       const dayDate = new Date(day);
-      console.log(`Saving availability for ${userId} on ${dayDate}`); // Add logging
 
-      await prisma.availability.upsert({
+      // Fetch existing hourStates for the day
+      const existingAvailability = await prisma.availability.findUnique({
         where: { userId_day: { userId, day: dayDate } },
-        update: {
-          hourStates: {
-            deleteMany: {}, // Clear existing data
-            create: hours.map((hour) => ({
-              hour: hour.hour,
-              state: hour.state,
-            })),
-          },
-        },
-        create: {
-          userId,
-          day: dayDate,
-          hourStates: {
-            create: hours.map((hour) => ({
-              hour: hour.hour,
-              state: hour.state,
-            })),
-          },
-        },
+        include: { hourStates: true },
       });
+
+      // Merge existing hourStates with new hourStates
+      const updatedHourStates = existingAvailability?.hourStates.reduce((acc, hourState) => {
+        acc[hourState.hour] = hourState.state;
+        return acc;
+      }, {} as { [hour: number]: string }) || {};
+
+      hours.forEach(hour => {
+        updatedHourStates[hour.hour] = hour.state;
+      });
+
+      const hourStatesArray = Object.entries(updatedHourStates).map(([hour, state]) => ({
+        hour: parseInt(hour, 10),
+        state,
+      }));
+
+      if (existingAvailability) {
+        // Update existing availability
+        await prisma.availability.update({
+          where: { id: existingAvailability.id },
+          data: {
+            hourStates: {
+              deleteMany: {}, // Clear existing data for the specific day
+              create: hourStatesArray,
+            },
+          },
+        });
+      } else {
+        // Create new availability
+        await prisma.availability.create({
+          data: {
+            userId,
+            day: dayDate,
+            hourStates: {
+              create: hourStatesArray,
+            },
+          },
+        });
+      }
     }
 
     return NextResponse.json(

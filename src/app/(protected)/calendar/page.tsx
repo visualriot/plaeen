@@ -1,10 +1,8 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import {
-  getUserAvailability,
-  saveCalendarData,
-} from "@/lib/hooks/useUserCalendarData";
+import { getUserAvailability } from "@/lib/hooks/getUserAvailability";
+import { saveUserAvailability } from "@/lib/hooks/saveUserAvailability";
 
 // import buttons and icons
 import GreenButton from "@/components/buttons/GreenButton";
@@ -16,7 +14,7 @@ import PurpleButton from "@/components/buttons/PurpleButton";
 import Navbar from "@/components/layout/Navbar";
 import Calendar from "@/components/calendar/Calendar";
 
-import { format, startOfWeek, parseISO } from "date-fns";
+import { format, startOfWeek } from "date-fns";
 
 type helpBtnState = "AvailableNever" | "AvailableOnce" | "AvailableAlways";
 
@@ -25,13 +23,15 @@ export default function Page() {
   const { data: session } = useSession(); // Get the user session
   const userId = session?.user?.id; // Extract userId
 
-  const [savedData, setSavedData] = useState<{}>({});
+  // const [savedData, setSavedData] = useState<{}>({});
 
-  const { userAvailability, isLoading } = getUserAvailability();
+  const { userAvailability, isLoading, refetch } = getUserAvailability();
 
   const [dayHours, setDayHours] = useState<{
     [key: string]: { [key: number]: string };
-  }>(userAvailability);
+  }>({});
+
+  
 
   const [isHelpOpen, setIsHelpOpen] = useState(false);
   const [helpBtnState, setHelpBtnState] = useState<string>(
@@ -39,11 +39,11 @@ export default function Page() {
   );
 
   useEffect(() => {
-    if (!isLoading && !userAvailability) {
-      setSavedData(userAvailability);
-      setDayHours(JSON.parse(JSON.stringify(userAvailability)));
+    if (!isLoading && userAvailability) {
+      setDayHours(userAvailability);
     }
-  }, [isLoading, userAvailability, savedData]);
+  }, [isLoading, userAvailability]);
+
 
   // FUNCTIONS -------------------------------------------------------------------------
   // *** PLACEHOLDER FOR IMPORT CALENDARS FUNCTIONALITY ***
@@ -76,6 +76,22 @@ export default function Page() {
   };
 
   // RESET
+  // const handleReset = () => {
+  //   const length = localStorage.length;
+  //   const keysToDelete = [];
+
+  //   for (let i = 0; i < length; i++) {
+  //     const key = localStorage.key(i);
+  //     if (key && key.includes("dayHours")) {
+  //       keysToDelete.push(key);
+  //     }
+  //   }
+  //   keysToDelete.forEach((key) => {
+  //     localStorage.removeItem(key);
+  //   });
+
+  //   setDayHours(JSON.parse(JSON.stringify(userAvailability)));
+  // };
   const handleReset = () => {
     const length = localStorage.length;
     const keysToDelete = [];
@@ -90,8 +106,31 @@ export default function Page() {
       localStorage.removeItem(key);
     });
 
-    setDayHours(JSON.parse(JSON.stringify(savedData)));
+    setDayHours(JSON.parse(JSON.stringify(userAvailability)));
   };
+
+  // Temporary handleReset to reset prisma data:  
+    // const handleReset = async () => {
+  
+    //   try {
+    //     const response = await fetch("/api/delete-availability", {
+    //       method: "DELETE",
+    //       headers: { "Content-Type": "application/json" },
+    //       body: JSON.stringify({ userId }),
+    //     });
+  
+    //     if (response.ok) {
+    //       console.log("All availability data deleted.");
+    //     } else {
+    //       const errorData = await response.json();
+    //     }
+    //   } catch (err) {
+    //     console.error(err);
+    //   } finally {
+    //     console.log("Reset complete");
+    //   }
+    // };
+  
 
   // clear local storage and save calendar data to backend
   function clearDayHoursFromLocalStorage() {
@@ -108,16 +147,23 @@ export default function Page() {
     });
   }
 
+  // SAVE CALENDAR DATA
+
   const handleSaveCalendar = () => {
     const day = new Date();
-
     const weekKey = format(startOfWeek(day, { weekStartsOn: 1 }), "yyy-MM-dd");
-    console.log("weekKey", weekKey);
 
     if (userId) {
-      saveCalendarData(userId, weekKey);
+      saveUserAvailability(userId, weekKey)
+        .then(() => {
+          console.log("Save calendar API call successful");
+          clearDayHoursFromLocalStorage();
+          refetch(); // Refetch the updated data from the server
+        })
+        .catch((error) => {
+          console.error("Save calendar API call failed:", error);
+        });
     }
-    clearDayHoursFromLocalStorage();
   };
 
   // update slot style in help modal
@@ -286,9 +332,13 @@ export default function Page() {
   );
 }
 
-// BACKUP 8/12/2024 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
 // "use client";
 // import React, { useEffect, useState } from "react";
+// import { useSession } from "next-auth/react";
+// import { getUserAvailability } from "@/lib/hooks/getUserAvailability";
+// import { saveUserAvailability } from "@/lib/hooks/saveUserAvailability";
+
 // // import buttons and icons
 // import GreenButton from "@/components/buttons/GreenButton";
 // import TertiaryButton from "@/components/buttons/TertiaryButton";
@@ -298,29 +348,37 @@ export default function Page() {
 // import PurpleButton from "@/components/buttons/PurpleButton";
 // import Navbar from "@/components/layout/Navbar";
 // import Calendar from "@/components/calendar/Calendar";
-// import { useUserCalendarData } from "@/lib/hooks/useUserCalendarData";
+
+// import { format, startOfWeek } from "date-fns";
 
 // type helpBtnState = "AvailableNever" | "AvailableOnce" | "AvailableAlways";
 
+// // EXPORT PAGE FUNCTION ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 // export default function Page() {
-//   const { userAvailability, isLoading } = useUserCalendarData("user-001", true);
-//   const [savedData, setSavedData] = useState<{}>({});
+//   const { data: session } = useSession(); // Get the user session
+//   const userId = session?.user?.id; // Extract userId
+
+//   // const [savedData, setSavedData] = useState<{}>({});
+
+//   const { userAvailability, isLoading } = getUserAvailability();
 
 //   const [dayHours, setDayHours] = useState<{
 //     [key: string]: { [key: number]: string };
-//   }>(userAvailability);
+//   }>({});
 
-//   useEffect(() => {
-//     if (!isLoading) {
-//       setSavedData(userAvailability);
-//       setDayHours(JSON.parse(JSON.stringify(userAvailability)));
-//     }
-//   }, [isLoading, userAvailability, savedData]);
+  
 
 //   const [isHelpOpen, setIsHelpOpen] = useState(false);
 //   const [helpBtnState, setHelpBtnState] = useState<string>(
 //     "AvailableNever" as helpBtnState
 //   );
+
+//   useEffect(() => {
+//     if (!isLoading && userAvailability) {
+//       setDayHours(userAvailability);
+//     }
+//   }, [isLoading, userAvailability]);
+
 
 //   // FUNCTIONS -------------------------------------------------------------------------
 //   // *** PLACEHOLDER FOR IMPORT CALENDARS FUNCTIONALITY ***
@@ -353,6 +411,22 @@ export default function Page() {
 //   };
 
 //   // RESET
+//   // const handleReset = () => {
+//   //   const length = localStorage.length;
+//   //   const keysToDelete = [];
+
+//   //   for (let i = 0; i < length; i++) {
+//   //     const key = localStorage.key(i);
+//   //     if (key && key.includes("dayHours")) {
+//   //       keysToDelete.push(key);
+//   //     }
+//   //   }
+//   //   keysToDelete.forEach((key) => {
+//   //     localStorage.removeItem(key);
+//   //   });
+
+//   //   setDayHours(JSON.parse(JSON.stringify(userAvailability)));
+//   // };
 //   const handleReset = () => {
 //     const length = localStorage.length;
 //     const keysToDelete = [];
@@ -367,17 +441,63 @@ export default function Page() {
 //       localStorage.removeItem(key);
 //     });
 
-//     setDayHours(JSON.parse(JSON.stringify(savedData)));
+//     setDayHours(JSON.parse(JSON.stringify(userAvailability)));
 //   };
 
-//   // SAVE
-//   const handleSave = () => {
-//     console.log("Save");
-//     // try {
-//     //   await saveToBackend(dayHours); // HERE WE WOULD SAVE TO BACKEND
-//     // } catch (error) {
-//     //   console.error("Error saving to backend", error);
-//     // }
+//   // Temporary handleReset to reset prisma data:  
+//     // const handleReset = async () => {
+  
+//     //   try {
+//     //     const response = await fetch("/api/delete-availability", {
+//     //       method: "DELETE",
+//     //       headers: { "Content-Type": "application/json" },
+//     //       body: JSON.stringify({ userId }),
+//     //     });
+  
+//     //     if (response.ok) {
+//     //       console.log("All availability data deleted.");
+//     //     } else {
+//     //       const errorData = await response.json();
+//     //     }
+//     //   } catch (err) {
+//     //     console.error(err);
+//     //   } finally {
+//     //     console.log("Reset complete");
+//     //   }
+//     // };
+  
+
+//   // clear local storage and save calendar data to backend
+//   function clearDayHoursFromLocalStorage() {
+//     const keysToRemove = [];
+//     for (let i = 0; i < localStorage.length; i++) {
+//       const key = localStorage.key(i);
+//       if (key && key.startsWith("dayHours-")) {
+//         keysToRemove.push(key);
+//       }
+//     }
+
+//     keysToRemove.forEach((key) => {
+//       localStorage.removeItem(key);
+//     });
+//   }
+
+//   // SAVE CALENDAR DATA
+
+//   const handleSaveCalendar = () => {
+//     const day = new Date();
+//     const weekKey = format(startOfWeek(day, { weekStartsOn: 1 }), "yyy-MM-dd");
+  
+//     if (userId) {
+//       saveUserAvailability(userId, weekKey)
+//         .then(() => {
+//           console.log("Save calendar API call successful");
+//         })
+//         .catch((error) => {
+//           console.error("Save calendar API call failed:", error);
+//         });
+//     }
+//     clearDayHoursFromLocalStorage();
 //   };
 
 //   // update slot style in help modal
@@ -517,7 +637,7 @@ export default function Page() {
 //               {/* save button on mobile */}
 //               <GreenButton
 //                 className="text-sm flex lg:hidden"
-//                 onClick={handleSave}
+//                 onClick={handleSaveCalendar}
 //               >
 //                 Save and continue
 //               </GreenButton>
@@ -532,7 +652,7 @@ export default function Page() {
 //               {/* save button on desktop */}
 //               <GreenButton
 //                 className="align-middle hidden lg:flex"
-//                 onClick={handleSave}
+//                 onClick={handleSaveCalendar}
 //               >
 //                 Save and continue
 //               </GreenButton>

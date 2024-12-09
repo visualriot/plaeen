@@ -1,5 +1,3 @@
-// src/app/api/get-calendar/route.ts
-
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
 
@@ -22,8 +20,6 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
   }
 
-  console.log(`Fetching availability for userId: ${userId}`);
-
   try {
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -44,8 +40,6 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    console.log(`User found: ${JSON.stringify(user)}`);
-
     // Transform the data as needed for the frontend
     const dayHours: DayHours = user.availabilities.reduce((acc, avail) => {
       const day = avail.day.toISOString().split("T")[0];
@@ -55,8 +49,6 @@ export async function GET(req: NextRequest) {
       }, {} as HourState);
       return acc;
     }, {} as DayHours);
-
-    console.log(`Transformed data: ${JSON.stringify(dayHours)}`);
 
     return NextResponse.json({ dayHours });
   } catch (error) {
