@@ -29,6 +29,7 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
   gameId: string;
 }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [sessionType, setSessionType] = useState<"Admin" | "Member" | "New">(
     "New"
   );
@@ -102,7 +103,6 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
               } else {
                 newDayHours[day][hour] = TimeSlotState.InvitationReceived; // Another user is admin, state 7
               }
-              console.log({ day, hour, state: newDayHours[day][hour] });
             });
           });
         }
@@ -268,6 +268,8 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
       <Calendar
         dayHours={dayHours}
         setDayHours={setDayHours}
+        currentDate={currentDate}
+        setCurrentDate={setCurrentDate}
         desktopWidgetTop="top-[100px]"
         isActive={false} // should player buttons be active from default?
       />

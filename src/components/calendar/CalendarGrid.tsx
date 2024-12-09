@@ -68,6 +68,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   const [touchedSlots, setTouchedSlots] = useState<{ [key: string]: boolean }>(
     {}
   );
+  const [dragTimeout, setDragTimeout] = useState<NodeJS.Timeout | null>(null);
 
   // Flash animation when changing the selected day
   const handleDayChange = (day: string) => {
@@ -124,25 +125,40 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   };
 
   //   TOUCH EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- MOBILE
-  const handleTouchStart = () => setIsDragging(true);
+  const handleTouchStart = () => {
+    setDragTimeout(
+      setTimeout(() => {
+        setIsDragging(true);
+      }, 200) // Adjust the delay as needed
+    );
+  };
 
   const handleTouchMove = (e: TouchEvent) => {
-    const touch = e.touches[0];
-    const elementAtPoint = document.elementFromPoint(
-      touch.clientX,
-      touch.clientY
-    ) as HTMLElement;
-    processSlotSelection(elementAtPoint);
+    if (isDragging) {
+      const touch = e.touches[0];
+      const elementAtPoint = document.elementFromPoint(
+        touch.clientX,
+        touch.clientY
+      ) as HTMLElement;
+      processSlotSelection(elementAtPoint);
+    }
   };
 
   const handleTouchEnd = () => {
+    if (dragTimeout) {
+      clearTimeout(dragTimeout);
+    }
     setIsDragging(false);
     setTouchedSlots({});
   };
 
   // HANDLE MOUSE EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- DESKTOP
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDragging(true);
+    setDragTimeout(
+      setTimeout(() => {
+        setIsDragging(true);
+      }, 70) // Adjust the delay as needed
+    );
   }, []);
 
   const handleMouseMove = useCallback(
@@ -159,9 +175,12 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   );
 
   const handleMouseUp = useCallback(() => {
+    if (dragTimeout) {
+      clearTimeout(dragTimeout);
+    }
     setIsDragging(false);
     setTouchedSlots({});
-  }, []);
+  }, [dragTimeout]);
 
   // Add event listeners for mouse and touch events and remove them on unmount
 
@@ -281,6 +300,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
                     : TimeSlotState.TeamNotAvailable)
                 }
                 onStateChange={onHoursStateChange}
+                isDragging={isDragging}
               />
             </div>
           ))}

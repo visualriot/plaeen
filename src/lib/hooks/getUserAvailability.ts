@@ -18,7 +18,7 @@ export function getUserAvailability() {
   const fetchUserAvailability = useCallback(async () => {
     if (userId) {
       try {
-        const response = await fetch(`/api/get-calendar?userId=${userId}`);
+        const response = await fetch(`/api/get-user-calendar?userId=${userId}`);
         if (response.ok) {
           const data = await response.json();
           setUserAvailability(data.dayHours);

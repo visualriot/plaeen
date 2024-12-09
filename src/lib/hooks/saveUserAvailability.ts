@@ -15,11 +15,9 @@ export async function saveUserAvailability(userId: string, weekKey: string) {
       localStorage.getItem(`dayHours-${weekKey}`) || "{}"
     );
 
-    console.log("Raw calendar data from localStorage:", calendarData);
-
     // Check if calendarData is empty
     if (Object.keys(calendarData).length === 0) {
-      console.log("No calendar data found in localStorage");
+      console.error("No calendar data found in localStorage");
       return;
     }
 
@@ -34,25 +32,17 @@ export async function saveUserAvailability(userId: string, weekKey: string) {
       return acc;
     }, {} as { [day: string]: Hour[] });
 
-    console.log("Transformed calendar data:", transformedData);
-    console.log("Transformed data for Prisma:", JSON.stringify(transformedData, null, 2));
-
-    const response = await fetch(`/api/save-calendar`, {
+    const response = await fetch(`/api/save-user-calendar`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId, calendarData: transformedData }),
     });
-
-    console.log("Fetch response status:", response.status);
-    console.log("Fetch response:", response);
 
     if (!response.ok) {
       const errorText = await response.text();
       console.error("Fetch response error:", errorText);
       throw new Error(`Failed to save calendar data: ${response.statusText}`);
     }
-
-    console.log("Calendar data saved successfully");
   } catch (err) {
     console.error("Error saving calendar data:", err);
   }
