@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { format, startOfWeek, parseISO, set } from "date-fns";
+import { format, startOfWeek, parseISO } from "date-fns";
 import { updateHourStateInLocalStorage } from "@/lib/utils/localStorageUtils";
 import { TimeSlotState } from "@/types/TimeSlotState";
 
