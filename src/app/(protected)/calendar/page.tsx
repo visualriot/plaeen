@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { getUserAvailability } from "@/lib/hooks/getUserAvailability";
+import { useUserAvailability } from "@/lib/hooks/getUserAvailability";
 import { saveUserAvailability } from "@/lib/hooks/saveUserAvailability";
 
 // import buttons and icons
@@ -25,7 +25,7 @@ export default function Page() {
 
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
 
-  const { userAvailability, isLoading, refetch } = getUserAvailability();
+  const { userAvailability, isLoading, refetch } = useUserAvailability();
 
   const [dayHours, setDayHours] = useState<{
     [key: string]: { [key: number]: string };

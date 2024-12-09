@@ -82,47 +82,52 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   //   HANDLERS
 
   //  Select slots on move/drag
-  const processSlotSelection = (elementAtPoint: HTMLElement) => {
-    if (
-      elementAtPoint &&
-      elementAtPoint.classList.contains("player-time-slot")
-    ) {
-      const day = elementAtPoint.getAttribute("data-day") as string;
-      const hour = parseInt(elementAtPoint.getAttribute("data-hour") as string);
+  const processSlotSelection = useCallback(
+    (elementAtPoint: HTMLElement) => {
+      if (
+        elementAtPoint &&
+        elementAtPoint.classList.contains("player-time-slot")
+      ) {
+        const day = elementAtPoint.getAttribute("data-day") as string;
+        const hour = parseInt(
+          elementAtPoint.getAttribute("data-hour") as string
+        );
 
-      if (day && hour) {
-        const slotKey = `${day}-${hour}`;
-        if (!touchedSlots[slotKey]) {
-          const currentState =
-            dayHours[day]?.[hour] || TimeSlotState.AvailableNever;
+        if (day && hour) {
+          const slotKey = `${day}-${hour}`;
+          if (!touchedSlots[slotKey]) {
+            const currentState =
+              dayHours[day]?.[hour] || TimeSlotState.AvailableNever;
 
-          // Only allow state change if the current state is one of the allowed states
-          if (
-            currentState === TimeSlotState.AvailableOnce ||
-            currentState === TimeSlotState.AvailableAlways ||
-            currentState === TimeSlotState.AvailableNever
-          ) {
-            setTouchedSlots((prev) => ({ ...prev, [slotKey]: true }));
-
-            const newState =
+            // Only allow state change if the current state is one of the allowed states
+            if (
+              currentState === TimeSlotState.AvailableOnce ||
+              currentState === TimeSlotState.AvailableAlways ||
               currentState === TimeSlotState.AvailableNever
-                ? TimeSlotState.AvailableOnce
-                : currentState === TimeSlotState.AvailableOnce
-                ? TimeSlotState.AvailableAlways
-                : TimeSlotState.AvailableNever;
+            ) {
+              setTouchedSlots((prev) => ({ ...prev, [slotKey]: true }));
 
-            onHoursStateChange(day, hour, newState);
-            updateHourStateInLocalStorage(
-              weekKey,
-              day,
-              hour.toString(),
-              newState
-            );
+              const newState =
+                currentState === TimeSlotState.AvailableNever
+                  ? TimeSlotState.AvailableOnce
+                  : currentState === TimeSlotState.AvailableOnce
+                  ? TimeSlotState.AvailableAlways
+                  : TimeSlotState.AvailableNever;
+
+              onHoursStateChange(day, hour, newState);
+              updateHourStateInLocalStorage(
+                weekKey,
+                day,
+                hour.toString(),
+                newState
+              );
+            }
           }
         }
       }
-    }
-  };
+    },
+    [touchedSlots, dayHours, onHoursStateChange, weekKey]
+  );
 
   //   TOUCH EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- MOBILE
   const handleTouchStart = () => {
@@ -133,24 +138,27 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
     );
   };
 
-  const handleTouchMove = (e: TouchEvent) => {
-    if (isDragging) {
-      const touch = e.touches[0];
-      const elementAtPoint = document.elementFromPoint(
-        touch.clientX,
-        touch.clientY
-      ) as HTMLElement;
-      processSlotSelection(elementAtPoint);
-    }
-  };
+  const handleTouchMove = useCallback(
+    (e: TouchEvent) => {
+      if (isDragging) {
+        const touch = e.touches[0];
+        const elementAtPoint = document.elementFromPoint(
+          touch.clientX,
+          touch.clientY
+        ) as HTMLElement;
+        processSlotSelection(elementAtPoint);
+      }
+    },
+    [isDragging, processSlotSelection]
+  );
 
-  const handleTouchEnd = () => {
+  const handleTouchEnd = useCallback(() => {
     if (dragTimeout) {
       clearTimeout(dragTimeout);
     }
     setIsDragging(false);
     setTouchedSlots({});
-  };
+  }, [dragTimeout]);
 
   // HANDLE MOUSE EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- DESKTOP
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
@@ -171,7 +179,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
         processSlotSelection(elementAtPoint);
       }
     },
-    [isDragging, touchedSlots, dayHours, onHoursStateChange, weekKey]
+    [isDragging, processSlotSelection]
   );
 
   const handleMouseUp = useCallback(() => {
@@ -203,7 +211,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
 
     addListeners();
     return removeListeners;
-  }, [handleMouseMove, handleMouseUp, handleTouchMove, handleTouchEnd]);
+  }, [handleTouchMove, handleTouchEnd, handleMouseMove, handleMouseUp]);
 
   //   RENDER SLOTS --- on MOBILE
   const renderMobileTimeSlots = () => {

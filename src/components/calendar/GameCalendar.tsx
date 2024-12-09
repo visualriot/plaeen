@@ -271,6 +271,7 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
         currentDate={currentDate}
         setCurrentDate={setCurrentDate}
         desktopWidgetTop="top-[100px]"
+        isLoading={isLoading}
         isActive={false} // should player buttons be active from default?
       />
 
