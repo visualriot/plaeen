@@ -31,6 +31,7 @@ model User {
   sessions      Session[]
   favouritedGames  favouritedGame[]
   teamUsers     TeamUser[]  // Relation to TeamUser to track team memberships
+  availabilities Availability[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -133,4 +134,26 @@ model favouritedGame {
   favouritedAt DateTime @default(now()) // Timestamp when the game was favourited
 
   user      User     @relation(fields: [userId], references: [id]) // Relation to the user
+}
+
+model Availability {
+  id           Int      @id @default(autoincrement())
+  userId       String     
+  user         User        @relation(fields: [userId], references: [id])
+  day          DateTime
+  hourStates   HourState[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @default(now())
+
+  @@unique([userId, day])
+}
+
+model HourState {
+  id            Int      @id @default(autoincrement())
+  hour          Int
+  state         String
+  availabilityId Int
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @default(now())
+  availability  Availability @relation(fields: [availabilityId], references: [id], onDelete: Cascade)
 }

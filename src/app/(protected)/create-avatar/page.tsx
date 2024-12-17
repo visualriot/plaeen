@@ -23,7 +23,7 @@ export default function Page() {
       // Fetch existing user data (name and image) from the database if available
       fetchUserDetails(session.user.id as string);
     }
-  }, [session]);  
+  }, [session]);
 
   const fetchUserDetails = async (userId: string) => {
     try {
@@ -68,7 +68,9 @@ export default function Page() {
   const checkUsernameUniqueness = async (newUsername: string) => {
     setIsUsernameChecking(true); // Start checking
     try {
-      const response = await fetch(`/api/user/check-username?username=${newUsername}`);
+      const response = await fetch(
+        `/api/user/check-username?username=${newUsername}`
+      );
       const { isAvailable } = await response.json();
       setIsUsernameValid(isAvailable);
     } catch (error) {
@@ -78,10 +80,12 @@ export default function Page() {
     }
   };
 
-  const handleUsernameChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleUsernameChange = async (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const newUsername = event.target.value;
     setUsername(newUsername);
-    
+
     if (newUsername.length > 0) {
       await checkUsernameUniqueness(newUsername); // Check uniqueness when the username changes
     } else {
@@ -196,7 +200,9 @@ export default function Page() {
                   onClick={handleContinue}
                   disabled={!isUsernameValid || isUsernameChecking}
                   className={`mt-8 p-[1.25rem!important] text-black w-full ${
-                    isUsernameValid && !isUsernameChecking ? "" : "opacity-50 cursor-not-allowed"
+                    isUsernameValid && !isUsernameChecking
+                      ? ""
+                      : "opacity-50 cursor-not-allowed"
                   }`}
                 >
                   {isUsernameChecking ? "Checking..." : "Continue"}

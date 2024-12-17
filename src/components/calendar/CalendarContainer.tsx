@@ -1,18 +1,10 @@
-/*
-This component is the calendar container that contains the calendar grid and the logic for handling the state of the hour slots.
-
-It contains:
-  - the calendar grid that displays the availability of a user for a week.
-  - the logic for handling the state of the hour slots.
-  - the logic for handling the select all functionality.
-  - the logic for displaying the mobile and desktop versions of the calendar.
-*/
-
 import React, { useState, useEffect } from "react";
 import { updateHourStateInLocalStorage } from "@/lib/utils/localStorageUtils";
 import { startOfWeek, format } from "date-fns";
 import CalendarGrid from "./CalendarGrid";
 import { TimeSlotState } from "@/types/TimeSlotState";
+import MobileCalendarSkeleton from "./MobileCalendarSkeleton";
+import DesktopCalendarSkeleton from "./DesktopCalendarSkeleton";
 
 interface CalendarContainerProps {
   dayHours: { [key: string]: { [key: number]: string } };
@@ -21,12 +13,14 @@ interface CalendarContainerProps {
   >;
   currentDate: Date;
   isActive?: boolean;
+  isLoading?: boolean;
 }
 
 const CalendarContainer: React.FC<CalendarContainerProps> = ({
   dayHours,
   setDayHours,
   currentDate,
+  isLoading = false,
   isActive = true,
 }) => {
   const [isMobile, setIsMobile] = useState(false);
@@ -100,8 +94,9 @@ const CalendarContainer: React.FC<CalendarContainerProps> = ({
     day: string,
     currentStates: { [hour: number]: string }
   ) => {
+    if (!isActive) return;
     const firstHourState =
-      currentStates[hoursOfDay[0]] || TimeSlotState.AvailableNever;
+      currentStates[hoursOfDay[0]] ?? TimeSlotState.AvailableNever;
     const nextState = getNextState(firstHourState);
 
     setDayHours((prevDayHours) => {
@@ -143,19 +138,22 @@ const CalendarContainer: React.FC<CalendarContainerProps> = ({
   // RENDER VISUALS -----------------------------------------------------------------------
   return (
     <div className="player-calendar-wrapper">
-      {/* Mobile version of the calendar */}
-
       {isMobile ? (
-        <CalendarGrid
-          className="flex lg:hidden"
-          dayHours={dayHours}
-          onHoursStateChange={handleHourStateChange}
-          currentDate={currentDate}
-          isActive={isActive}
-          isMobile={true}
-        />
+        isLoading ? (
+          <MobileCalendarSkeleton />
+        ) : (
+          <CalendarGrid
+            className="flex lg:hidden"
+            dayHours={dayHours}
+            onHoursStateChange={handleHourStateChange}
+            currentDate={currentDate}
+            isActive={isActive}
+            isMobile={true}
+          />
+        )
+      ) : isLoading ? (
+        <DesktopCalendarSkeleton />
       ) : (
-        // Desktop version of the calendar
         <CalendarGrid
           className="hidden lg:flex"
           dayHours={dayHours}

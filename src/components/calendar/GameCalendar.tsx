@@ -8,6 +8,8 @@ import EditIcon from "@/components/icons/EditIcon";
 import Calendar from "./Calendar";
 import Link from "next/link";
 import { TimeSlotState } from "@/types/TimeSlotState";
+import { useDisclosure } from "@nextui-org/react";
+import GamingSessionModal from "./GamingSessionModal";
 
 interface Availability {
   day: string;
@@ -26,6 +28,12 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
   teamId: string;
   gameId: string;
 }) => {
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const [currentDate, setCurrentDate] = useState<Date>(new Date());
+  const [sessionType, setSessionType] = useState<"Admin" | "Member" | "New">(
+    "New"
+  );
+
   const user_id = "user-001"; // user_id is hardcoded for now
 
   const [isLoading, setIsLoading] = useState(true);
@@ -33,6 +41,11 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
   const [dayHours, setDayHours] = useState<{
     [key: string]: { [key: number]: string };
   }>({});
+
+  const handleOpenModal = (type: string) => {
+    setSessionType(type as "Admin" | "Member" | "New");
+    onOpen();
+  };
 
   // Fetch team calendar data and process it
   async function fetchTeamCalendarData(teamId: string, gameId: string) {
@@ -90,7 +103,6 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
               } else {
                 newDayHours[day][hour] = TimeSlotState.InvitationReceived; // Another user is admin, state 7
               }
-              console.log({ day, hour, state: newDayHours[day][hour] });
             });
           });
         }
@@ -256,7 +268,10 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
       <Calendar
         dayHours={dayHours}
         setDayHours={setDayHours}
+        currentDate={currentDate}
+        setCurrentDate={setCurrentDate}
         desktopWidgetTop="top-[100px]"
+        isLoading={isLoading}
         isActive={false} // should player buttons be active from default?
       />
 
@@ -298,12 +313,18 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
           {/* save button on desktop */}
           <OutlineButton
             className="align-middle hidden items-center lg:flex"
-            onClick={() => console.log("New Session")}
+            onClick={() => handleOpenModal("New")}
           >
             Create new session
           </OutlineButton>
         </div>
       </div>
+      {/* MODAL */}
+      <GamingSessionModal
+        isOpen={isOpen}
+        onClose={onClose}
+        sessionType={sessionType}
+      />
     </>
   );
 };

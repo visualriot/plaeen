@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 interface Availability {
   day: string;
@@ -12,7 +12,7 @@ export function useUserCalendarData(userId?: string, shouldFetch = true) {
   }>({});
 
   // Function to fetch user calendar data
-  const fetchUserCalendarData = async (): Promise<{
+  const fetchUserCalendarData = useCallback(async (): Promise<{
     [key: string]: { [key: number]: string };
   }> => {
     try {
@@ -50,7 +50,7 @@ export function useUserCalendarData(userId?: string, shouldFetch = true) {
       console.error("Error fetching user availability:", error);
       return {};
     }
-  };
+  }, [userId]);
 
   useEffect(() => {
     if (shouldFetch && userId) {
@@ -61,7 +61,7 @@ export function useUserCalendarData(userId?: string, shouldFetch = true) {
         setIsLoading(false);
       });
     }
-  }, [shouldFetch, userId]);
+  }, [shouldFetch, userId, fetchUserCalendarData]);
 
   return {
     userAvailability,
