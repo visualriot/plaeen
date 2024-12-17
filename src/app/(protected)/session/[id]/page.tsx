@@ -49,6 +49,9 @@ export default function Page() {
   const { id: teamId } = useParams();
   const router = useRouter();
 
+  console.log("Session:", session);
+
+
 useEffect(() => {
   if (status === "authenticated" && session?.user?.id) {
     fetchFavouritedGames(session.user.id);
@@ -137,18 +140,21 @@ useEffect(() => {
         }
       } else {
         // Add the game to favourites using the POST method
+        console.log("Sending request to:", `/api/favourites/${game.id}`);
+
         const response = await fetch(`/api/favourites/${game.id}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
-            userId: session.user.id,  // Send userId in the body
-            gameName: game.name,      // Pass the actual game name
-            backgroundImage: game.background_image,  // Pass the actual background image URL
-            genres: game.genres.map((genre) => genre.name),  // Pass the actual genres array
-            platforms: game.platforms.map((p) => p.platform.name),  // Pass the actual platforms array
-            rating: game.rating,  // Pass the actual rating
+            userId: session.user.id,
+            gameId: game.id,
+            gameName: game.name,
+            backgroundImage: game.background_image,
+            genres: game.genres.map((genre) => genre.name),
+            platforms: game.platforms.map((p) => p.platform.name),
+            rating: game.rating,
           }),
         });
   
