@@ -19,7 +19,14 @@ const AvatarButton: React.FC<AvatarButtonProps> = ({ onClick, imageSrc, altText 
     >
       {imageSrc ? (
         <div className="relative w-full h-full">
-          <Image src={imageSrc} alt={altText} layout="fill" className="rounded-e-3xl rounded-t-3xl object-cover" />
+          <Image
+            src={imageSrc}
+            alt={altText}
+            width={0} 
+            height={0}
+            sizes="100vw" // Ensures responsive sizing
+            className="w-full h-full rounded-e-3xl rounded-t-3xl object-cover"
+          />
         </div>
       ) : (
         children

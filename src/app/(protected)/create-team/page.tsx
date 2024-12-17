@@ -8,6 +8,7 @@ import AvatarButton from "@/components/buttons/AvatarButton";
 import { IoMdArrowRoundBack } from "react-icons/io";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react"; // Import useSession
+import Image from "next/image";
 
 export default function Page() {
   const { data: session } = useSession(); // Retrieve session data
@@ -127,7 +128,7 @@ export default function Page() {
                   className="w-[103px] h-[103px] mx-auto my-6"
                 >
                   {selectedTeamAvatar ? (
-                    <img
+                    <Image
                       src={selectedTeamAvatar}
                       alt="Selected Team Avatar"
                       className="w-full h-full rounded-e-3xl rounded-t-3xl object-cover"
