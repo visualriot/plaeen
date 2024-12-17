@@ -1,11 +1,3 @@
-/*
-This is the calendar grid that displays the availability of a user / team for a week.
-
-It contains:
-  - the calendar grid that displays the availability of a user for a week.
-  - the logic for handling the state of the hour slots.
-*/
-
 "use client";
 import TimeSlotBtn from "./TimeSlotBtn";
 import DayButton from "../buttons/DayButton"; // for mobile
@@ -76,6 +68,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   const [touchedSlots, setTouchedSlots] = useState<{ [key: string]: boolean }>(
     {}
   );
+  const [dragTimeout, setDragTimeout] = useState<NodeJS.Timeout | null>(null);
 
   // Flash animation when changing the selected day
   const handleDayChange = (day: string) => {
@@ -89,68 +82,91 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   //   HANDLERS
 
   //  Select slots on move/drag
-  const processSlotSelection = (elementAtPoint: HTMLElement) => {
-    if (
-      elementAtPoint &&
-      elementAtPoint.classList.contains("player-time-slot")
-    ) {
-      const day = elementAtPoint.getAttribute("data-day") as string;
-      const hour = parseInt(elementAtPoint.getAttribute("data-hour") as string);
+  const processSlotSelection = useCallback(
+    (elementAtPoint: HTMLElement) => {
+      if (
+        elementAtPoint &&
+        elementAtPoint.classList.contains("player-time-slot")
+      ) {
+        const day = elementAtPoint.getAttribute("data-day") as string;
+        const hour = parseInt(
+          elementAtPoint.getAttribute("data-hour") as string
+        );
 
-      if (day && hour) {
-        const slotKey = `${day}-${hour}`;
-        if (!touchedSlots[slotKey]) {
-          const currentState =
-            dayHours[day]?.[hour] || TimeSlotState.AvailableNever;
+        if (day && hour) {
+          const slotKey = `${day}-${hour}`;
+          if (!touchedSlots[slotKey]) {
+            const currentState =
+              dayHours[day]?.[hour] || TimeSlotState.AvailableNever;
 
-          // Only allow state change if the current state is one of the allowed states
-          if (
-            currentState === TimeSlotState.AvailableOnce ||
-            currentState === TimeSlotState.AvailableAlways ||
-            currentState === TimeSlotState.AvailableNever
-          ) {
-            setTouchedSlots((prev) => ({ ...prev, [slotKey]: true }));
-
-            const newState =
+            // Only allow state change if the current state is one of the allowed states
+            if (
+              currentState === TimeSlotState.AvailableOnce ||
+              currentState === TimeSlotState.AvailableAlways ||
               currentState === TimeSlotState.AvailableNever
-                ? TimeSlotState.AvailableOnce
-                : currentState === TimeSlotState.AvailableOnce
-                ? TimeSlotState.AvailableAlways
-                : TimeSlotState.AvailableNever;
+            ) {
+              setTouchedSlots((prev) => ({ ...prev, [slotKey]: true }));
 
-            onHoursStateChange(day, hour, newState);
-            updateHourStateInLocalStorage(
-              weekKey,
-              day,
-              hour.toString(),
-              newState
-            );
+              const newState =
+                currentState === TimeSlotState.AvailableNever
+                  ? TimeSlotState.AvailableOnce
+                  : currentState === TimeSlotState.AvailableOnce
+                  ? TimeSlotState.AvailableAlways
+                  : TimeSlotState.AvailableNever;
+
+              onHoursStateChange(day, hour, newState);
+              updateHourStateInLocalStorage(
+                weekKey,
+                day,
+                hour.toString(),
+                newState
+              );
+            }
           }
         }
       }
-    }
-  };
+    },
+    [touchedSlots, dayHours, onHoursStateChange, weekKey]
+  );
 
   //   TOUCH EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- MOBILE
-  const handleTouchStart = () => setIsDragging(true);
-
-  const handleTouchMove = (e: TouchEvent) => {
-    const touch = e.touches[0];
-    const elementAtPoint = document.elementFromPoint(
-      touch.clientX,
-      touch.clientY
-    ) as HTMLElement;
-    processSlotSelection(elementAtPoint);
+  const handleTouchStart = () => {
+    setDragTimeout(
+      setTimeout(() => {
+        setIsDragging(true);
+      }, 200) // Adjust the delay as needed
+    );
   };
 
-  const handleTouchEnd = () => {
+  const handleTouchMove = useCallback(
+    (e: TouchEvent) => {
+      if (isDragging) {
+        const touch = e.touches[0];
+        const elementAtPoint = document.elementFromPoint(
+          touch.clientX,
+          touch.clientY
+        ) as HTMLElement;
+        processSlotSelection(elementAtPoint);
+      }
+    },
+    [isDragging, processSlotSelection]
+  );
+
+  const handleTouchEnd = useCallback(() => {
+    if (dragTimeout) {
+      clearTimeout(dragTimeout);
+    }
     setIsDragging(false);
     setTouchedSlots({});
-  };
+  }, [dragTimeout]);
 
   // HANDLE MOUSE EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- DESKTOP
   const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    setIsDragging(true);
+    setDragTimeout(
+      setTimeout(() => {
+        setIsDragging(true);
+      }, 70) // Adjust the delay as needed
+    );
   }, []);
 
   const handleMouseMove = useCallback(
@@ -163,13 +179,16 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
         processSlotSelection(elementAtPoint);
       }
     },
-    [isDragging, touchedSlots, dayHours, onHoursStateChange, weekKey]
+    [isDragging, processSlotSelection]
   );
 
   const handleMouseUp = useCallback(() => {
+    if (dragTimeout) {
+      clearTimeout(dragTimeout);
+    }
     setIsDragging(false);
     setTouchedSlots({});
-  }, []);
+  }, [dragTimeout]);
 
   // Add event listeners for mouse and touch events and remove them on unmount
 
@@ -192,7 +211,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
 
     addListeners();
     return removeListeners;
-  }, [handleMouseMove, handleMouseUp, handleTouchMove, handleTouchEnd]);
+  }, [handleTouchMove, handleTouchEnd, handleMouseMove, handleMouseUp]);
 
   //   RENDER SLOTS --- on MOBILE
   const renderMobileTimeSlots = () => {
@@ -232,42 +251,49 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
       <div key={hour} className="text-center justify-center items-center">
         <div className="h-10 flex items-center relative">
           {/* Display Hours */}
-          <button
-            className="text-lightPurple font-robotoMono font-regular uppercase text-center w-full h-10 pb-2"
-            onClick={() => {
-              // Get the current states for all days for the selected hour
-              const currentStates = daysOfWeek.reduce(
-                (states, { dayKey }) => ({
-                  ...states,
-                  [dayKey]:
-                    dayHours[dayKey]?.[hour] || TimeSlotState.AvailableNever,
-                }),
-                {}
-              );
 
-              // Call the function to select all slots for this hour
-              if (onSelectAllSlotsForHours) {
-                // Call the function to select all slots for this hour
-                onSelectAllSlotsForHours(
-                  hour,
-                  currentStates,
-                  daysOfWeek.map(({ dayKey }) => dayKey)
+          {isActive ? (
+            <button
+              className="text-lightPurple font-robotoMono font-regular uppercase text-center w-full h-10 pb-2"
+              onClick={() => {
+                // Get the current states for all days for the selected hour
+                const currentStates = daysOfWeek.reduce(
+                  (states, { dayKey }) => ({
+                    ...states,
+                    [dayKey]:
+                      dayHours[dayKey]?.[hour] || TimeSlotState.AvailableNever,
+                  }),
+                  {}
                 );
-              } else {
-                console.error("onSelectAllSlotsForHours is not defined");
-              }
-            }}
-          >
-            <Tooltip
-              closeDelay={50}
-              content="Select all"
-              key={"default"}
-              color="default"
-              className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
+
+                // Call the function to select all slots for this hour
+                if (onSelectAllSlotsForHours) {
+                  // Call the function to select all slots for this hour
+                  onSelectAllSlotsForHours(
+                    hour,
+                    currentStates,
+                    daysOfWeek.map(({ dayKey }) => dayKey)
+                  );
+                } else {
+                  console.error("onSelectAllSlotsForHours is not defined");
+                }
+              }}
             >
+              <Tooltip
+                closeDelay={50}
+                content="Select all"
+                key={"default"}
+                color="default"
+                className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
+              >
+                {hour}
+              </Tooltip>
+            </button>
+          ) : (
+            <p className="text-lightPurple font-robotoMono font-regular uppercase text-center w-full h-10 pb-2">
               {hour}
-            </Tooltip>
-          </button>
+            </p>
+          )}
         </div>
         <div className="flex flex-col">
           {daysOfWeek.map(({ dayKey }) => (
@@ -282,6 +308,7 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
                     : TimeSlotState.TeamNotAvailable)
                 }
                 onStateChange={onHoursStateChange}
+                isDragging={isDragging}
               />
             </div>
           ))}
@@ -293,34 +320,41 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   const renderDesktopDays = () => {
     return daysOfWeek.map(({ dayKey, dayDate, dayName }) => (
       <div key={dayKey} className="h-10 flex items-center relative">
-        <Tooltip
-          closeDelay={50}
-          placement="left"
-          content="Select all"
-          key={"default"}
-          color="default"
-          className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
-        >
-          <button
-            className="hidden md:inline text-lightPurple font-robotoMono font-regular uppercase text-nowrap"
-            onClick={() => {
-              if (onSelectAllSlotsForDays) {
-                onSelectAllSlotsForDays(
-                  dayKey,
-                  dayHours[dayKey] || {},
-                  hoursOfDay
-                );
-              } else {
-                console.error("onSelectAllSlotsForDays is not defined");
-              }
-            }}
+        {isActive ? (
+          <Tooltip
+            closeDelay={50}
+            placement="left"
+            content="Select all"
+            key={"default"}
+            color="default"
+            className="bg-black rounded text-nowrap text-sm text-offWhite transition-opacity duration-500 ease-in-out py-1 px-2"
           >
-            <div className="flex items-center gap-x-3">
-              <span className="text-base">{dayName}</span>
-              <span className="text-sm opacity-50">{`${dayDate}`}</span>
-            </div>
-          </button>
-        </Tooltip>
+            <button
+              className="hidden md:inline text-lightPurple font-robotoMono font-regular uppercase text-nowrap"
+              onClick={() => {
+                if (onSelectAllSlotsForDays) {
+                  onSelectAllSlotsForDays(
+                    dayKey,
+                    dayHours[dayKey] || {},
+                    hoursOfDay
+                  );
+                } else {
+                  console.error("onSelectAllSlotsForDays is not defined");
+                }
+              }}
+            >
+              <div className="flex items-center gap-x-3">
+                <span className="text-base">{dayName}</span>
+                <span className="text-sm opacity-50">{`${dayDate}`}</span>
+              </div>
+            </button>
+          </Tooltip>
+        ) : (
+          <div className="flex items-center gap-x-3 text-lightPurple font-robotoMono font-regular uppercase text-nowrap">
+            <span className="text-base">{dayName}</span>
+            <span className="text-sm opacity-50">{`${dayDate}`}</span>
+          </div>
+        )}
       </div>
     ));
   };

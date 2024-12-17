@@ -1,8 +1,10 @@
 import React from "react";
+import { Button } from "@nextui-org/react";
 
 type ButtonProps = {
   children: React.ReactNode;
-  onClick: () => void;
+  onClick?: () => void;
+  onPress?: () => void;
   className?: string;
   color?: string;
   hoverColor?: string;
@@ -11,6 +13,7 @@ type ButtonProps = {
 const OutlineButton: React.FC<ButtonProps> = ({
   children,
   onClick,
+  onPress,
   className = "",
   color = "lightGrey",
   hoverColor = "lightPurple",
@@ -21,12 +24,13 @@ const OutlineButton: React.FC<ButtonProps> = ({
   const hoverTextColor = `hover:text-${hoverColor}`;
 
   return (
-    <button
+    <Button
       className={`btn bg-transparent ${borderColor} ${hoverBorderColor} ${textColor} ${hoverTextColor} border-2 rounded-lg h-12 pb-1 px-3 ease-in-out duration-300 ${className}`}
       onClick={onClick}
+      onPress={onPress}
     >
       {children}
-    </button>
+    </Button>
   );
 };
 

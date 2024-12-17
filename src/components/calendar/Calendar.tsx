@@ -1,12 +1,10 @@
-/*
-This component is the main calendar component that contains the calendar grid and navigation buttons.
-It is used in the CalendarPage and in GameCalendar.
+/* MAIN CALENDAR COMPONENT 
 
-It contains:
-  - the calendar grid and navigation buttons. 
-  - the logic for displaying the current week and month
-  - logic for for navigating between weeks and months. 
-  - handles the display of the calendar widget on desktop and mobile views.
+Structure:
+|-Calendar: navigation between weeks/months, calendar container
+ |--CalendarContainer: container for the grid + select all and change slots state
+   |--CalendarGrid: grid with slots + select od drag
+    |--TimeSlotBtn: button for each slot + handle click
 */
 
 import React from "react";
@@ -29,26 +27,31 @@ import {
   isBefore,
 } from "date-fns";
 import { useState, useEffect, useRef } from "react";
+import CalendarSkeleton from "./MobileCalendarSkeleton";
 
 interface CalendarProps {
   dayHours: { [key: string]: { [key: number]: string } };
   setDayHours: React.Dispatch<
     React.SetStateAction<{ [key: string]: { [key: number]: string } }>
   >;
+  currentDate: Date;
+  setCurrentDate: React.Dispatch<React.SetStateAction<Date>>;
   desktopWidgetTop?: string;
   isActive?: boolean;
+  isLoading: boolean;
   className?: string;
 }
 
 const Calendar: React.FC<CalendarProps> = ({
   dayHours,
   setDayHours,
+  currentDate,
+  setCurrentDate,
+  isLoading = false,
   desktopWidgetTop = "top-[220px]", // calendar widget offset from top
   isActive = true, // should time slots be active from default (active btns change their slots on click)
   className,
 }) => {
-  const [currentDate, setCurrentDate] = useState<Date>(new Date());
-
   const desktopCalendarRef = useRef<HTMLDivElement>(null);
 
   const [showDesktopCalendarWidget, setshowDesktopCalendarWidget] =
@@ -165,6 +168,13 @@ const Calendar: React.FC<CalendarProps> = ({
     }
   };
 
+  const disableOnLoad = () => {
+    return isLoading;
+  };
+
+  const hoverOpacity =
+    "hover:opacity-100 transform-all duration-300 ease-in-out";
+
   return (
     <div className={className}>
       <div
@@ -173,15 +183,27 @@ const Calendar: React.FC<CalendarProps> = ({
         {/* Mobile view */}
         <div className="flex flex-col lg:hidden w-full items-center">
           <div className="flex items-center">
-            <button onClick={handlePreviousWeek}>
-              <LeftArrow className="mr-2 h-8 w-auto fill-green opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+            <button onClick={handlePreviousWeek} disabled={disableOnLoad()}>
+              <LeftArrow
+                className={`mr-2 h-8 w-auto fill-green opacity-60 ${
+                  !isLoading && { hoverOpacity }
+                }`}
+              />
             </button>
             <div className="w-[240px] flex justify-center items-center">
               <span className="mx-2 mt-[-0.2em] text-xl text-nowrap">
                 {currentWeekRangeMobile}
               </span>{" "}
-              <button onClick={handleMobileCalendarPrevToggle} className="ml-2">
-                <CalendarIcon className="ml-2 align-middle fill-lightPurple opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+              <button
+                onClick={handleMobileCalendarPrevToggle}
+                disabled={disableOnLoad()}
+                className="ml-2"
+              >
+                <CalendarIcon
+                  className={`ml-2 align-middle fill-lightPurple opacity-60 ${
+                    !isLoading && { hoverOpacity }
+                  }`}
+                />
               </button>
             </div>
             {showMobileCalendarWidget && (
@@ -203,8 +225,12 @@ const Calendar: React.FC<CalendarProps> = ({
                 />
               </div>
             )}
-            <button onClick={handleNextWeek}>
-              <RightArrow className="ml-2 h-8 w-auto fill-green opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+            <button onClick={handleNextWeek} disabled={disableOnLoad()}>
+              <RightArrow
+                className={`ml-2 h-8 w-auto fill-green opacity-60 ${
+                  !isLoading && { hoverOpacity }
+                }`}
+              />
             </button>
           </div>
           <TertiaryButton
@@ -224,14 +250,22 @@ const Calendar: React.FC<CalendarProps> = ({
         {/* Desktop view */}
         <div className="hidden lg:flex justify-between items-center w-full">
           <div className="flex items-center">
-            <button onClick={handlePreviousWeek}>
-              <LeftArrow className="mr-2 fill-green opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+            <button onClick={handlePreviousWeek} disabled={disableOnLoad()}>
+              <LeftArrow
+                className={`mr-2 fill-green opacity-60 ${
+                  !isLoading && { hoverOpacity }
+                }`}
+              />
             </button>
             <span className="mx-2 mt-[-0.2em] w-[150px] flex justify-center items-center text-nowrap">
               {currentWeekRangeDesktop}
             </span>
-            <button onClick={handleNextWeek}>
-              <RightArrow className="ml-2 fill-green opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+            <button onClick={handleNextWeek} disabled={disableOnLoad()}>
+              <RightArrow
+                className={`ml-2 fill-green opacity-60 ${
+                  !isLoading && { hoverOpacity }
+                }`}
+              />
             </button>
             <OutlineButton
               onClick={handleCurrentWeek}
@@ -247,8 +281,12 @@ const Calendar: React.FC<CalendarProps> = ({
           </div>
 
           <div className="flex items-center" ref={desktopCalendarRef}>
-            <button onClick={handlePreviousMonth}>
-              <LeftArrow className="mr-2 align-middle fill-green opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+            <button onClick={handlePreviousMonth} disabled={disableOnLoad()}>
+              <LeftArrow
+                className={`mr-2 align-middle fill-green opacity-60 ${
+                  !isLoading && { hoverOpacity }
+                }`}
+              />
             </button>
             <div className="w-[250px] flex justify-center items-center">
               <span className="mx-2 mt-[-0.2em] text-nowrap">
@@ -257,8 +295,13 @@ const Calendar: React.FC<CalendarProps> = ({
               <button
                 onClick={handleDesktopCalendarPrevToggle}
                 className="ml-2"
+                disabled={disableOnLoad()}
               >
-                <CalendarIcon className="ml-2 align-middle fill-lightPurple opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+                <CalendarIcon
+                  className={`ml-2 align-middle fill-lightPurple opacity-60 ${
+                    !isLoading && { hoverOpacity }
+                  }`}
+                />
               </button>
             </div>
 
@@ -277,19 +320,25 @@ const Calendar: React.FC<CalendarProps> = ({
               />
             </div>
 
-            <button onClick={handleNextMonth}>
-              <RightArrow className="ml-2 align-middle fill-green opacity-60 hover:opacity-100  transform-all duration-300 ease-in-out" />
+            <button onClick={handleNextMonth} disabled={disableOnLoad()}>
+              <RightArrow
+                className={`ml-2 align-middle fill-green opacity-60 ${
+                  !isLoading && { hoverOpacity }
+                }`}
+              />
             </button>
           </div>
         </div>
       </div>
 
       {/* CALENDAR */}
+
       <CalendarContainer
         dayHours={dayHours}
         setDayHours={setDayHours}
         currentDate={currentDate}
         isActive={isActive}
+        isLoading={isLoading}
       />
     </div>
   );

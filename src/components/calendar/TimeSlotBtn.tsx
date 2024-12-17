@@ -1,26 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
-import { format, startOfWeek, parseISO, set } from "date-fns";
+import { format, startOfWeek, parseISO } from "date-fns";
 import { updateHourStateInLocalStorage } from "@/lib/utils/localStorageUtils";
 import { TimeSlotState } from "@/types/TimeSlotState";
-
-/*
-STATES EXPLANATION: use TimeSlotState.StateName to access the states 
-
-0 - not available and not active (for team calendar)
-
-----STATES FOR PLAYER CALENDAR----
-AvailableNever            1         player not available
-AvailableOnce             2         player available this week
-AvailableAlways           3         player always available
-
-----STATES FOR TEAM CALENDAR----
-TeamAllAvailable          4         All team members available
-TeamPartAvailable         5         Part of the team available
-
-----STATES FOR INVITATION----
-InvitationSent            6         game session invitation sent
-InvitationReceived        7         game session invitation received
-*/
 
 interface TimeSlotBtnProps {
   day: string;
@@ -79,18 +60,25 @@ const TimeSlotBtn: React.FC<TimeSlotBtnProps> = ({
     }
 
     // Update state for valid state values (1, 2, or 3)
-    if (state === TimeSlotState.AvailableNever) {
-      setState(TimeSlotState.AvailableOnce);
-      onStateChange(day, hour, TimeSlotState.AvailableOnce);
-    } else if (state === TimeSlotState.AvailableOnce) {
-      setState(TimeSlotState.AvailableAlways);
-      onStateChange(day, hour, TimeSlotState.AvailableAlways);
-    } else if (state === TimeSlotState.AvailableAlways) {
-      setState(TimeSlotState.AvailableNever);
-      onStateChange(day, hour, TimeSlotState.AvailableNever);
-    }
+    setState((prevState) => {
+      let newState;
+      if (prevState === TimeSlotState.AvailableNever) {
+        newState = TimeSlotState.AvailableOnce;
+      } else if (prevState === TimeSlotState.AvailableOnce) {
+        newState = TimeSlotState.AvailableAlways;
+      } else if (prevState === TimeSlotState.AvailableAlways) {
+        newState = TimeSlotState.AvailableNever;
+      } else {
+        newState = prevState;
+      }
 
-    updateHourStateInLocalStorage(weekKey, day, hour.toString(), state);
+      // Use a timeout to defer the state update in the parent component
+      setTimeout(() => {
+        onStateChange(day, hour, newState);
+        updateHourStateInLocalStorage(weekKey, day, hour.toString(), newState);
+      }, 0);
+      return newState;
+    });
   };
 
   const getButtonColor = () => {
