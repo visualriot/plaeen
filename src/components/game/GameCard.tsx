@@ -157,7 +157,7 @@ const GameCard: React.FC<GameCardProps> = ({
             src={coverImage}
             alt={`${name} cover`}
             width={500}
-            height={192}
+            height={500}
           />
         </div>
         <div className="px-2 py-4">

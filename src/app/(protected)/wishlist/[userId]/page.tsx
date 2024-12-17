@@ -199,7 +199,8 @@ export default function Page() {
                               src={game.backgroundImage}
                               alt={game.gameName}
                               className="w-full h-full object-cover rounded-t-3xl rounded-e-3xl hover:border-neonGreen hover:border-2"
-                              layout="fill"
+                              width={500}
+                              height={500}
                             />
                             {isEditMode && (
                               <div className="absolute inset-0 bg-black/50 flex items-center justify-center rounded-t-3xl rounded-e-3xl">

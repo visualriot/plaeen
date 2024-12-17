@@ -9,6 +9,7 @@ import GreenButton from "@/components/buttons/GreenButton";
 import AvatarButton from "@/components/buttons/AvatarButton";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react"; // Import useSession to access session data
+import Image from "next/image";
 
 export default function Page() {
   const { data: session } = useSession(); // Get the user session
@@ -223,10 +224,12 @@ export default function Page() {
                           }}
                           className="bg-darkPurple w-48 h-48 rounded-e-3xl rounded-t-3xl hover:border-green hover:border-2 transition-all relative group"
                         >
-                          <img
+                          <Image
                             src={team.image}
                             alt={team.teamName}
                             className="w-full h-full object-cover rounded-e-3xl rounded-t-3xl"
+                            width={500}
+                            height={500}
                           />
                           {isEditing && (
                             <div className="absolute inset-0 flex items-center justify-center gap-4 bg-black/50 rounded-e-3xl rounded-t-3xl">

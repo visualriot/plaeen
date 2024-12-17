@@ -103,8 +103,8 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, on
                     }
                     alt={user.name || "Unnamed Player"}
                     className="w-8 h-8 rounded-full mr-4"
-                    width={0}
-                    height={0}
+                    width={500}
+                    height={500}
                   />
                   {user.name || "Unnamed Player"} {/* Safely handle missing names */}
                 </div>
