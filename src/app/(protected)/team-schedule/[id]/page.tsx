@@ -17,6 +17,7 @@ import GameCard from "@/components/game/GameCard";
 import AddPlayerModal from "@/components/modals/AddPlayerModal";
 import { RxTimer } from "react-icons/rx";
 import Image from "next/image";
+import GameCalendar from "@/components/calendar/GameCalendar";
 
 interface GameSession {
   id: number;
@@ -414,7 +415,10 @@ export default function TeamSchedulePage() {
         )}
 
         <div className="w-4/5 mx-auto pt-20">
-          {/* <CalendarWrapper dayHours={2} /> */}
+          <GameCalendar
+            teamId={teamId as string} // Pass teamId from useParams
+            gameId={selectedGame?.gameId?.toString() || ""} // Pass gameId from selectedGame or empty string
+          />
         </div>
       </div>
       <Footer useBackgroundImage={false} className="bg-[#000000!important]" />

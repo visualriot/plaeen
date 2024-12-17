@@ -1,10 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    images: {
-      domains: ['media.rawg.io'], // Add external domains here
-      domains: ["lh3.googleusercontent.com"],
-    },
-  };
-  
-  export default nextConfig;
-  
+  images: {
+    domains: ["media.rawg.io", "lh3.googleusercontent.com"], // Combine all domains in a single array
+  },
+};
+
+export default nextConfig;
