@@ -15,27 +15,31 @@ export default function Page() {
   const [isUsernameChecking, setIsUsernameChecking] = useState<boolean>(false); // Track username checking
   const [fileError, setFileError] = useState<string | null>(null); // State for error message
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { data: session } = useSession(); // Get the user session
+
+  const { data: session, status } = useSession(); // Get the user session
   const router = useRouter(); // Initialize the Next.js router
 
+  console.log("Session Status:", status); // Debugging the session status
+  console.log("Session Data:", session); // Debugging the session data
+
   useEffect(() => {
-    if (session?.user?.id) {
+    if (status === "authenticated" && session?.user?.id) {
       // Fetch existing user data (name and image) from the database if available
       fetchUserDetails(session.user.id as string);
+    } else if (status === "unauthenticated") {
+      console.error("No user session found.");
     }
-  }, [session]);
+  }, [session, status]);
 
   const fetchUserDetails = async (userId: string) => {
     try {
       const response = await fetch(`/api/user/${userId}`);
       if (response.ok) {
         const data = await response.json();
-        if (data.name) {
-          setUsername(data.name);
-        }
-        if (data.image) {
-          setSelectedImage(data.image);
-        }
+        if (data.name) setUsername(data.name);
+        if (data.image) setSelectedImage(data.image);
+      } else {
+        console.error("Failed to fetch user details");
       }
     } catch (error) {
       console.error("Error fetching user details:", error);
@@ -55,64 +59,54 @@ export default function Page() {
         setFileError("File size exceeds 2MB.");
         return;
       } else {
-        setFileError(null); // Clear previous errors
+        setFileError(null);
         const reader = new FileReader();
-        reader.onloadend = () => {
-          setSelectedImage(reader.result as string);
-        };
+        reader.onloadend = () => setSelectedImage(reader.result as string);
         reader.readAsDataURL(file);
       }
     }
   };
 
   const checkUsernameUniqueness = async (newUsername: string) => {
-    setIsUsernameChecking(true); // Start checking
+    setIsUsernameChecking(true);
     try {
-      const response = await fetch(
-        `/api/user/check-username?username=${newUsername}`
-      );
+      const response = await fetch(`/api/user/check-username?username=${newUsername}`);
       const { isAvailable } = await response.json();
       setIsUsernameValid(isAvailable);
     } catch (error) {
       console.error("Error checking username uniqueness:", error);
     } finally {
-      setIsUsernameChecking(false); // Finish checking
+      setIsUsernameChecking(false);
     }
   };
 
-  const handleUsernameChange = async (
-    event: React.ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleUsernameChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const newUsername = event.target.value;
     setUsername(newUsername);
 
     if (newUsername.length > 0) {
-      await checkUsernameUniqueness(newUsername); // Check uniqueness when the username changes
+      await checkUsernameUniqueness(newUsername);
     } else {
-      setIsUsernameValid(true); // Reset validity for empty input
+      setIsUsernameValid(true);
     }
   };
 
   const handleContinue = async () => {
-    if (!session || !session.user) {
-      console.error("No user session found");
+    if (!session?.user?.id) {
+      console.error("No user session found.");
       return;
     }
-
-    const userId = session.user.id; // Get the logged-in user's ID
 
     const avatarData = {
       name: username,
       image: selectedImage,
-      userId,
+      userId: session.user.id,
     };
 
     try {
       const response = await fetch("/api/user", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(avatarData),
       });
 
@@ -120,7 +114,7 @@ export default function Page() {
         const errorData = await response.json();
         console.error("Failed to update avatar:", errorData.error);
       } else {
-        router.push("/game-calendar"); // Redirect to game-calendar after success
+        router.push("/game-calendar");
       }
     } catch (error) {
       console.error("Error updating avatar:", error);
@@ -128,7 +122,7 @@ export default function Page() {
   };
 
   const handleSkip = () => {
-    router.push("/game-calendar"); // Redirect to game-calendar on skip
+    router.push("/game-calendar");
   };
 
   return (
@@ -139,12 +133,8 @@ export default function Page() {
           <div className="bg-[#6606E3]/5 w-full flex flex-col items-center justify-center h-full">
             <div className="p-16 bg-lightPurple/15 min-w-[320px] md:min-w-[520px] rounded-lg backdrop-blur-[14px] backdrop-brightness-[1.4] mt-[60px]">
               <div>
-                <h2 className="text-white font-semibold text-3xl mt-0.5">
-                  Create your character
-                </h2>
-                <p className="font-light text-white text-sm mt-8">
-                  Add your username
-                </p>
+                <h2 className="text-white font-semibold text-3xl mt-0.5">Create your character</h2>
+                <p className="font-light text-white text-sm mt-8">Add your username</p>
                 <input
                   type="text"
                   placeholder="username"
@@ -155,9 +145,7 @@ export default function Page() {
                   }`}
                 />
                 {!isUsernameValid && (
-                  <p className="text-red-500 mt-2 text-sm">
-                    Username is already taken. Please try another.
-                  </p>
+                  <p className="text-red-500 mt-2 text-sm">Username is already taken. Please try another.</p>
                 )}
               </div>
               <div className="flex mt-8 items-center">
@@ -192,17 +180,13 @@ export default function Page() {
                   onChange={handleFileChange}
                 />
               </div>
-              {fileError && (
-                <div className="text-white mt-2 text-sm">{fileError}</div>
-              )}
+              {fileError && <div className="text-white mt-2 text-sm">{fileError}</div>}
               <div onClick={handleContinue}>
                 <GreenButton
                   onClick={handleContinue}
                   disabled={!isUsernameValid || isUsernameChecking}
                   className={`mt-8 p-[1.25rem!important] text-black w-full ${
-                    isUsernameValid && !isUsernameChecking
-                      ? ""
-                      : "opacity-50 cursor-not-allowed"
+                    isUsernameValid && !isUsernameChecking ? "" : "opacity-50 cursor-not-allowed"
                   }`}
                 >
                   {isUsernameChecking ? "Checking..." : "Continue"}

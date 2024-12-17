@@ -27,9 +27,19 @@ export async function POST(req: Request) {
     return NextResponse.json(newTeam, { status: 201 });
   } catch (error) {
     console.error("Error creating team:", error);
+  
+    // Log error details more explicitly
+    if (error instanceof Error) {
+      console.error("Error message:", error.message);
+      console.error("Stack trace:", error.stack);
+    } else {
+      console.error("Unknown error type:", error);
+    }
+  
     return NextResponse.json(
-      { error: "Failed to create team" },
+      { error: "Failed to create team", details: error },
       { status: 500 }
     );
   }
+  
 }

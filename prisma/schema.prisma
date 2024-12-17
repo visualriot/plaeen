@@ -96,7 +96,7 @@ model Team {
   gameSessions GameSession[] 
   teamUsers    TeamUser[]    
 
-  userId       String        // Scalar field
+  userId       String        // Make userId required
   user         User          @relation(fields: [userId], references: [id])
 }
 
