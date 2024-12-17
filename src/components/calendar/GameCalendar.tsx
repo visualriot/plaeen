@@ -36,6 +36,9 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
 
   // Fetch team calendar data and process it
   async function fetchTeamCalendarData(teamId: string, gameId: string) {
+    console.log("Team ID:", teamId);
+console.log("Game ID:", gameId);
+
     try {
       const gameCalendarResponse = await fetch("/data/game-calendar.json");
       const gameCalendars = await gameCalendarResponse.json();

@@ -140,10 +140,12 @@ export default function TeamSchedulePage() {
   
 
   const handleGameSelect = (game: GameSession) => {
+    console.log("Selected Game:", game);
     setSelectedGame(game);
-    setMostRecentGame(game); // Update the most recent game to display its cover art
+    setMostRecentGame(game);
     setIsDropdownOpen(false);
   };
+  
 
   const handleAddSessionClick = () => {
     router.push(`/session/${teamId}`);
@@ -415,10 +417,12 @@ export default function TeamSchedulePage() {
         )}
 
         <div className="w-4/5 mx-auto pt-20">
-          <GameCalendar
-            teamId={teamId as string} // Pass teamId from useParams
-            gameId={selectedGame?.gameId?.toString() || ""} // Pass gameId from selectedGame or empty string
-          />
+          {selectedGame?.gameId && (
+            <GameCalendar
+              teamId={teamId as string}
+              gameId={selectedGame.gameId.toString()}
+            />
+          )}
         </div>
       </div>
       <Footer useBackgroundImage={false} className="bg-[#000000!important]" />
