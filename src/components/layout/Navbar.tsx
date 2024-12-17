@@ -135,8 +135,8 @@ const Navbar: FC<NavbarProps> = ({ className, avatar }) => {
           <div
             className={`hidden md:flex items-center space-x-14 font-light w-full justify-end`}
           >
-            <NavItem href="/teams" label="Teams" />
-            <NavItem href="/friends" label="Friends" />
+            <NavItem href={`/teams/${userId}`} label="Teams" />
+            <NavItem href={`/friends/${userId}`} label="Friends" />
             {/* Dynamically link to the user's wishlist */}
             {userId && <NavItem href={`/wishlist/${userId}`} label="Wishlist" />}
             <button className="relative text-white hover:text-gray-300">

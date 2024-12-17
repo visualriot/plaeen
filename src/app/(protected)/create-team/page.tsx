@@ -55,7 +55,7 @@ export default function Page() {
           // Wait for 2 seconds, then redirect to homepage or teams list
           setTimeout(() => {
             setShowSavedMessage(false);
-            router.push("/teams"); // Redirect to all teams page
+            router.push("/teams/userId=cm4q5ebj90000cxvj8q5me1qy"); // Redirect to all teams page
           }, 2000);
         } else {
           const errorText = await response.text();
