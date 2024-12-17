@@ -22,6 +22,11 @@ export default function Page() {
   const [showSavedMessage, setShowSavedMessage] = useState(false);
 
   useEffect(() => {
+    console.log("Session Data:", session);
+  }, [session]);
+  
+
+  useEffect(() => {
     const savedImage = localStorage.getItem("userAvatar");
     const savedUsername = localStorage.getItem("username");
     if (savedImage) setSelectedImage(savedImage);
@@ -31,6 +36,11 @@ export default function Page() {
   const handleAddTeamClick = () => setIsAddTeamVisible(true);
 
   const handleSaveTeam = async () => {
+    if (!session?.user?.id) {
+      console.error("User ID not found in session.");
+      return;
+    }
+  
     if (teamName.trim() && selectedTeamAvatar) {
       try {
         const response = await fetch("/api/create-team", {
@@ -41,28 +51,32 @@ export default function Page() {
           body: JSON.stringify({
             name: teamName.trim(),
             avatar: selectedTeamAvatar,
-            userId: session?.user?.id, // Add userId to payload
+            userId: session.user.id, // Pass session.user.id as userId
           }),
         });
-
+  
         if (response.ok) {
           const data = await response.json();
           console.log("Server Response:", data);
-
-          // Redirect using the session's userId
+  
+          // Show success message and redirect
           setShowSavedMessage(true);
           setTimeout(() => {
             setShowSavedMessage(false);
-            router.push(`/teams/${session?.user?.id}`);
+            router.push(`/teams/${session.user.id}`); // Redirect to user's team page
           }, 2000);
         } else {
-          console.error("Failed to save team:", response.statusText);
+          const errorText = await response.text();
+          console.error("Failed to save team:", response.status, errorText);
         }
       } catch (error) {
         console.error("Error saving team:", error);
       }
+    } else {
+      console.error("Team name or avatar is missing.");
     }
   };
+  
 
   const handleChooseAvatarClick = () => {
     setIsAddTeamVisible(false);

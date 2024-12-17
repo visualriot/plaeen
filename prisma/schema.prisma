@@ -20,17 +20,18 @@ enum UserRole {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  password      String?
-  role          UserRole  @default(USER)
-  accounts      Account[]
-  sessions      Session[]
-  favouritedGames  favouritedGame[]
-  teamUsers     TeamUser[]  // Relation to TeamUser to track team memberships
+  id              String           @id @default(cuid())
+  name            String?
+  email           String           @unique
+  emailVerified   DateTime?
+  image           String?
+  password        String?
+  role            UserRole         @default(USER)
+  accounts        Account[]
+  sessions        Session[]
+  favouritedGames favouritedGame[]
+  teamUsers       TeamUser[]
+  teams           Team[] // Back-reference to Team
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -68,19 +69,19 @@ model Session {
 }
 
 model VerificationToken {
-  id String  @id @default(cuid())
-  email      String
-  token      String
-  expires    DateTime
+  id      String   @id @default(cuid())
+  email   String
+  token   String
+  expires DateTime
 
   @@unique([email, token])
 }
 
 model PasswordResetToken {
-  id String  @id @default(cuid())
-  email      String
-  token      String
-  expires    DateTime
+  id      String   @id @default(cuid())
+  email   String
+  token   String
+  expires DateTime
 
   @@unique([email, token])
 }
@@ -93,17 +94,21 @@ model Team {
   updatedAt    DateTime      @updatedAt      
   gameSessions GameSession[] 
   teamUsers    TeamUser[]    
+
+  userId       String        // Make userId required
+  user         User          @relation(fields: [userId], references: [id])
 }
+
 
 model GameSession {
   id              Int      @id @default(autoincrement())
-  gameName        String   
-  gameId          Int      
-  backgroundImage String?  
-  genres          String[] 
-  platforms       String[] 
-  rating          Float?   
-  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)  // Specify cascade delete here
+  gameName        String
+  gameId          Int
+  backgroundImage String?
+  genres          String[]
+  platforms       String[]
+  rating          Float?
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade) // Specify cascade delete here
   teamId          Int
   createdAt       DateTime @default(now())
 }
@@ -113,24 +118,23 @@ model TeamUser {
   teamId    Int
   userId    String
   user      User     @relation(fields: [userId], references: [id])
-  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)  // Specify cascade delete here
-  status    String   @default("pending") 
-  createdAt DateTime @default(now())     
+  team      Team     @relation(fields: [teamId], references: [id], onDelete: Cascade) // Specify cascade delete here
+  status    String   @default("pending")
+  createdAt DateTime @default(now())
 
-  @@unique([teamId, userId]) 
+  @@unique([teamId, userId])
 }
 
-
 model favouritedGame {
-  id        Int      @id @default(autoincrement())
-  userId    String      // The ID of the user who favourited the game
-  gameId    Int      // ID of the game that was favourited
-  gameName  String   // Name of the favourited game
+  id              Int      @id @default(autoincrement())
+  userId          String // The ID of the user who favourited the game
+  gameId          Int // ID of the game that was favourited
+  gameName        String // Name of the favourited game
   backgroundImage String? // URL of the game's background image
-  genres    String[] // Array of game genres
-  platforms String[] // Array of platforms
-  rating    Float?   // Game rating
-  favouritedAt DateTime @default(now()) // Timestamp when the game was favourited
+  genres          String[] // Array of game genres
+  platforms       String[] // Array of platforms
+  rating          Float? // Game rating
+  favouritedAt    DateTime @default(now()) // Timestamp when the game was favourited
 
-  user      User     @relation(fields: [userId], references: [id]) // Relation to the user
+  user User @relation(fields: [userId], references: [id]) // Relation to the user
 }

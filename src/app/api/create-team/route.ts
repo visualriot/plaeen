@@ -9,11 +9,13 @@ const prisma = new PrismaClient();
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, avatar } = body;
+    const { name, avatar, userId } = body;
+
+    console.log("Received Payload:", { name, avatar, userId });
 
     // Validate input
-    if (!name || !avatar) {
-      return NextResponse.json({ error: 'Team name and avatar are required' }, { status: 400 });
+    if (!name || !avatar || !userId) {
+      return NextResponse.json({ error: 'Team name, avatar, and userId are required' }, { status: 400 });
     }
 
     // Create a new team in the database
@@ -21,6 +23,7 @@ export async function POST(req: Request) {
       data: {
         teamName: name,
         image: avatar,
+        userId: userId,
       },
     });
 
