@@ -49,6 +49,13 @@ export default function Page() {
   const { id: teamId } = useParams();
   const router = useRouter();
 
+useEffect(() => {
+  if (status === "authenticated" && session?.user?.id) {
+    fetchFavouritedGames(session.user.id);
+    // fetchUserTeams(session.user.id);
+  }
+}, [session, status]);
+
   useEffect(() => {
     if (session?.user?.id) {
       fetchFavouritedGames(session.user.id);
