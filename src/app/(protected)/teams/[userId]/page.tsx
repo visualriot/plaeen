@@ -34,10 +34,11 @@ export default function Page() {
       // Fetch teams that the user has created or been invited to
       const fetchUserTeams = async () => {
         try {
-          const response = await fetch(`/api/teams?userId=${session.user.id}`);
+          const response = await fetch(`/api/teams/${session?.user?.id}`);
           if (response.ok) {
             const data = await response.json();
-            setTeams(data);
+            console.log("User's Teams:", data); // Log the filtered teams
+            setTeams(data); // Update state with the teams
           } else {
             console.error('Failed to fetch teams');
           }
@@ -80,6 +81,7 @@ export default function Page() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          userId: session?.user?.id,
           teamName: editedTeamName || updatedTeam.teamName, // Use the updated team name
           image: updatedTeam.image,
         }),
@@ -153,6 +155,7 @@ export default function Page() {
             'Content-Type': 'application/json',
           },
           body: JSON.stringify({
+            userId: session?.user?.id,
             teamName: updatedTeam.teamName, // Keep the current team name
             image: newAvatar, // Update the image with the new avatar
           }),

@@ -3,53 +3,49 @@ import { PrismaClient } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
-// GET: Retrieve Team by ID
-export async function GET(req: Request) {
-  // Extract `id` from the URL
-  const id = new URL(req.url).pathname.split('/').slice(-1)[0];
-  const teamId = parseInt(id, 10);
+// GET: Retrieve details for a specific team by its ID
+export async function GET(req: Request, { params }: { params: { userId: string } }) {
+  const { userId } = params;
 
-  if (isNaN(teamId)) {
-    return NextResponse.json({ error: 'Invalid team ID' }, { status: 400 });
+  try {
+    // Fetch only teams where the userId matches the logged-in user's ID
+    const teams = await prisma.team.findMany({
+      where: { userId: userId }, // Filter teams by userId
+    });
+
+    if (!teams || teams.length === 0) {
+      return NextResponse.json({ error: "No teams found for this user" }, { status: 404 });
+    }
+
+    return NextResponse.json(teams, { status: 200 });
+  } catch (error) {
+    console.error("Error fetching teams:", error);
+    return NextResponse.json({ error: "Failed to fetch teams" }, { status: 500 });
+  }
+}
+
+// PUT: Update a Team belonging to a User
+export async function PUT(req: Request) {
+  const url = new URL(req.url);
+  const teamId = parseInt(url.pathname.split('/').slice(-1)[0], 10);
+  const { userId, teamName, image } = await req.json();
+
+  if (isNaN(teamId) || !userId) {
+    return NextResponse.json({ error: 'Team ID and User ID are required' }, { status: 400 });
   }
 
   try {
+    // Verify the team belongs to this user
     const team = await prisma.team.findUnique({
       where: { id: teamId },
     });
 
-    if (!team) {
-      return NextResponse.json({ error: 'Team not found' }, { status: 404 });
-    }
-
-    return NextResponse.json(team);
-  } catch (error) {
-    return NextResponse.json({ error: 'Failed to fetch team data' }, { status: 500 });
-  }
-}
-
-// PUT: Update a Team
-export async function PUT(req: Request) {
-  // Extract `id` from the URL
-  const id = new URL(req.url).pathname.split('/').slice(-1)[0];
-  const teamId = parseInt(id, 10);
-
-  if (isNaN(teamId)) {
-    return NextResponse.json({ error: 'Invalid team ID' }, { status: 400 });
-  }
-
-  try {
-    const body = await req.json();
-    const { teamName, image } = body;
-
-    if (!teamName) {
-      return NextResponse.json({ error: 'Team name is required' }, { status: 400 });
+    if (!team || team.userId !== userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
     const updateData: { teamName: string; image?: string } = { teamName };
-    if (image) {
-      updateData.image = image;
-    }
+    if (image) updateData.image = image;
 
     const updatedTeam = await prisma.team.update({
       where: { id: teamId },
@@ -63,17 +59,26 @@ export async function PUT(req: Request) {
   }
 }
 
-// DELETE: Remove a Team
+// DELETE: Remove a Team belonging to a User
 export async function DELETE(req: Request) {
-  // Extract `id` from the URL
-  const id = new URL(req.url).pathname.split('/').slice(-1)[0];
-  const teamId = parseInt(id, 10);
+  const url = new URL(req.url);
+  const teamId = parseInt(url.pathname.split('/').slice(-1)[0], 10);
+  const { userId } = await req.json();
 
-  if (isNaN(teamId)) {
-    return NextResponse.json({ error: 'Invalid team ID' }, { status: 400 });
+  if (isNaN(teamId) || !userId) {
+    return NextResponse.json({ error: 'Team ID and User ID are required' }, { status: 400 });
   }
 
   try {
+    // Verify the team belongs to this user
+    const team = await prisma.team.findUnique({
+      where: { id: teamId },
+    });
+
+    if (!team || team.userId !== userId) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+    }
+
     const deletedTeam = await prisma.team.delete({
       where: { id: teamId },
     });

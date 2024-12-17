@@ -96,7 +96,7 @@ model Team {
   gameSessions GameSession[] 
   teamUsers    TeamUser[]    
 
-  userId       String        // Make userId required
+  userId       String        // Foreign key to User table
   user         User          @relation(fields: [userId], references: [id])
 }
 
