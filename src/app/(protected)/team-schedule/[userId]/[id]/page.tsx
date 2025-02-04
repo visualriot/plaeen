@@ -91,7 +91,7 @@ export default function TeamSchedulePage() {
         if (teamResponse.ok) {
           const teamData = await teamResponse.json();
           console.log("Fetched team details: ", teamData);
-          setTeamName(teamData.teamName);
+          setTeamName(teamData[0].teamName);
         } else {
           console.error("Failed to fetch team details");
         }
@@ -202,18 +202,24 @@ export default function TeamSchedulePage() {
   };
 
   const handleSaveTeamName = async () => {
+    console.log("new team name", newTeamName)
     if (newTeamName) {
       try {
+        console.log("Request URL:", `/api/teams/${session?.user.id}/${teamId}`);
+        console.log("Request Body:", { userId: session?.user.id, teamName: newTeamName });
+
         const response = await fetch(`/api/teams/${session?.user.id}/${teamId}`, {
-          method: 'PUT',
+          method: "PUT",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
+            userId: session?.user.id, // This is for validation
             teamName: newTeamName,
           }),
         });
 
+        console.log(response)
         if (response.ok) {
           setTeamName(newTeamName);
           setIsEditingTeamName(false);

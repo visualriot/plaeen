@@ -26,24 +26,32 @@ export async function GET(req: Request, { params }: { params: { userId: string }
 
 // PUT: Update a Team belonging to a User
 export async function PUT(req: Request) {
-  const url = new URL(req.url);
-  const teamId = parseInt(url.pathname.split('/').slice(-1)[0], 10);
-  const { userId, teamName, image } = await req.json();
-
-  if (isNaN(teamId) || !userId) {
-    return NextResponse.json({ error: 'Team ID and User ID are required' }, { status: 400 });
-  }
-
   try {
-    // Verify the team belongs to this user
+    // Extract teamId from the URL
+    const url = new URL(req.url);
+    const teamId = parseInt(url.pathname.split('/').pop() || '', 10);
+
+    if (isNaN(teamId)) {
+      return NextResponse.json({ error: 'Invalid Team ID' }, { status: 400 });
+    }
+
+    // Parse request body
+    const { userId, teamName, image } = await req.json();
+
+    if (!userId || !teamName) {
+      return NextResponse.json({ error: 'User ID and Team Name are required' }, { status: 400 });
+    }
+
+    // Verify team ownership
     const team = await prisma.team.findUnique({
       where: { id: teamId },
     });
 
-    if (!team || team.userId !== userId) {
+    if (!team || String(team.userId) !== String(userId)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
     }
 
+    // Update team
     const updateData: { teamName: string; image?: string } = { teamName };
     if (image) updateData.image = image;
 
@@ -53,9 +61,9 @@ export async function PUT(req: Request) {
     });
 
     return NextResponse.json(updatedTeam, { status: 200 });
-  } catch (error) {
-    console.error('Error updating team:', error);
-    return NextResponse.json({ error: 'Failed to update team' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Error updating team:', error.message);
+    return NextResponse.json({ error: error.message || 'Failed to update team' }, { status: 500 });
   }
 }
 
