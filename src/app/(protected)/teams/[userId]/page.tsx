@@ -8,10 +8,12 @@ import Navbar from "@/components/layout/Navbar";
 import GreenButton from "@/components/buttons/GreenButton";
 import AvatarButton from "@/components/buttons/AvatarButton";
 import { useRouter } from "next/navigation";
-import { useSession } from "next-auth/react"; // Import useSession to access session data
+import { useSession } from "next-auth/react";
 import Image from "next/image";
+import { useParams } from "next/navigation";
 
 export default function Page() {
+  const { id: teamId } = useParams();
   const { data: session } = useSession(); // Get the user session
   const [selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
   const [username, setUsername] = useState<string>('');
@@ -34,7 +36,7 @@ export default function Page() {
       // Fetch teams that the user has created or been invited to
       const fetchUserTeams = async () => {
         try {
-          const response = await fetch(`/api/teams/${session?.user?.id}`);
+          const response = await fetch(`/api/teams/${session?.user?.id}/${teamId}`);
           if (response.ok) {
             const data = await response.json();
             console.log("User's Teams:", data); // Log the filtered teams
@@ -179,8 +181,12 @@ export default function Page() {
 
   // Navigate to the team schedule page when clicking on the avatar
   const handleNavigateToSchedule = (teamId: number) => {
-    router.push(`/team-schedule/${teamId}`);
-  };
+    if (session?.user?.id) {
+      router.push(`/team-schedule/${session.user.id}/${teamId}`);
+    } else {
+      console.error("User not logged in");
+    }
+  };  
 
   return (
     <>

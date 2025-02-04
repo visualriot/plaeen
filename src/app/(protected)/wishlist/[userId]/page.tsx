@@ -98,7 +98,7 @@ export default function Page() {
     };
 
     try {
-      const response = await fetch(`/api/teams/${teamId}/games`, {
+      const response = await fetch(`/api/teams/${session?.user.id}/${teamId}/games`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -108,7 +108,7 @@ export default function Page() {
 
       if (response.ok) {
         // Redirect to the team schedule page
-        router.push(`/team-schedule/${teamId}?gameId=${selectedGame.gameId}`);
+        router.push(`/team-schedule/${session?.user.id}/${teamId}`);
       } else {
         const errorResponse = await response.json();
         console.error('Failed to add the game to the team schedule:', errorResponse.error || 'Unknown error');

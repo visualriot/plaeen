@@ -18,6 +18,7 @@ import AddPlayerModal from "@/components/modals/AddPlayerModal";
 import { RxTimer } from "react-icons/rx";
 import Image from "next/image";
 import GameCalendar from "@/components/calendar/GameCalendar";
+import { useSession } from "next-auth/react";
 
 interface GameSession {
   id: number;
@@ -48,6 +49,7 @@ interface SelectedPlayer {
 
 export default function TeamSchedulePage() {
   const { id: teamId } = useParams();
+  const { data: session } = useSession(); // Get the user session
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [username, setUsername] = useState<string>('');
   const [isNotificationVisible, setIsNotificationVisible] = useState(true);
@@ -69,21 +71,29 @@ export default function TeamSchedulePage() {
 
   // Fetch team details, games, and users
   useEffect(() => {
+    if (!session) return; // Ensure session is loaded before running the effect
+    if (!session.user?.id) {
+      console.error("Session user ID is undefined");
+      return;
+    }
+
     const fetchTeamDetailsAndGames = async () => {
       try {
+        console.log("Fetching for teamId:", teamId);
+        console.log("Fetching for userId:", session.user.id);
+
         const [teamResponse, gamesResponse, usersResponse] = await Promise.all([
-          fetch(`/api/teams/${teamId}`),
-          fetch(`/api/teams/${teamId}/games`),
+          fetch(`/api/teams/${session.user.id}/${teamId}`), // Ensure session user ID is not undefined
+          fetch(`/api/teams/${session.user.id}/${teamId}/games`),
           fetch(`/api/user`),
         ]);
-  
-        // Team details response
+
         if (teamResponse.ok) {
           const teamData = await teamResponse.json();
-          console.log("Fetched team details: ", teamData); // Debugging log
+          console.log("Fetched team details: ", teamData);
           setTeamName(teamData.teamName);
         } else {
-          console.error('Failed to fetch team details');
+          console.error("Failed to fetch team details");
         }
   
         // Team games response
@@ -136,7 +146,7 @@ export default function TeamSchedulePage() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [teamId]);
+  }, [teamId, session]);
   
 
   const handleGameSelect = (game: GameSession) => {
@@ -148,7 +158,7 @@ export default function TeamSchedulePage() {
   
 
   const handleAddSessionClick = () => {
-    router.push(`/session/${teamId}`);
+    router.push(`/session/${session?.user.id}/${teamId}`);
   };
 
   const handleCreateNewSession = async () => {
@@ -160,7 +170,7 @@ export default function TeamSchedulePage() {
       }
 
       try {
-        const response = await fetch(`/api/teams/${teamId}/games`, {
+        const response = await fetch(`/api/teams/${session?.user.id}/games`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -194,7 +204,7 @@ export default function TeamSchedulePage() {
   const handleSaveTeamName = async () => {
     if (newTeamName) {
       try {
-        const response = await fetch(`/api/teams/${teamId}`, {
+        const response = await fetch(`/api/teams/${session?.user.id}/${teamId}`, {
           method: 'PUT',
           headers: {
             'Content-Type': 'application/json',

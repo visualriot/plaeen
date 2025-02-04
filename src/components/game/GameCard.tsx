@@ -7,6 +7,7 @@ import { format, isValid } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { useParams } from "next/navigation";
 import Image from 'next/image';
+import { useSession } from "next-auth/react";
 
 interface GameCardProps {
   id: number;
@@ -36,6 +37,7 @@ const GameCard: React.FC<GameCardProps> = ({
   gameInfoUrl
 }) => {
   const [isFavourited, setIsFavourited] = useState(false);
+  const { data: session } = useSession(); // Get the user session
   const router = useRouter();
 
   useEffect(() => {
@@ -145,7 +147,7 @@ const GameCard: React.FC<GameCardProps> = ({
     onCreateSession();
   
     // Redirect to the team-schedule page
-    router.push(`/team-schedule/${id}`);
+    router.push(`/team-schedule/${session?.user.id}/${id}`);
   };
   
 
