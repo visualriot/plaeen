@@ -252,7 +252,8 @@ export default function TeamSchedulePage() {
   const handleAddPlayers = (players: SelectedPlayer[]) => {
     setSelectedPlayers([...selectedPlayers, ...players]);
   };
-  
+
+  console.log(mostRecentGame)
 
   return (
     <div className="text-taupe font-light font-sofia max-w-[90%] mx-auto">
@@ -433,13 +434,16 @@ export default function TeamSchedulePage() {
         )}
 
         <div className="w-4/5 mx-auto pt-20">
-          {selectedGame?.gameId && (
+          {mostRecentGame?.gameId ? (
             <GameCalendar
               teamId={teamId as string}
-              gameId={selectedGame.gameId.toString()}
+              gameId={mostRecentGame.gameId.toString()}
             />
+          ) : (
+            <p>Loading calendar...</p>
           )}
         </div>
+        
       </div>
       <Footer useBackgroundImage={false} className="bg-[#000000!important]" />
     </div>
