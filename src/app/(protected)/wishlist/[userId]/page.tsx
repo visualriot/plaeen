@@ -19,6 +19,8 @@ interface FavouritedGame {
   genres: string;
   platforms: string;
   rating: null;
+  teamId: number;
+  team: string;
 }
 
 interface Team {
@@ -58,6 +60,7 @@ export default function Page() {
       if (response.ok) {
         const data = await response.json();
         setFavouritedGames(data);
+        console.log(data)
       } else {
         console.error("Failed to fetch favourited games");
       }

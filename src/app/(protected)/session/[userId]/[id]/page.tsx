@@ -26,6 +26,8 @@ interface Game {
   platforms: { platform: { name: string } }[];
   rating: number;
   tags: { id: number; name: string; slug: string }[];
+  team: string;
+  teamId: number;
 }
 
 const gamesDataTyped: Game[] = gamesData as Game[];
@@ -48,9 +50,6 @@ export default function Page() {
   const [favouritedGames, setFavouritedGames] = useState<number[]>([]);
   const { id: teamId } = useParams();
   const router = useRouter();
-
-  console.log("Session:", session);
-
 
 useEffect(() => {
   if (status === "authenticated" && session?.user?.id) {
@@ -94,14 +93,14 @@ useEffect(() => {
 
   const fetchFavouritedGames = async (userId: string) => {
     try {
-      const response = await fetch('/api/favourites', {
+      const response = await fetch("/api/favourites/", {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({ userId }), // Pass userId from session
       });
-
+      
       if (response.ok) {
         const data = await response.json();
         const favouriteIds = data.map((game: { gameId: number }) => game.gameId);
@@ -125,12 +124,15 @@ useEffect(() => {
   
       if (isFavourited) {
         // Remove the game from favourites using the DELETE method
-        const response = await fetch(`/api/favourites/${game.id}`, {
+        const response = await fetch(`/api/favourites/${session?.user?.id}`, {
           method: 'DELETE',
           headers: {
             'Content-Type': 'application/json',
           },
-          body: JSON.stringify({ userId: session.user.id }), // Send userId in the body
+          body: JSON.stringify({
+            userId: session.user.id,
+            gameId: game.id,
+          }),
         });
   
         if (response.ok) {
@@ -140,9 +142,7 @@ useEffect(() => {
         }
       } else {
         // Add the game to favourites using the POST method
-        console.log("Sending request to:", `/api/favourites/${game.id}`);
-
-        const response = await fetch(`/api/favourites/${game.id}`, {
+        const response = await fetch(`/api/favourites/${session?.user?.id}`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -155,6 +155,8 @@ useEffect(() => {
             genres: game.genres.map((genre) => genre.name),
             platforms: game.platforms.map((p) => p.platform.name),
             rating: game.rating,
+            teamId: game.teamId,
+            team: game.team,
           }),
         });
   
@@ -167,8 +169,7 @@ useEffect(() => {
     } catch (error) {
       console.error('Error toggling favourite:', error);
     }
-  };
-  
+  };  
 
   const fetchAllGames = () => {
     try {

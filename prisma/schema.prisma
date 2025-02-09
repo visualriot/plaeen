@@ -95,6 +95,7 @@ model Team {
   updatedAt    DateTime      @updatedAt      
   gameSessions GameSession[] 
   teamUsers    TeamUser[]    
+  favouritedGames favouritedGame[]
 
   userId       String        // Foreign key to User table
   user         User          @relation(fields: [userId], references: [id])
@@ -136,6 +137,9 @@ model favouritedGame {
   platforms       String[] // Array of platforms
   rating          Float? // Game rating
   favouritedAt    DateTime @default(now()) // Timestamp when the game was favourited
+
+  teamId          Int?      // Optional team ID
+  team            Team?      @relation(fields: [teamId], references: [id], onDelete: Cascade) // Cascade delete
 
   user User @relation(fields: [userId], references: [id]) // Relation to the user
 }

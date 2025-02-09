@@ -7,7 +7,7 @@ const prisma = new PrismaClient();
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { userId, gameId, gameName, backgroundImage, genres, platforms, rating } = body;
+    const { userId, gameId, gameName, backgroundImage, genres, platforms, rating, teamId, team } = body;
 
     // Validate required fields
     if (!userId || !gameId || !gameName) {
@@ -16,8 +16,9 @@ export async function POST(req: Request) {
 
     // Convert gameId to integer if necessary
     const parsedGameId = parseInt(gameId, 10);
+    const parsedTeamId = parseInt(teamId, 10);
 
-    // Check if the game is already in favourites
+    // Check if the game is already in favourites for this user
     const existingFavourite = await prisma.favouritedGame.findFirst({
       where: { userId, gameId: parsedGameId },
     });
@@ -36,6 +37,8 @@ export async function POST(req: Request) {
         genres,
         platforms,
         rating,
+        teamId: parsedTeamId,
+        team,
       },
     });
 
@@ -49,19 +52,20 @@ export async function POST(req: Request) {
 // Handle DELETE (remove from favourites)
 export async function DELETE(req: Request) {
   try {
-    // Retrieve the gameId from the request URL
-    const gameId = parseInt(new URL(req.url).pathname.split('/').pop() as string, 10);
     const body = await req.json();
-    const { userId } = body;
+    const { userId, gameId } = body;
 
     // Check if required fields are provided
-    if (!userId || isNaN(gameId)) {
-      return NextResponse.json({ error: 'Missing userId or invalid gameId' }, { status: 400 });
+    if (!userId || !gameId) {
+      return NextResponse.json({ error: 'Missing userId or gameId' }, { status: 400 });
     }
 
-    // Remove game from favourites
+    // Convert gameId to integer if necessary
+    const parsedGameId = parseInt(gameId, 10);
+
+    // Remove game from favourites for this user
     await prisma.favouritedGame.deleteMany({
-      where: { userId, gameId },
+      where: { userId, gameId: parsedGameId },
     });
 
     return NextResponse.json({ message: 'Game removed from favourites' }, { status: 200 });
@@ -70,3 +74,4 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: 'Failed to remove game from favourites' }, { status: 500 });
   }
 }
+
