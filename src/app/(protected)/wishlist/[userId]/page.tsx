@@ -26,6 +26,8 @@ interface FavouritedGame {
 interface Team {
   id: string;
   teamName: string;
+  teamUsers: string[];
+  userId: string;
 }
 
 export default function Page() {
@@ -73,14 +75,11 @@ export default function Page() {
     try {
       const response = await fetch(`/api/teams?userId=${userId}`);
       const data = await response.json();
+      console.log(data)
       setTeams(data);
     } catch (error) {
       console.error("Error fetching teams:", error);
     }
-  };
-
-  const handleFavouriteClick = async (gameId: number) => {
-    // Logic to handle adding/removing favourites
   };
 
   const handleCreateSessionClick = (game: FavouritedGame) => {
