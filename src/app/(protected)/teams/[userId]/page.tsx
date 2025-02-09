@@ -61,7 +61,7 @@ export default function Page() {
     if (savedUsername) {
       setUsername(savedUsername);
     }
-  }, [session]);
+  }, [session, teamId]);
 
   const handleAddTeamClick = () => {
     // Redirect to the create-team page

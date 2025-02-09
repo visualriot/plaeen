@@ -35,7 +35,7 @@ const Navbar: FC<NavbarProps> = ({ className, avatar }) => {
         console.log({ avatar });
       }
     }
-  }, []);
+  }, [avatar]);
 
   // useEffect(() => {
   //   if (localStorage.getItem("userAvatar")) {

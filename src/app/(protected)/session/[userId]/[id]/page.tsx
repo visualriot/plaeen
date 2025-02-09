@@ -52,11 +52,10 @@ export default function Page() {
   const router = useRouter();
 
 useEffect(() => {
-  if (status === "authenticated" && session?.user?.id) {
+  if (session?.user?.id) {
     fetchFavouritedGames(session.user.id);
-    // fetchUserTeams(session.user.id);
   }
-}, [session, status]);
+}, [session]);
 
   useEffect(() => {
     if (session?.user?.id) {

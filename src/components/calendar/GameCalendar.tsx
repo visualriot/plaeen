@@ -197,7 +197,7 @@ console.log("Game ID:", gameId);
 
   useEffect(() => {
     fetchTeamCalendarData(teamId, gameId);
-  }, []);
+  }, [teamId, gameId]);
 
   //   SKELETON LOADING
   if (isLoading) {
