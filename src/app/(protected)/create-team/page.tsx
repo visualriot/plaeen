@@ -15,7 +15,9 @@ export default function Page() {
   const router = useRouter();
 
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [selectedTeamAvatar, setSelectedTeamAvatar] = useState<string | null>(null);
+  const [selectedTeamAvatar, setSelectedTeamAvatar] = useState<string | null>(
+    null
+  );
   const [username, setUsername] = useState<string>("");
   const [isAddTeamVisible, setIsAddTeamVisible] = useState(false);
   const [isChooseAvatarVisible, setIsChooseAvatarVisible] = useState(false);
@@ -25,7 +27,6 @@ export default function Page() {
   useEffect(() => {
     console.log("Session Data:", session);
   }, [session]);
-  
 
   useEffect(() => {
     const savedImage = localStorage.getItem("userAvatar");
@@ -41,7 +42,7 @@ export default function Page() {
       console.error("User ID not found in session.");
       return;
     }
-  
+
     if (teamName.trim() && selectedTeamAvatar) {
       try {
         const response = await fetch("/api/create-team", {
@@ -55,11 +56,11 @@ export default function Page() {
             userId: session.user.id, // Pass session.user.id as userId
           }),
         });
-  
+
         if (response.ok) {
           const data = await response.json();
           console.log("Server Response:", data);
-  
+
           // Show success message and redirect
           setShowSavedMessage(true);
           setTimeout(() => {
@@ -77,7 +78,6 @@ export default function Page() {
       console.error("Team name or avatar is missing.");
     }
   };
-  
 
   const handleChooseAvatarClick = () => {
     setIsAddTeamVisible(false);
@@ -132,7 +132,7 @@ export default function Page() {
                       src={selectedTeamAvatar}
                       alt="Selected Team Avatar"
                       className="w-full h-full rounded-e-3xl rounded-t-3xl object-cover"
-                      width={103}  // Set width to match the button size
+                      width={103} // Set width to match the button size
                       height={103} // Set height to match the button size
                     />
                   ) : (
