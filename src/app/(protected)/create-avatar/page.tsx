@@ -7,7 +7,7 @@ import GreenButton from "@/components/buttons/GreenButton";
 import { useSession } from "next-auth/react"; // For session data
 import { useRouter } from "next/navigation"; // For navigation
 import Image from "next/image";
-import { useUserDetails } from "@/lib/hooks/getUserDetails";
+import { useUserDetails } from "@/lib/hooks/useUserDetails";
 
 export default function Page() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
