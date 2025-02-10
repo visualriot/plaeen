@@ -1,26 +1,46 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { NextRequest, NextResponse } from "next/server";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 // GET: Retrieve details for a specific team by its ID
-export async function GET(req: NextRequest, { params }: { params: { userId: string } }) {
-  const { userId } = params;
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { userId: string; id: string } }
+) {
+  const { userId, id } = params;
 
   try {
     // Fetch only teams where the userId matches the logged-in user's ID
-    const teams = await prisma.team.findMany({
-      where: { userId: userId }, // Filter teams by userId
+    const team = await prisma.team.findUnique({
+      where: { id: parseInt(id, 10) },
     });
 
-    if (!teams || teams.length === 0) {
-      return NextResponse.json({ error: "No teams found for this user" }, { status: 404 });
+    // const teams = await prisma.team.findMany({
+    //   where: { userId: userId }, // Filter teams by userId
+    // });
+
+    if (!team || team.userId !== userId) {
+      return NextResponse.json(
+        { error: "No team found for this user" },
+        { status: 404 }
+      );
     }
 
-    return NextResponse.json(teams, { status: 200 });
+    // if (!teams || teams.length === 0) {
+    //   return NextResponse.json(
+    //     { error: "No teams found for this user" },
+    //     { status: 404 }
+    //   );
+    // }
+
+    return NextResponse.json(team, { status: 200 });
   } catch (error) {
-    console.error("Error fetching teams:", error);
-    return NextResponse.json({ error: "Failed to fetch teams" }, { status: 500 });
+    console.error("Error fetching team:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch team" },
+      { status: 500 }
+    );
   }
 }
 
@@ -29,17 +49,20 @@ export async function PUT(req: Request) {
   try {
     // Extract teamId from the URL
     const url = new URL(req.url);
-    const teamId = parseInt(url.pathname.split('/').pop() || '', 10);
+    const teamId = parseInt(url.pathname.split("/").pop() || "", 10);
 
     if (isNaN(teamId)) {
-      return NextResponse.json({ error: 'Invalid Team ID' }, { status: 400 });
+      return NextResponse.json({ error: "Invalid Team ID" }, { status: 400 });
     }
 
     // Parse request body
     const { userId, teamName, image } = await req.json();
 
     if (!userId || !teamName) {
-      return NextResponse.json({ error: 'User ID and Team Name are required' }, { status: 400 });
+      return NextResponse.json(
+        { error: "User ID and Team Name are required" },
+        { status: 400 }
+      );
     }
 
     // Verify team ownership
@@ -48,7 +71,7 @@ export async function PUT(req: Request) {
     });
 
     if (!team || String(team.userId) !== String(userId)) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     // Update team
@@ -62,19 +85,25 @@ export async function PUT(req: Request) {
 
     return NextResponse.json(updatedTeam, { status: 200 });
   } catch (error: any) {
-    console.error('Error updating team:', error.message);
-    return NextResponse.json({ error: error.message || 'Failed to update team' }, { status: 500 });
+    console.error("Error updating team:", error.message);
+    return NextResponse.json(
+      { error: error.message || "Failed to update team" },
+      { status: 500 }
+    );
   }
 }
 
 // DELETE: Remove a Team belonging to a User
 export async function DELETE(req: Request) {
   const url = new URL(req.url);
-  const teamId = parseInt(url.pathname.split('/').slice(-1)[0], 10);
+  const teamId = parseInt(url.pathname.split("/").slice(-1)[0], 10);
   const { userId } = await req.json();
 
   if (isNaN(teamId) || !userId) {
-    return NextResponse.json({ error: 'Team ID and User ID are required' }, { status: 400 });
+    return NextResponse.json(
+      { error: "Team ID and User ID are required" },
+      { status: 400 }
+    );
   }
 
   try {
@@ -84,7 +113,7 @@ export async function DELETE(req: Request) {
     });
 
     if (!team || team.userId !== userId) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 403 });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
     const deletedTeam = await prisma.team.delete({
@@ -93,7 +122,10 @@ export async function DELETE(req: Request) {
 
     return NextResponse.json(deletedTeam, { status: 200 });
   } catch (error) {
-    console.error('Error deleting team:', error);
-    return NextResponse.json({ error: 'Failed to delete team' }, { status: 500 });
+    console.error("Error deleting team:", error);
+    return NextResponse.json(
+      { error: "Failed to delete team" },
+      { status: 500 }
+    );
   }
 }
