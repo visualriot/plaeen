@@ -21,3 +21,15 @@ export const getUserById = async (id: string) => {
     return null;
   }
 };
+
+export const getUserByUsername = async (name: string) => {
+  try {
+    const user = await db.user.findUnique({
+      where: { name },
+    });
+    return user;
+  } catch (error) {
+    console.error("Error in getUserByUsername:", error);
+    return null;
+  }
+};

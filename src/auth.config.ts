@@ -16,6 +16,11 @@ export const options: NextAuthConfig = {
     Twitch,
     Discord,
     Credentials({
+      name: "credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
       async authorize(credentials) {
         //* test user code *//
         // const user = {
