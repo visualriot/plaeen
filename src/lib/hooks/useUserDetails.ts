@@ -7,7 +7,7 @@ interface UserData {
   image: string | null;
 }
 
-export function getUserDetails() {
+export function useUserDetails() {
   const [isLoading, setIsLoading] = useState(true);
   const [username, setUserName] = useState<string>("");
   const [userImage, setUserImage] = useState<string>("");

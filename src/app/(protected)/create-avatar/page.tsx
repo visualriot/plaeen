@@ -7,7 +7,7 @@ import GreenButton from "@/components/buttons/GreenButton";
 import { useSession } from "next-auth/react"; // For session data
 import { useRouter } from "next/navigation"; // For navigation
 import Image from "next/image";
-import { getUserDetails } from "@/lib/hooks/getUserDetails";
+import { useUserDetails } from "@/lib/hooks/getUserDetails";
 
 export default function Page() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -23,7 +23,7 @@ export default function Page() {
   const userId = session?.user?.id; // Extract userId
 
   const { username, userImage, changeUserName, isLoading, refetch } =
-    getUserDetails(); // Fetch user details
+    useUserDetails(); // Fetch user details
 
   useEffect(() => {
     if (!isLoading && username && userImage) {
@@ -119,6 +119,14 @@ export default function Page() {
     500
   );
 
+  function debounce(func: (...args: any[]) => void, wait: number) {
+    let timeout: NodeJS.Timeout;
+    return (...args: any[]) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func(...args), wait);
+    };
+  }
+
   const handleUsernameChange = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
@@ -131,14 +139,6 @@ export default function Page() {
       setIsUsernameValid(true);
     }
   };
-
-  function debounce(func: (...args: any[]) => void, wait: number) {
-    let timeout: NodeJS.Timeout;
-    return (...args: any[]) => {
-      clearTimeout(timeout);
-      timeout = setTimeout(() => func(...args), wait);
-    };
-  }
 
   // const handleUsernameChange = async (
   //   event: React.ChangeEvent<HTMLInputElement>
