@@ -15,7 +15,7 @@ export default auth((req) => {
   const isApiAuthRoute = nextUrl.pathname.startsWith(apiAuthPrefix);
   const isPublicRoute = publicRoutes.includes(nextUrl.pathname);
   const isRedirectRoute = redirectRoutes.includes(nextUrl.pathname);
- 
+
   if (isApiAuthRoute) {
     return;
   }
