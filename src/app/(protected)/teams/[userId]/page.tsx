@@ -3,8 +3,8 @@
 // import { useState, useEffect, useRef } from "react";
 // import { useSession } from "next-auth/react";
 // import { useRouter } from "next/navigation";
-// import { useParams } from "next/navigation";
 // import { useUserTeams } from "@/lib/hooks/useUserTeams";
+// import { deleteTeam } from "@/lib/hooks/deleteTeam";
 
 // import Image from "next/image";
 
@@ -20,19 +20,18 @@
 // } from "react-icons/io";
 
 // interface TeamData {
-//   teamId: number;
+//   id: number;
 //   teamName: string;
 //   image: string;
 // }
 
 // export default function Page() {
-//   // const { id: teamId } = useParams();
 //   const { data: session } = useSession(); // Get the user session
 //   const userId = session?.user?.id; // Extract the user ID
 
 //   const [selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
 //   const [username, setUsername] = useState<string>("");
-//   const [teams, setTeams] = useState<TeamData[]>([]); // User teams
+//   const [teams, setTeams] = useState<TeamData[]>([]); // List of teams
 //   const [selectedTeam, setSelectedTeam] = useState<TeamData | null>(null);
 
 //   const [isEditing, setIsEditing] = useState<boolean>(false); // Edit mode state
@@ -69,40 +68,6 @@
 //     if (savedUsername) setUsername(savedUsername);
 //   }, [isLoading, userTeams]);
 
-//   // useEffect(() => {
-//   //   if (session?.user?.id) {
-//   //     // Fetch teams that the user has created or been invited to
-//   //     const fetchUserTeams = async () => {
-//   //       try {
-//   //         const response = await fetch(
-//   //           `/api/teams/${session?.user?.id}/${teamId}`
-//   //         );
-//   //         if (response.ok) {
-//   //           const data = await response.json();
-//   //           console.log("Fetched teams:", data);
-//   //           setTeams(data); // Update state with the teams
-//   //         } else {
-//   //           console.error("Failed to fetch teams");
-//   //         }
-//   //       } catch (error) {
-//   //         console.error("Error fetching teams:", error);
-//   //       }
-//   //     };
-
-//   //     fetchUserTeams();
-//   //   }
-
-//   //   // Load user avatar and username
-//   //   const savedImage = localStorage.getItem("userAvatar");
-//   //   const savedUsername = localStorage.getItem("username");
-//   //   if (savedImage) {
-//   //     setSelectedImage(savedImage);
-//   //   }
-//   //   if (savedUsername) {
-//   //     setUsername(savedUsername);
-//   //   }
-//   // }, [session, teamId]);
-
 //   const handleAddTeamClick = () => {
 //     // Redirect to the create-team page
 //     router.push("/create-team");
@@ -116,14 +81,15 @@
 
 //   const handleEditTeam = async (index: number) => {
 //     const updatedTeam = teams[index];
+//     console.log("Updated team:", updatedTeam); // Log the updated team for debugging
 //     try {
-//       const response = await fetch(`/api/teams/${updatedTeam.teamId}`, {
+//       const response = await fetch(`/api/teams/${updatedTeam.id}`, {
 //         method: "PUT",
 //         headers: {
 //           "Content-Type": "application/json",
 //         },
 //         body: JSON.stringify({
-//           userId: session?.user?.id,
+//           userId: userId,
 //           teamName: editedTeamName || updatedTeam.teamName, // Use the updated team name
 //           image: updatedTeam.image,
 //         }),
@@ -150,30 +116,40 @@
 //   };
 
 //   const confirmDeleteTeam = async () => {
-//     console.log("Delete confirmed"); // Log to confirm function call
 //     if (deleteIndex !== null) {
 //       const teamToDelete = teams[deleteIndex];
-//       console.log("Team to delete:", teamToDelete); // Log the team to delete for debugging
-//       try {
-//         const response = await fetch(`/api/teams/${teamToDelete.teamId}`, {
-//           method: "DELETE",
-//         });
 
-//         console.log(response);
-
-//         if (response.ok) {
-//           console.log("Team deleted successfully"); // Log if delete is successful
-//           const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
-//           setTeams(updatedTeams);
-//           setIsDeleteModalVisible(false);
-//         } else {
-//           console.error("Failed to delete team");
-//         }
-//       } catch (error) {
-//         console.error("Error deleting team:", error);
+//       if (teamToDelete.id && userId) {
+//         // Ensure teamToDelete.id is defined
+//         deleteTeam(userId, teamToDelete.id); // Call the deleteTeam function
+//       } else {
+//         console.error("Team ID is undefined");
 //       }
-//     } else {
-//       console.warn("No team selected for deletion");
+
+//       //   try {
+//       //     const response = await fetch(
+//       //       `/api/teams/${userId}/${teamToDelete.id}`,
+//       //       {
+//       //         method: "DELETE",
+//       //       }
+//       //     );
+
+//       //     console.log(response);
+
+//       //     if (response.ok) {
+//       //       console.log("Team deleted successfully"); // Log if delete is successful
+//       //       const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
+//       //       setTeams(updatedTeams);
+//       //       setIsDeleteModalVisible(false);
+//       //     } else {
+//       //       console.error("Failed to delete team");
+//       //     }
+//       //   } catch (error) {
+//       //     console.error("Error deleting team:", error);
+//       //   }
+//       // } else {
+//       //   console.warn("No team selected for deletion");
+//       // }
 //     }
 //   };
 
@@ -188,13 +164,13 @@
 //     if (teamIndexToEditAvatar !== null) {
 //       const updatedTeam = teams[teamIndexToEditAvatar];
 //       try {
-//         const response = await fetch(`/api/teams/${updatedTeam.teamId}`, {
+//         const response = await fetch(`/api/teams/${userId}/${updatedTeam.id}`, {
 //           method: "PUT",
 //           headers: {
 //             "Content-Type": "application/json",
 //           },
 //           body: JSON.stringify({
-//             userId: session?.user?.id,
+//             userId: userId,
 //             teamName: updatedTeam.teamName, // Keep the current team name
 //             image: newAvatar, // Update the image with the new avatar
 //           }),
@@ -219,8 +195,8 @@
 //   // Navigate to the team schedule page when clicking on the avatar
 //   const handleNavigateToSchedule = (teamId: number) => {
 //     console.log("Navigating to team schedule:", teamId); // Log the team ID for debugging
-//     if (session?.user?.id) {
-//       router.push(`/team-schedule/${session.user.id}/${teamId}`);
+//     if (userId) {
+//       router.push(`/team-schedule/${userId}/${teamId}`);
 //     } else {
 //       console.error("User not logged in");
 //     }
@@ -270,14 +246,14 @@
 //                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 px-10 my-20 w-full">
 //                     {teams.map((team, index) => (
 //                       <div
-//                         key={team.teamId}
+//                         key={team.id} // Ensure this matches the actual property name in your data
 //                         className="flex flex-col items-center relative"
 //                       >
 //                         {/* Navigate to the team schedule page when clicking on the avatar */}
-//                         <button
+//                         <div
 //                           onClick={() => {
 //                             if (!isEditing) {
-//                               handleNavigateToSchedule(team.teamId); // Only navigate if not in edit mode
+//                               handleNavigateToSchedule(team.id); // Only navigate if not in edit mode
 //                             }
 //                           }}
 //                           className="bg-darkPurple w-48 h-48 rounded-e-3xl rounded-t-3xl hover:border-green hover:border-2 transition-all relative group"
@@ -305,7 +281,7 @@
 //                               </button>
 //                             </div>
 //                           )}
-//                         </button>
+//                         </div>
 
 //                         {editIndex === index ? (
 //                           <div className="flex flex-col items-center mt-2">
@@ -413,16 +389,6 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation";
-import { useUserTeams } from "@/lib/hooks/useUserTeams";
-import { deleteTeam } from "@/lib/hooks/deleteTeam";
-
-import Image from "next/image";
-
-import Navbar from "@/components/layout/Navbar";
-import GreenButton from "@/components/buttons/GreenButton";
-import AvatarButton from "@/components/buttons/AvatarButton";
 import { ImPlus } from "react-icons/im";
 import { MdEdit, MdDelete, MdCheck } from "react-icons/md";
 import {
@@ -430,22 +396,23 @@ import {
   IoIosArrowForward,
   IoMdArrowRoundBack,
 } from "react-icons/io";
-
-interface TeamData {
-  id: number;
-  teamName: string;
-  image: string;
-}
+import Navbar from "@/components/layout/Navbar";
+import GreenButton from "@/components/buttons/GreenButton";
+import AvatarButton from "@/components/buttons/AvatarButton";
+import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import Image from "next/image";
+import { useParams } from "next/navigation";
+import { useUserTeams } from "@/lib/hooks/useUserTeams";
 
 export default function Page() {
+  const { id: teamId } = useParams();
   const { data: session } = useSession(); // Get the user session
-  const userId = session?.user?.id; // Extract the user ID
-
   const [selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
   const [username, setUsername] = useState<string>("");
-  const [teams, setTeams] = useState<TeamData[]>([]); // List of teams
-  const [selectedTeam, setSelectedTeam] = useState<TeamData | null>(null);
-
+  const [teams, setTeams] = useState<
+    { id: number; teamName: string; image: string }[]
+  >([]); // List of teams
   const [isEditing, setIsEditing] = useState<boolean>(false); // Edit mode state
   const [editIndex, setEditIndex] = useState<number | null>(null); // Index of the team being edited
   const [editedTeamName, setEditedTeamName] = useState<string>(""); // Edited team name
@@ -458,6 +425,11 @@ export default function Page() {
     number | null
   >(null); // Index of the team to change avatar
   const carouselRef = useRef<HTMLDivElement | null>(null); // Ref for carousel container
+  const [selectedTeam, setSelectedTeam] = useState<{
+    id: number;
+    teamName: string;
+    image: string;
+  } | null>(null);
 
   const router = useRouter();
 
@@ -493,7 +465,6 @@ export default function Page() {
 
   const handleEditTeam = async (index: number) => {
     const updatedTeam = teams[index];
-    console.log("Updated team:", updatedTeam); // Log the updated team for debugging
     try {
       const response = await fetch(`/api/teams/${updatedTeam.id}`, {
         method: "PUT",
@@ -501,7 +472,7 @@ export default function Page() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          userId: userId,
+          userId: session?.user?.id,
           teamName: editedTeamName || updatedTeam.teamName, // Use the updated team name
           image: updatedTeam.image,
         }),
@@ -528,40 +499,30 @@ export default function Page() {
   };
 
   const confirmDeleteTeam = async () => {
+    console.log("Delete confirmed"); // Log to confirm function call
     if (deleteIndex !== null) {
       const teamToDelete = teams[deleteIndex];
+      console.log("Team to delete:", teamToDelete); // Log the team to delete for debugging
+      try {
+        const response = await fetch(`/api/teams/${teamToDelete.id}`, {
+          method: "DELETE",
+        });
 
-      if (teamToDelete.id && userId) {
-        // Ensure teamToDelete.id is defined
-        deleteTeam(userId, teamToDelete.id); // Call the deleteTeam function
-      } else {
-        console.error("Team ID is undefined");
+        console.log(response);
+
+        if (response.ok) {
+          console.log("Team deleted successfully"); // Log if delete is successful
+          const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
+          setTeams(updatedTeams);
+          setIsDeleteModalVisible(false);
+        } else {
+          console.error("Failed to delete team");
+        }
+      } catch (error) {
+        console.error("Error deleting team:", error);
       }
-
-      //   try {
-      //     const response = await fetch(
-      //       `/api/teams/${userId}/${teamToDelete.id}`,
-      //       {
-      //         method: "DELETE",
-      //       }
-      //     );
-
-      //     console.log(response);
-
-      //     if (response.ok) {
-      //       console.log("Team deleted successfully"); // Log if delete is successful
-      //       const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
-      //       setTeams(updatedTeams);
-      //       setIsDeleteModalVisible(false);
-      //     } else {
-      //       console.error("Failed to delete team");
-      //     }
-      //   } catch (error) {
-      //     console.error("Error deleting team:", error);
-      //   }
-      // } else {
-      //   console.warn("No team selected for deletion");
-      // }
+    } else {
+      console.warn("No team selected for deletion");
     }
   };
 
@@ -576,13 +537,13 @@ export default function Page() {
     if (teamIndexToEditAvatar !== null) {
       const updatedTeam = teams[teamIndexToEditAvatar];
       try {
-        const response = await fetch(`/api/teams/${userId}/${updatedTeam.id}`, {
+        const response = await fetch(`/api/teams/${updatedTeam.id}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            userId: userId,
+            userId: session?.user?.id,
             teamName: updatedTeam.teamName, // Keep the current team name
             image: newAvatar, // Update the image with the new avatar
           }),
@@ -606,9 +567,8 @@ export default function Page() {
 
   // Navigate to the team schedule page when clicking on the avatar
   const handleNavigateToSchedule = (teamId: number) => {
-    console.log("Navigating to team schedule:", teamId); // Log the team ID for debugging
-    if (userId) {
-      router.push(`/team-schedule/${userId}/${teamId}`);
+    if (session?.user?.id) {
+      router.push(`/team-schedule/${session.user.id}/${teamId}`);
     } else {
       console.error("User not logged in");
     }
@@ -658,7 +618,7 @@ export default function Page() {
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 px-10 my-20 w-full">
                     {teams.map((team, index) => (
                       <div
-                        key={team.id} // Ensure this matches the actual property name in your data
+                        key={team.id}
                         className="flex flex-col items-center relative"
                       >
                         {/* Navigate to the team schedule page when clicking on the avatar */}
@@ -758,7 +718,7 @@ export default function Page() {
             <div className="grid grid-cols-3 gap-4">
               {[...Array(9)].map((_, index) => (
                 <AvatarButton
-                  key={`avatar_${index}`}
+                  key={index}
                   onClick={() =>
                     handleAvatarSelection(`/img/avatar_${index + 1}.jpeg`)
                   } // Update avatar
