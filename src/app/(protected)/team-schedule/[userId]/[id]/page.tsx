@@ -51,7 +51,7 @@ export default function TeamSchedulePage() {
   const { id: teamId } = useParams();
   const { data: session } = useSession(); // Get the user session
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>('');
+  const [username, setUsername] = useState<string>("");
   const [isNotificationVisible, setIsNotificationVisible] = useState(true);
   const [selectedGame, setSelectedGame] = useState<GameSession | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
@@ -61,7 +61,9 @@ export default function TeamSchedulePage() {
   const [filteredGames, setFilteredGames] = useState<GameSession[]>([]);
   const [isEditingTeamName, setIsEditingTeamName] = useState(false);
   const [newTeamName, setNewTeamName] = useState<string | null>(null);
-  const [mostRecentGame, setMostRecentGame] = useState<GameSession | null>(null);
+  const [mostRecentGame, setMostRecentGame] = useState<GameSession | null>(
+    null
+  );
   const [isAddPlayerModalOpen, setIsAddPlayerModalOpen] = useState(false);
   const [users, setUsers] = useState<User[]>([]); // Track users
   const [selectedPlayers, setSelectedPlayers] = useState<SelectedPlayer[]>([]);
@@ -79,23 +81,19 @@ export default function TeamSchedulePage() {
 
     const fetchTeamDetailsAndGames = async () => {
       try {
-        console.log("Fetching for teamId:", teamId);
-        console.log("Fetching for userId:", session.user.id);
-
         const [teamResponse, gamesResponse, usersResponse] = await Promise.all([
-          fetch(`/api/teams/${session.user.id}/${teamId}`), // Ensure session user ID is not undefined
-          fetch(`/api/teams/${session.user.id}/${teamId}/games`),
+          fetch(`/api/teams?userId=${session.user.id}/${teamId}`), // Ensure session user ID is not undefined
+          fetch(`/api/teams?userId=${session.user.id}/${teamId}/games`),
           fetch(`/api/user`),
         ]);
 
         if (teamResponse.ok) {
           const teamData = await teamResponse.json();
-          console.log("Fetched team details: ", teamData);
           setTeamName(teamData[0].teamName);
         } else {
           console.error("Failed to fetch team details");
         }
-  
+
         // Team games response
         if (gamesResponse.ok) {
           const gameData = await gamesResponse.json();
@@ -110,24 +108,24 @@ export default function TeamSchedulePage() {
             setMostRecentGame(uniqueGames[uniqueGames.length - 1]);
           }
         } else {
-          console.error('Failed to fetch team games');
+          console.error("Failed to fetch team games");
         }
-  
+
         // Users response
         if (usersResponse.ok) {
           const usersData = await usersResponse.json();
           console.log("Fetched users: ", usersData); // Debugging log
           setUsers(usersData);
         } else {
-          console.error('Failed to fetch users');
+          console.error("Failed to fetch users");
         }
       } catch (error) {
-        console.error('Error fetching team, games, or users:', error);
+        console.error("Error fetching team, games, or users:", error);
       }
     };
-  
+
     fetchTeamDetailsAndGames();
-  
+
     const savedImage = localStorage.getItem("userAvatar");
     const savedUsername = localStorage.getItem("username");
     if (savedImage) {
@@ -136,9 +134,12 @@ export default function TeamSchedulePage() {
     if (savedUsername) {
       setUsername(savedUsername);
     }
-  
+
     const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
+      if (
+        dropdownRef.current &&
+        !dropdownRef.current.contains(event.target as Node)
+      ) {
         setIsDropdownOpen(false);
       }
     };
@@ -147,7 +148,6 @@ export default function TeamSchedulePage() {
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [teamId, session]);
-  
 
   const handleGameSelect = (game: GameSession) => {
     console.log("Selected Game:", game);
@@ -155,7 +155,6 @@ export default function TeamSchedulePage() {
     setMostRecentGame(game);
     setIsDropdownOpen(false);
   };
-  
 
   const handleAddSessionClick = () => {
     router.push(`/session/${session?.user.id}/${teamId}`);
@@ -163,17 +162,19 @@ export default function TeamSchedulePage() {
 
   const handleCreateNewSession = async () => {
     if (selectedGame) {
-      const gameExists = teamGames.some(game => game.gameId === selectedGame.gameId);
+      const gameExists = teamGames.some(
+        (game) => game.gameId === selectedGame.gameId
+      );
 
       if (!gameExists) {
-        setTeamGames(prevGames => [...prevGames, selectedGame]);
+        setTeamGames((prevGames) => [...prevGames, selectedGame]);
       }
 
       try {
         const response = await fetch(`/api/teams/${session?.user.id}/games`, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             gameId: selectedGame.gameId,
@@ -182,12 +183,14 @@ export default function TeamSchedulePage() {
         });
 
         if (response.ok) {
-          router.push(`/session?game=${encodeURIComponent(selectedGame.gameName)}`);
+          router.push(
+            `/session?game=${encodeURIComponent(selectedGame.gameName)}`
+          );
         } else {
-          console.error('Failed to create a new session');
+          console.error("Failed to create a new session");
         }
       } catch (error) {
-        console.error('Error creating a new session:', error);
+        console.error("Error creating a new session:", error);
       }
     }
   };
@@ -202,32 +205,38 @@ export default function TeamSchedulePage() {
   };
 
   const handleSaveTeamName = async () => {
-    console.log("new team name", newTeamName)
+    console.log("new team name", newTeamName);
     if (newTeamName) {
       try {
         console.log("Request URL:", `/api/teams/${session?.user.id}/${teamId}`);
-        console.log("Request Body:", { userId: session?.user.id, teamName: newTeamName });
-
-        const response = await fetch(`/api/teams/${session?.user.id}/${teamId}`, {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            userId: session?.user.id, // This is for validation
-            teamName: newTeamName,
-          }),
+        console.log("Request Body:", {
+          userId: session?.user.id,
+          teamName: newTeamName,
         });
 
-        console.log(response)
+        const response = await fetch(
+          `/api/teams/${session?.user.id}/${teamId}`,
+          {
+            method: "PUT",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              userId: session?.user.id, // This is for validation
+              teamName: newTeamName,
+            }),
+          }
+        );
+
+        console.log(response);
         if (response.ok) {
           setTeamName(newTeamName);
           setIsEditingTeamName(false);
         } else {
-          console.error('Failed to update team name');
+          console.error("Failed to update team name");
         }
       } catch (error) {
-        console.error('Error updating team name:', error);
+        console.error("Error updating team name:", error);
       }
     }
   };
@@ -253,12 +262,15 @@ export default function TeamSchedulePage() {
     setSelectedPlayers([...selectedPlayers, ...players]);
   };
 
-  console.log(mostRecentGame)
+  console.log(mostRecentGame);
 
   return (
     <div className="text-taupe font-light font-sofia max-w-[90%] mx-auto">
       <Navbar avatar={selectedImage || null} />
-      <div className="container mx-auto mt-16 rounded-xl py-16" style={{ backgroundColor: "rgba(184, 180, 189, 0.15)" }}>
+      <div
+        className="container mx-auto mt-16 rounded-xl py-16"
+        style={{ backgroundColor: "rgba(184, 180, 189, 0.15)" }}
+      >
         <div className="flex justify-between items-center pb-10 xxs:flex-col-reverse md:flex-row">
           {isEditingTeamName ? (
             <input
@@ -270,24 +282,31 @@ export default function TeamSchedulePage() {
             />
           ) : (
             <h1 className="font-abolition text-neonGreen text-7xl xxs:ms-0 xxs:text-center md:ms-16 md:text-left">
-              {teamName || 'TEAM NAME'}
+              {teamName || "TEAM NAME"}
             </h1>
           )}
           <div className="flex flex-col md:flex-row">
-            <OutlineButton onClick={handleAddSessionClick} className="xxs:me-0 xxs:mb-10 md:me-8 md:mb-0 xs:w-[200px] md:w-fit bg-transparent">
+            <OutlineButton
+              onClick={handleAddSessionClick}
+              className="xxs:me-0 xxs:mb-10 md:me-8 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
+            >
               <span className="flex justify-center items-center">
                 <FaPlus />
                 &nbsp;Add session
               </span>
             </OutlineButton>
             {isEditingTeamName ? (
-              <OutlineButton onClick={handleSaveTeamName} className="xxs:me-0 xxs:mb-10 md:me-24 md:mb-0 xs:w-[200px] md:w-fit bg-transparent">
-                <span className="flex justify-center items-center">
-                  Save
-                </span>
+              <OutlineButton
+                onClick={handleSaveTeamName}
+                className="xxs:me-0 xxs:mb-10 md:me-24 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
+              >
+                <span className="flex justify-center items-center">Save</span>
               </OutlineButton>
             ) : (
-              <OutlineButton onClick={handleEditTeamName} className="xxs:me-0 xxs:mb-10 md:me-24 md:mb-0 xs:w-[200px] md:w-fit bg-transparent">
+              <OutlineButton
+                onClick={handleEditTeamName}
+                className="xxs:me-0 xxs:mb-10 md:me-24 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
+              >
                 <span className="flex justify-center items-center">
                   <MdEdit />
                   &nbsp;Edit
@@ -302,7 +321,9 @@ export default function TeamSchedulePage() {
             <div className="w-[90%] flex justify-between">
               <div className="flex items-center">
                 <BiSolidBellRing className="mr-6 text-xl text-green" />
-                <p className="text-md font-extralight">You have 1 schedule change to approve</p>
+                <p className="text-md font-extralight">
+                  You have 1 schedule change to approve
+                </p>
               </div>
               <button
                 onClick={() => setIsNotificationVisible(false)}
@@ -318,7 +339,10 @@ export default function TeamSchedulePage() {
         <div className="my-12 flex gap-6 flex-wrap justify-center">
           {/* Selected Players */}
           {selectedPlayers.map((player) => (
-            <div key={player.user.id} className="flex flex-col items-center justify-center">
+            <div
+              key={player.user.id}
+              className="flex flex-col items-center justify-center"
+            >
               {/* Avatar container with relative positioning */}
               <div className="relative">
                 {/* User's image */}
@@ -337,7 +361,9 @@ export default function TeamSchedulePage() {
                 )}
               </div>
               {/* Player's name */}
-              <span className="text-sm font-extralight mt-5">{player.user.name}</span>
+              <span className="text-sm font-extralight mt-5">
+                {player.user.name}
+              </span>
             </div>
           ))}
 
@@ -368,7 +394,13 @@ export default function TeamSchedulePage() {
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
             >
               <span>{selectedGame?.gameName || "Select a game..."}</span>
-              <WhiteArrow className={`transform text-sm ${isDropdownOpen ? "rotate-180" : ""}`} noAnimation color="text-white" />
+              <WhiteArrow
+                className={`transform text-sm ${
+                  isDropdownOpen ? "rotate-180" : ""
+                }`}
+                noAnimation
+                color="text-white"
+              />
             </div>
             {isDropdownOpen && (
               <div className="absolute z-10 w-full bg-white border border-gray-300 rounded-md mt-2 max-h-60 overflow-y-auto">
@@ -382,12 +414,18 @@ export default function TeamSchedulePage() {
                 <ul className="max-h-48 overflow-y-auto">
                   {filteredGames.length > 0 ? (
                     filteredGames.map((game) => (
-                      <li key={game.id} onClick={() => handleGameSelect(game)} className="p-4 hover:bg-gray-200 cursor-pointer flex items-center">
+                      <li
+                        key={game.id}
+                        onClick={() => handleGameSelect(game)}
+                        className="p-4 hover:bg-gray-200 cursor-pointer flex items-center"
+                      >
                         {game.gameName}
                       </li>
                     ))
                   ) : (
-                    <li className="p-4 text-center text-gray-500">No games found</li>
+                    <li className="p-4 text-center text-gray-500">
+                      No games found
+                    </li>
                   )}
                 </ul>
               </div>
@@ -395,7 +433,10 @@ export default function TeamSchedulePage() {
           </div>
 
           <div className="w-full md:w-auto md:flex-shrink-0 md:ml-4 text-center">
-            <PurpleButton onClick={handleCreateNewSession} className="w-full md:w-auto flex justify-center h-[58px]">
+            <PurpleButton
+              onClick={handleCreateNewSession}
+              className="w-full md:w-auto flex justify-center h-[58px]"
+            >
               <span className="flex justify-center items-center font-semibold text-sm h-full">
                 <FaPlus />
                 &nbsp;&nbsp;Create new session
@@ -443,7 +484,6 @@ export default function TeamSchedulePage() {
             <p>Loading calendar...</p>
           )}
         </div>
-        
       </div>
       <Footer useBackgroundImage={false} className="bg-[#000000!important]" />
     </div>
