@@ -6,10 +6,9 @@ const prisma = new PrismaClient();
 // GET: Retrieve details for a specific team by its ID
 export async function GET(
   req: NextRequest,
-  context: { params: { userId: string; id: string } }
-  // { params }: { params: { userId: string; id: string } }
+  { params }: { params: { userId: string; id: string } }
 ) {
-  const { userId, id } = context.params;
+  const { userId, id } = params;
 
   try {
     // Fetch only teams where the userId matches the logged-in user's ID

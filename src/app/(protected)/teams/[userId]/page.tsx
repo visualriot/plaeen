@@ -193,7 +193,7 @@ export default function Page() {
   // Navigate to the team schedule page when clicking on the avatar
   const handleNavigateToSchedule = (teamId: number) => {
     if (session?.user?.id) {
-      router.push(`/team-schedule/${session.user.id}/${teamId}`);
+      router.push(`/team-schedule?userId=${session.user.id}/${teamId}`);
     } else {
       console.error("User not logged in");
     }

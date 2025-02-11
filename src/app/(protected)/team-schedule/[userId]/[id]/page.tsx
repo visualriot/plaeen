@@ -82,8 +82,8 @@ export default function TeamSchedulePage() {
     const fetchTeamDetailsAndGames = async () => {
       try {
         const [teamResponse, gamesResponse, usersResponse] = await Promise.all([
-          fetch(`/api/teams?userId=${session.user.id}/${teamId}`), // Ensure session user ID is not undefined
-          fetch(`/api/teams?userId=${session.user.id}/${teamId}/games`),
+          fetch(`/api/teams/${session.user.id}/${teamId}`), // Ensure session user ID is not undefined
+          fetch(`/api/teams/${session.user.id}/${teamId}/games`),
           fetch(`/api/user`),
         ]);
 
@@ -97,7 +97,6 @@ export default function TeamSchedulePage() {
         // Team games response
         if (gamesResponse.ok) {
           const gameData = await gamesResponse.json();
-          console.log("Fetched team games: ", gameData); // Debugging log
           const uniqueGames = gameData.filter(
             (game: GameSession, index: number, self: GameSession[]) =>
               index === self.findIndex((g) => g.gameName === game.gameName)
@@ -114,7 +113,6 @@ export default function TeamSchedulePage() {
         // Users response
         if (usersResponse.ok) {
           const usersData = await usersResponse.json();
-          console.log("Fetched users: ", usersData); // Debugging log
           setUsers(usersData);
         } else {
           console.error("Failed to fetch users");
@@ -150,14 +148,13 @@ export default function TeamSchedulePage() {
   }, [teamId, session]);
 
   const handleGameSelect = (game: GameSession) => {
-    console.log("Selected Game:", game);
     setSelectedGame(game);
     setMostRecentGame(game);
     setIsDropdownOpen(false);
   };
 
   const handleAddSessionClick = () => {
-    router.push(`/session/${session?.user.id}/${teamId}`);
+    router.push(`/session?userId=${session?.user.id}/${teamId}`);
   };
 
   const handleCreateNewSession = async () => {
@@ -228,7 +225,6 @@ export default function TeamSchedulePage() {
           }
         );
 
-        console.log(response);
         if (response.ok) {
           setTeamName(newTeamName);
           setIsEditingTeamName(false);
@@ -245,7 +241,7 @@ export default function TeamSchedulePage() {
     const searchTerm = e.target.value.toLowerCase();
     setSearchTerm(searchTerm);
     const filtered = teamGames.filter((game) =>
-      game.gameName.toLowerCase().includes(searchTerm)
+      game.gameName?.toLowerCase().includes(searchTerm)
     );
     setFilteredGames(filtered);
   };
@@ -261,8 +257,6 @@ export default function TeamSchedulePage() {
   const handleAddPlayers = (players: SelectedPlayer[]) => {
     setSelectedPlayers([...selectedPlayers, ...players]);
   };
-
-  console.log(mostRecentGame);
 
   return (
     <div className="text-taupe font-light font-sofia max-w-[90%] mx-auto">
