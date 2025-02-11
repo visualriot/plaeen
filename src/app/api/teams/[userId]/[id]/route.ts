@@ -3,22 +3,20 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
+interface Params {
+  userId: string;
+  teamId: string;
+}
+
 // GET: Retrieve details for a specific team by its ID
-export async function GET(
-  req: NextRequest,
-  { params }: { params: { userId: string; id: string } }
-) {
-  const { userId, id } = params;
+export async function GET(req: NextRequest, { params }: { params: Params }) {
+  const { userId, teamId } = params;
 
   try {
     // Fetch only teams where the userId matches the logged-in user's ID
     const team = await prisma.team.findUnique({
-      where: { id: parseInt(id, 10) },
+      where: { id: parseInt(teamId, 10) },
     });
-
-    // const teams = await prisma.team.findMany({
-    //   where: { userId: userId }, // Filter teams by userId
-    // });
 
     if (!team || team.userId !== userId) {
       return NextResponse.json(
@@ -26,13 +24,6 @@ export async function GET(
         { status: 404 }
       );
     }
-
-    // if (!teams || teams.length === 0) {
-    //   return NextResponse.json(
-    //     { error: "No teams found for this user" },
-    //     { status: 404 }
-    //   );
-    // }
 
     return NextResponse.json(team, { status: 200 });
   } catch (error) {
@@ -94,10 +85,117 @@ export async function PUT(req: Request) {
 }
 
 // DELETE: Remove a Team belonging to a User
-export async function DELETE(req: Request) {
-  const url = new URL(req.url);
-  const teamId = parseInt(url.pathname.split("/").slice(-1)[0], 10);
+// export async function DELETE(req: Request) {
+// export async function DELETE(
+//   req: NextRequest,
+//   { params }: { params: { teamId: string } }
+// ) {
+//   const teamId = parseInt(params.teamId, 10);
+//   const { userId } = await req.json();
+
+//   const url = new URL(req.url);
+//   // const teamId = parseInt(url.pathname.split("/").slice(-1)[0], 10);
+//   // const { userId } = await req.json();
+
+//   if (isNaN(teamId) || !userId) {
+//     return NextResponse.json(
+//       { error: "Team ID and User ID are required" },
+//       { status: 400 }
+//     );
+//   }
+
+//   try {
+//     // Verify the team belongs to this user
+//     const team = await prisma.team.findUnique({
+//       where: { id: teamId },
+//     });
+
+//     if (!team || team.userId !== userId) {
+//       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+//     }
+
+//     const deletedTeam = await prisma.team.delete({
+//       where: { id: teamId },
+//     });
+
+//     return NextResponse.json(deletedTeam, { status: 200 });
+//   } catch (error) {
+//     console.error("Error deleting team:", error);
+//     return NextResponse.json(
+//       { error: "Failed to delete team" },
+//       { status: 500 }
+//     );
+//   }
+// }
+
+// DELETE: Delete a Team belonging to a User
+// export async function DELETE(req: NextRequest, { params }: { params: Params }) {
+//   const { userId, teamId } = params;
+
+//   console.log("DELETE request received with params:", params);
+
+//   try {
+//     // Ensure the team exists and belongs to the user
+//     const team = await prisma.team.findUnique({
+//       where: { id: parseInt(teamId, 10) },
+//     });
+
+//     if (!team) {
+//       console.error("Team not found");
+//       return NextResponse.json({ error: "Team not found" }, { status: 404 });
+//     }
+
+//     if (String(team.userId) !== String(userId)) {
+//       console.error("Unauthorized access");
+//       return NextResponse.json(
+//         { error: "Unauthorized access" },
+//         { status: 403 }
+//       );
+//     }
+
+//     // Delete the team
+//     await prisma.team.delete({
+//       where: { id: parseInt(teamId, 10) },
+//     });
+
+//     console.log("Team deleted successfully");
+//     return NextResponse.json(
+//       { message: "Team deleted successfully" },
+//       { status: 200 }
+//     );
+//   } catch (error) {
+//     console.error("Error deleting team:", error);
+
+//     // Assert the type of the error object
+//     if (error instanceof Error) {
+//       return NextResponse.json(
+//         { error: error.message || "Failed to delete team" },
+//         { status: 500 }
+//       );
+//     } else {
+//       return NextResponse.json(
+//         { error: "Unknown error occurred" },
+//         { status: 500 }
+//       );
+//     }
+//   }
+// }
+
+interface Params {
+  userId: string;
+  teamId: string;
+}
+
+// DELETE: Remove a Team belonging to a User
+// export async function DELETE(req: Request) {
+export async function DELETE(req: NextRequest, { params }: { params: Params }) {
+  const teamId = parseInt(params.teamId, 10);
+  console.log("DELETE request received with params:", params);
   const { userId } = await req.json();
+
+  const url = new URL(req.url);
+  // const teamId = parseInt(url.pathname.split("/").slice(-1)[0], 10);
+  // const { userId } = await req.json();
 
   if (isNaN(teamId) || !userId) {
     return NextResponse.json(
@@ -129,3 +227,56 @@ export async function DELETE(req: Request) {
     );
   }
 }
+
+// DELETE: Delete a Team belonging to a User
+// export async function DELETE(req: NextRequest, { params }: { params: Params }) {
+//   const { userId, teamId } = params;
+
+//   console.log("DELETE request received with params:", params);
+
+//   try {
+//     // Ensure the team exists and belongs to the user
+//     const team = await prisma.team.findUnique({
+//       where: { id: parseInt(teamId, 10) },
+//     });
+
+//     if (!team) {
+//       console.error("Team not found");
+//       return NextResponse.json({ error: "Team not found" }, { status: 404 });
+//     }
+
+//     if (String(team.userId) !== String(userId)) {
+//       console.error("Unauthorized access");
+//       return NextResponse.json(
+//         { error: "Unauthorized access" },
+//         { status: 403 }
+//       );
+//     }
+
+//     // Delete the team
+//     await prisma.team.delete({
+//       where: { id: parseInt(teamId, 10) },
+//     });
+
+//     console.log("Team deleted successfully");
+//     return NextResponse.json(
+//       { message: "Team deleted successfully" },
+//       { status: 200 }
+//     );
+//   } catch (error) {
+//     console.error("Error deleting team:", error);
+
+//     // Assert the type of the error object
+//     if (error instanceof Error) {
+//       return NextResponse.json(
+//         { error: error.message || "Failed to delete team" },
+//         { status: 500 }
+//       );
+//     } else {
+//       return NextResponse.json(
+//         { error: "Unknown error occurred" },
+//         { status: 500 }
+//       );
+//     }
+//   }
+// }
