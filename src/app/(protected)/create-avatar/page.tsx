@@ -96,22 +96,21 @@ export default function Page() {
   // };
 
   const checkUsernameUniqueness = async (newUsername: string) => {
-    console.log("checking");
-    // setIsUsernameChecking(true);
-    // try {
-    //   const response = await fetch(
-    //     `/api/user/check-username?username=${newUsername}`
-    //   );
-    //   if (!response.ok) {
-    //     throw new Error(`HTTP error! status: ${response.status}`);
-    //   }
-    //   const { isAvailable } = await response.json();
-    //   setIsUsernameValid(isAvailable);
-    // } catch (error) {
-    //   console.error("Error checking username uniqueness:", error);
-    // } finally {
-    //   setIsUsernameChecking(false);
-    // }
+    setIsUsernameChecking(true);
+    try {
+      const response = await fetch(
+        `/api/user/check-username?username=${newUsername}`
+      );
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      const { isAvailable } = await response.json();
+      setIsUsernameValid(isAvailable);
+    } catch (error) {
+      console.error("Error checking username uniqueness:", error);
+    } finally {
+      setIsUsernameChecking(false);
+    }
   };
 
   const debouncedCheckUsernameUniqueness = debounce(
@@ -207,7 +206,6 @@ export default function Page() {
                   placeholder="username"
                   value={usernameInput}
                   onChange={handleUsernameChange}
-                  // onChange={() => console.log("Username changed")}
                   className={`border-2 mt-4 w-full p-5 rounded-lg placeholder-gray-700 text-gray-900 ${
                     isUsernameValid ? "border-green bg-green" : "border-red-500"
                   }`}
