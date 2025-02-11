@@ -129,15 +129,18 @@ export default function Page() {
     if (!selectedGame) return;
   
     try {
-      const response = await fetch(`/api/favourites/${selectedGame.gameId}`, {
+      const response = await fetch(`/api/favourites/${session?.user.id}/${selectedGame.gameId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId: session?.user?.id, // Pass the userId in the body
+          gameId: selectedGame.gameId
         }),
       });
+
+      console.log(response)
   
       if (response.ok) {
         setFavouritedGames((prevGames) =>
