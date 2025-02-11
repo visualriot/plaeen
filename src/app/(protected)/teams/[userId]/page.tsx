@@ -3,7 +3,11 @@
 import { useState, useEffect, useRef } from "react";
 import { ImPlus } from "react-icons/im";
 import { MdEdit, MdDelete, MdCheck } from "react-icons/md";
-import { IoIosArrowBack, IoIosArrowForward, IoMdArrowRoundBack } from "react-icons/io";
+import {
+  IoIosArrowBack,
+  IoIosArrowForward,
+  IoMdArrowRoundBack,
+} from "react-icons/io";
 import Navbar from "@/components/layout/Navbar";
 import GreenButton from "@/components/buttons/GreenButton";
 import AvatarButton from "@/components/buttons/AvatarButton";
@@ -16,18 +20,27 @@ export default function Page() {
   const { id: teamId } = useParams();
   const { data: session } = useSession(); // Get the user session
   const [selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
-  const [username, setUsername] = useState<string>('');
-  const [teams, setTeams] = useState<{ id: number; teamName: string; image: string }[]>([]); // List of teams
+  const [username, setUsername] = useState<string>("");
+  const [teams, setTeams] = useState<
+    { id: number; teamName: string; image: string }[]
+  >([]); // List of teams
   const [isEditing, setIsEditing] = useState<boolean>(false); // Edit mode state
   const [editIndex, setEditIndex] = useState<number | null>(null); // Index of the team being edited
-  const [editedTeamName, setEditedTeamName] = useState<string>(''); // Edited team name
-  const [isDeleteModalVisible, setIsDeleteModalVisible] = useState<boolean>(false); // Delete confirmation modal visibility
+  const [editedTeamName, setEditedTeamName] = useState<string>(""); // Edited team name
+  const [isDeleteModalVisible, setIsDeleteModalVisible] =
+    useState<boolean>(false); // Delete confirmation modal visibility
   const [deleteIndex, setDeleteIndex] = useState<number | null>(null); // Index of the team to delete
-  const [isChooseAvatarVisible, setIsChooseAvatarVisible] = useState<boolean>(false); // Choose avatar modal visibility
-  const [teamIndexToEditAvatar, setTeamIndexToEditAvatar] = useState<number | null>(null); // Index of the team to change avatar
+  const [isChooseAvatarVisible, setIsChooseAvatarVisible] =
+    useState<boolean>(false); // Choose avatar modal visibility
+  const [teamIndexToEditAvatar, setTeamIndexToEditAvatar] = useState<
+    number | null
+  >(null); // Index of the team to change avatar
   const carouselRef = useRef<HTMLDivElement | null>(null); // Ref for carousel container
-  const [selectedTeam, setSelectedTeam] = useState<{ id: number; teamName: string; image: string } | null>(null);
-
+  const [selectedTeam, setSelectedTeam] = useState<{
+    id: number;
+    teamName: string;
+    image: string;
+  } | null>(null);
 
   const router = useRouter();
 
@@ -36,16 +49,17 @@ export default function Page() {
       // Fetch teams that the user has created or been invited to
       const fetchUserTeams = async () => {
         try {
-          const response = await fetch(`/api/teams/${session?.user?.id}/${teamId}`);
+          const response = await fetch(
+            `/api/teams?userId=${session?.user?.id}/${teamId}`
+          );
           if (response.ok) {
             const data = await response.json();
-            console.log("User's Teams:", data); // Log the filtered teams
             setTeams(data); // Update state with the teams
           } else {
-            console.error('Failed to fetch teams');
+            console.error("Failed to fetch teams");
           }
         } catch (error) {
-          console.error('Error fetching teams:', error);
+          console.error("Error fetching teams:", error);
         }
       };
 
@@ -78,9 +92,9 @@ export default function Page() {
     const updatedTeam = teams[index];
     try {
       const response = await fetch(`/api/teams/${updatedTeam.id}`, {
-        method: 'PUT',
+        method: "PUT",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId: session?.user?.id,
@@ -96,10 +110,10 @@ export default function Page() {
         setTeams(updatedTeams);
         setEditIndex(null); // Reset edit index after saving
       } else {
-        console.error('Failed to update team');
+        console.error("Failed to update team");
       }
     } catch (error) {
-      console.error('Error updating team:', error);
+      console.error("Error updating team:", error);
     }
   };
 
@@ -108,7 +122,6 @@ export default function Page() {
     setDeleteIndex(index);
     setIsDeleteModalVisible(true);
   };
-  
 
   const confirmDeleteTeam = async () => {
     console.log("Delete confirmed"); // Log to confirm function call
@@ -117,28 +130,26 @@ export default function Page() {
       console.log("Team to delete:", teamToDelete); // Log the team to delete for debugging
       try {
         const response = await fetch(`/api/teams/${teamToDelete.id}`, {
-          
-          method: 'DELETE',
+          method: "DELETE",
         });
 
         console.log(response);
-  
+
         if (response.ok) {
           console.log("Team deleted successfully"); // Log if delete is successful
           const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
           setTeams(updatedTeams);
           setIsDeleteModalVisible(false);
         } else {
-          console.error('Failed to delete team');
+          console.error("Failed to delete team");
         }
       } catch (error) {
-        console.error('Error deleting team:', error);
+        console.error("Error deleting team:", error);
       }
     } else {
       console.warn("No team selected for deletion");
     }
   };
-  
 
   // Trigger the avatar change modal
   const handleAvatarChange = (index: number) => {
@@ -152,9 +163,9 @@ export default function Page() {
       const updatedTeam = teams[teamIndexToEditAvatar];
       try {
         const response = await fetch(`/api/teams/${updatedTeam.id}`, {
-          method: 'PUT',
+          method: "PUT",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             userId: session?.user?.id,
@@ -171,10 +182,10 @@ export default function Page() {
           setIsChooseAvatarVisible(false); // Hide the avatar selection modal
           setTeamIndexToEditAvatar(null); // Reset the team index for avatar change
         } else {
-          console.error('Failed to update avatar');
+          console.error("Failed to update avatar");
         }
       } catch (error) {
-        console.error('Error updating avatar:', error);
+        console.error("Error updating avatar:", error);
       }
     }
   };
@@ -186,7 +197,7 @@ export default function Page() {
     } else {
       console.error("User not logged in");
     }
-  };  
+  };
 
   return (
     <>
@@ -197,7 +208,9 @@ export default function Page() {
             {/* Display Teams */}
             <div className="flex flex-col justify-center items-center w-full">
               <div className="flex xxs:flex-col xxs:justify-center xxs:items-center md:items-baseline md:flex-row items-baseline text-white my-16 mb-4">
-                <h1 className="text-white text-[32px] font-sofia xxs:mb-4 md:mb-0">Who are you playing with?</h1>
+                <h1 className="text-white text-[32px] font-sofia xxs:mb-4 md:mb-0">
+                  Who are you playing with?
+                </h1>
                 {teams.length > 0 && (
                   <span
                     className="text-sm font-extralight flex justify-center items-center hover:text-lightPurple hover:cursor-pointer"
@@ -205,11 +218,15 @@ export default function Page() {
                   >
                     {isEditing ? (
                       <>
-                        &nbsp;&nbsp;&nbsp;&nbsp;<MdCheck />&nbsp;Finished editing?
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <MdCheck />
+                        &nbsp;Finished editing?
                       </>
                     ) : (
                       <>
-                        &nbsp;&nbsp;&nbsp;&nbsp;<MdEdit />&nbsp;Edit teams
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <MdEdit />
+                        &nbsp;Edit teams
                       </>
                     )}
                   </span>
@@ -217,13 +234,18 @@ export default function Page() {
               </div>
 
               {teams.length === 0 ? (
-                <p className="text-white text-sm text-center mb-5">Please create your first team to start</p>
+                <p className="text-white text-sm text-center mb-5">
+                  Please create your first team to start
+                </p>
               ) : (
                 <div className="relative w-[80%] flex items-center">
                   {/* Teams Grid */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8 px-10 my-20 w-full">
                     {teams.map((team, index) => (
-                      <div key={team.id} className="flex flex-col items-center relative">
+                      <div
+                        key={team.id}
+                        className="flex flex-col items-center relative"
+                      >
                         {/* Navigate to the team schedule page when clicking on the avatar */}
                         <button
                           onClick={() => {
@@ -263,7 +285,9 @@ export default function Page() {
                             <input
                               type="text"
                               value={editedTeamName}
-                              onChange={(e) => setEditedTeamName(e.target.value)} // Update team name
+                              onChange={(e) =>
+                                setEditedTeamName(e.target.value)
+                              } // Update team name
                               className="bg-transparent border-2 border-white w-[192px] px-2 py-1 rounded text-white text-sm mt-4"
                             />
                             <button
@@ -272,7 +296,10 @@ export default function Page() {
                             >
                               Change Avatar
                             </button>
-                            <GreenButton onClick={() => handleEditTeam(index)} className="w-[100px] text-xs">
+                            <GreenButton
+                              onClick={() => handleEditTeam(index)}
+                              className="w-[100px] text-xs"
+                            >
                               Save
                             </GreenButton>
                           </div>
@@ -288,11 +315,13 @@ export default function Page() {
               )}
 
               {/* Add new team button */}
-              <GreenButton onClick={handleAddTeamClick} className="text-[16px] font-sofia font-bold w-[224px] h-[64px]">
+              <GreenButton
+                onClick={handleAddTeamClick}
+                className="text-[16px] font-sofia font-bold w-[224px] h-[64px]"
+              >
                 Add new team
               </GreenButton>
             </div>
-
           </div>
         </div>
       </div>
@@ -308,12 +337,16 @@ export default function Page() {
               <IoMdArrowRoundBack className="w-6 h-6" />
               <h2 className="ml-2">Go back</h2>
             </div>
-            <p className="text-sm text-lightGrey font-extralight mb-4">Choose a team avatar</p>
+            <p className="text-sm text-lightGrey font-extralight mb-4">
+              Choose a team avatar
+            </p>
             <div className="grid grid-cols-3 gap-4">
               {[...Array(9)].map((_, index) => (
                 <AvatarButton
                   key={index}
-                  onClick={() => handleAvatarSelection(`/img/avatar_${index + 1}.jpeg`)} // Update avatar
+                  onClick={() =>
+                    handleAvatarSelection(`/img/avatar_${index + 1}.jpeg`)
+                  } // Update avatar
                   imageSrc={`/img/avatar_${index + 1}.jpeg`}
                   altText={`Avatar ${index + 1}`}
                 />
@@ -328,7 +361,9 @@ export default function Page() {
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-20">
           <div className="bg-darkPurple p-8 rounded-lg text-center">
             <p className="text-white mb-4">
-              Are you sure you want to delete <span className="font-bold">{selectedTeam.teamName}</span>? This change is <span style={{color: "red"}}>irreversible.</span>
+              Are you sure you want to delete{" "}
+              <span className="font-bold">{selectedTeam.teamName}</span>? This
+              change is <span style={{ color: "red" }}>irreversible.</span>
             </p>
             <div className="flex justify-center gap-4">
               <GreenButton onClick={confirmDeleteTeam} className="w-[100px]">
