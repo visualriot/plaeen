@@ -4,7 +4,6 @@ import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useUserTeams } from "@/lib/hooks/useUserTeams";
-import { deleteTeam } from "@/lib/hooks/deleteTeam";
 
 import Image from "next/image";
 
@@ -121,7 +120,7 @@ export default function Page() {
 
       if (teamToDelete.id && userId) {
         // Ensure teamToDelete.id is defined
-        deleteTeam(userId, teamToDelete.id); // Call the deleteTeam function
+        // deleteTeam(userId, teamToDelete.id); // Call the deleteTeam function
       } else {
         console.error("Team ID is undefined");
       }

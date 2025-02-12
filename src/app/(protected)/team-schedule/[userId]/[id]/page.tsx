@@ -2,23 +2,26 @@
 
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "next/navigation";
-import Navbar from "@/components/layout/Navbar";
-import AddPlayer from "@/components/players/AddPlayer";
-import OutlineButton from "@/components/buttons/OutlineButton";
 import { useRouter } from "next/navigation";
+import { useSession } from "next-auth/react";
+import { useGameSessionDetails } from "@/lib/hooks/useGameSessionDetails";
+import Image from "next/image";
+
+import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
+import GameCalendar from "@/components/calendar/GameCalendar";
+import GameCard from "@/components/game/GameCard";
+import AddPlayerModal from "@/components/modals/AddPlayerModal";
+import AddPlayer from "@/components/players/AddPlayer";
+import PurpleButton from "@/components/buttons/PurpleButton";
+import OutlineButton from "@/components/buttons/OutlineButton";
+import WhiteArrow from "@/components/icons/WhiteArrow";
 import { BiSolidBellRing } from "react-icons/bi";
 import { MdEdit } from "react-icons/md";
 import { FaPlus, FaTimes } from "react-icons/fa";
 import { GoTrash } from "react-icons/go";
-import Footer from "@/components/layout/Footer";
-import PurpleButton from "@/components/buttons/PurpleButton";
-import WhiteArrow from "@/components/icons/WhiteArrow";
-import GameCard from "@/components/game/GameCard";
-import AddPlayerModal from "@/components/modals/AddPlayerModal";
 import { RxTimer } from "react-icons/rx";
-import Image from "next/image";
-import GameCalendar from "@/components/calendar/GameCalendar";
-import { useSession } from "next-auth/react";
+import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -52,77 +55,42 @@ export default function TeamSchedulePage() {
   const { data: session } = useSession(); // Get the user session
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [username, setUsername] = useState<string>("");
+
   const [isNotificationVisible, setIsNotificationVisible] = useState(true);
   const [selectedGame, setSelectedGame] = useState<GameSession | null>(null);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [teamName, setTeamName] = useState<string | null>(null);
-  const [teamGames, setTeamGames] = useState<GameSession[]>([]);
-  const [filteredGames, setFilteredGames] = useState<GameSession[]>([]);
   const [isEditingTeamName, setIsEditingTeamName] = useState(false);
   const [newTeamName, setNewTeamName] = useState<string | null>(null);
-  const [mostRecentGame, setMostRecentGame] = useState<GameSession | null>(
-    null
-  );
   const [isAddPlayerModalOpen, setIsAddPlayerModalOpen] = useState(false);
-  const [users, setUsers] = useState<User[]>([]); // Track users
   const [selectedPlayers, setSelectedPlayers] = useState<SelectedPlayer[]>([]);
 
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const userId = session?.user?.id;
+
+  const {
+    isLoading,
+    error,
+    teamName,
+    setTeamName,
+    teamGames,
+    setTeamGames,
+    filteredGames,
+    setFilteredGames,
+    mostRecentGame,
+    setMostRecentGame,
+    users,
+    refetch: fetchTeamDetailsAndGames,
+  } = useGameSessionDetails(teamId as string);
 
   // Fetch team details, games, and users
   useEffect(() => {
     if (!session) return; // Ensure session is loaded before running the effect
-    if (!session.user?.id) {
+    if (!userId) {
       console.error("Session user ID is undefined");
       return;
     }
-
-    const fetchTeamDetailsAndGames = async () => {
-      try {
-        const [teamResponse, gamesResponse, usersResponse] = await Promise.all([
-          fetch(`/api/teams/${session.user.id}/${teamId}`), // Ensure session user ID is not undefined
-          fetch(`/api/teams/${session.user.id}/${teamId}/games`),
-          fetch(`/api/user`),
-        ]);
-
-        if (teamResponse.ok) {
-          const teamData = await teamResponse.json();
-          setTeamName(teamData[0].teamName);
-        } else {
-          console.error("Failed to fetch team details");
-        }
-
-        // Team games response
-        if (gamesResponse.ok) {
-          const gameData = await gamesResponse.json();
-          const uniqueGames = gameData.filter(
-            (game: GameSession, index: number, self: GameSession[]) =>
-              index === self.findIndex((g) => g.gameName === game.gameName)
-          );
-          setTeamGames(uniqueGames);
-          setFilteredGames(uniqueGames);
-          if (uniqueGames.length > 0) {
-            setMostRecentGame(uniqueGames[uniqueGames.length - 1]);
-          }
-        } else {
-          console.error("Failed to fetch team games");
-        }
-
-        // Users response
-        if (usersResponse.ok) {
-          const usersData = await usersResponse.json();
-          setUsers(usersData);
-        } else {
-          console.error("Failed to fetch users");
-        }
-      } catch (error) {
-        console.error("Error fetching team, games, or users:", error);
-      }
-    };
-
-    fetchTeamDetailsAndGames();
 
     const savedImage = localStorage.getItem("userAvatar");
     const savedUsername = localStorage.getItem("username");
@@ -154,7 +122,7 @@ export default function TeamSchedulePage() {
   };
 
   const handleAddSessionClick = () => {
-    router.push(`/session?userId=${session?.user.id}/${teamId}`);
+    router.push(`/session/${userId}/${teamId}`);
   };
 
   const handleCreateNewSession = async () => {
@@ -168,7 +136,7 @@ export default function TeamSchedulePage() {
       }
 
       try {
-        const response = await fetch(`/api/teams/${session?.user.id}/games`, {
+        const response = await fetch(`/api/teams/${userId}/games`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -205,25 +173,22 @@ export default function TeamSchedulePage() {
     console.log("new team name", newTeamName);
     if (newTeamName) {
       try {
-        console.log("Request URL:", `/api/teams/${session?.user.id}/${teamId}`);
+        console.log("Request URL:", `/api/teams/${userId}/${teamId}`);
         console.log("Request Body:", {
           userId: session?.user.id,
           teamName: newTeamName,
         });
 
-        const response = await fetch(
-          `/api/teams/${session?.user.id}/${teamId}`,
-          {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-              userId: session?.user.id, // This is for validation
-              teamName: newTeamName,
-            }),
-          }
-        );
+        const response = await fetch(`/api/teams/${userId}/${teamId}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            userId: session?.user.id, // This is for validation
+            teamName: newTeamName,
+          }),
+        });
 
         if (response.ok) {
           setTeamName(newTeamName);
@@ -266,7 +231,11 @@ export default function TeamSchedulePage() {
         style={{ backgroundColor: "rgba(184, 180, 189, 0.15)" }}
       >
         <div className="flex justify-between items-center pb-10 xxs:flex-col-reverse md:flex-row">
-          {isEditingTeamName ? (
+          {isLoading ? (
+            <div className="font-abolition text-neonGreen text-7xl xxs:ms-0 xxs:text-center md:ms-16 md:text-left animate-pulse">
+              ......
+            </div>
+          ) : isEditingTeamName ? (
             <input
               type="text"
               value={newTeamName || ""}
@@ -276,7 +245,7 @@ export default function TeamSchedulePage() {
             />
           ) : (
             <h1 className="font-abolition text-neonGreen text-7xl xxs:ms-0 xxs:text-center md:ms-16 md:text-left">
-              {teamName || "TEAM NAME"}
+              {teamName}
             </h1>
           )}
           <div className="flex flex-col md:flex-row">
