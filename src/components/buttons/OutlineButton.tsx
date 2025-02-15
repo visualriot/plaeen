@@ -12,7 +12,6 @@ type ButtonProps = {
 
 const OutlineButton: React.FC<ButtonProps> = ({
   children,
-  onClick,
   onPress,
   className = "",
   color = "lightGrey",
@@ -26,7 +25,6 @@ const OutlineButton: React.FC<ButtonProps> = ({
   return (
     <Button
       className={`btn bg-transparent ${borderColor} ${hoverBorderColor} ${textColor} ${hoverTextColor} border-2 rounded-lg h-12 pb-1 px-3 ease-in-out duration-300 ${className}`}
-      onClick={onClick}
       onPress={onPress}
     >
       {children}

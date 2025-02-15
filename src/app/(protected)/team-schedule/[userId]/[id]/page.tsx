@@ -120,44 +120,55 @@ export default function TeamSchedulePage() {
     setIsDropdownOpen(false);
   };
 
-  const handleAddSessionClick = () => {
+  const handleCreateNewSession = () => {
     router.push(`/session/${userId}/${teamId}`);
   };
 
-  const handleCreateNewSession = async () => {
-    if (selectedGame) {
-      const gameExists = teamGames.some(
-        (game) => game.gameId === selectedGame.gameId
-      );
+  // const handleCreateNewSession = async () => {
+  //   if (selectedGame && selectedPlayers.length > 0) {
+  //     const newSession = {
+  //       teamId, // team ID from the route params
+  //       gameId: selectedGame.gameId,
+  //       gameName: selectedGame.gameName,
+  //       players: selectedPlayers.map((player) => ({
+  //         userId: player.user.id,
+  //         status: player.status,
+  //       })),
+  //       // Add additional session-specific data if necessary
+  //       createdAt: new Date().toISOString(),
+  //       updatedAt: new Date().toISOString(),
+  //     };
 
-      if (!gameExists) {
-        setTeamGames((prevGames) => [...prevGames, selectedGame]);
-      }
+  //     // const gameExists = teamGames.some(
+  //     //   (game) => game.gameId === selectedGame.gameId
+  //     // );
 
-      try {
-        const response = await fetch(`/api/teams/${userId}/games`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            gameId: selectedGame.gameId,
-            gameName: selectedGame.gameName,
-          }),
-        });
+  //     // if (!gameExists) {
+  //     //   setTeamGames((prevGames) => [...prevGames, selectedGame]);
+  //     // }
 
-        if (response.ok) {
-          router.push(
-            `/session?game=${encodeURIComponent(selectedGame.gameName)}`
-          );
-        } else {
-          console.error("Failed to create a new session");
-        }
-      } catch (error) {
-        console.error("Error creating a new session:", error);
-      }
-    }
-  };
+  //     try {
+  //       const response = await fetch(`/api/teams/${userId}/${teamId}/games`, {
+  //         method: "POST",
+  //         headers: {
+  //           "Content-Type": "application/json",
+  //         },
+  //         body: JSON.stringify(newSession),
+  //       });
+
+  //       if (response.ok) {
+  //         // router.push(
+  //         //   `/session?game=${encodeURIComponent(selectedGame.gameName)}`
+  //         // );
+  //         router.push(`/session/${userId}/${teamId}`);
+  //       } else {
+  //         console.error("Failed to create a new session");
+  //       }
+  //     } catch (error) {
+  //       console.error("Error creating a new session:", error);
+  //     }
+  //   }
+  // };
 
   const handleEditTeamName = () => {
     setIsEditingTeamName(true);
@@ -249,13 +260,12 @@ export default function TeamSchedulePage() {
           )}
           <div className="flex flex-col md:flex-row">
             <OutlineButton
-              // onClick={handleAddSessionClick}
-              onPress={handleAddSessionClick}
+              onPress={handleCreateNewSession}
               className="xxs:me-0 xxs:mb-10 md:me-8 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
             >
               <span className="flex justify-center items-center">
                 <FaPlus />
-                &nbsp;Add session
+                &nbsp;Add new game
               </span>
             </OutlineButton>
             {isEditingTeamName ? (
@@ -402,7 +412,7 @@ export default function TeamSchedulePage() {
             >
               <span className="flex justify-center items-center font-semibold text-sm h-full">
                 <FaPlus />
-                &nbsp;&nbsp;Create new session
+                &nbsp;&nbsp;Add new game
               </span>
             </PurpleButton>
           </div>

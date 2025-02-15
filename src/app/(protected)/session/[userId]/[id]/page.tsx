@@ -52,15 +52,11 @@ export default function Page() {
   const { id: teamId } = useParams();
   const router = useRouter();
 
-  useEffect(() => {
-    if (session?.user?.id) {
-      fetchFavouritedGames(session.user.id);
-    }
-  }, [session]);
+  const userId = session?.user?.id;
 
   useEffect(() => {
-    if (session?.user?.id) {
-      fetchFavouritedGames(session.user.id);
+    if (userId) {
+      fetchFavouritedGames(userId);
     }
   }, [session]);
 
@@ -152,7 +148,7 @@ export default function Page() {
   };
 
   const handleFavouriteClick = async (game: Game) => {
-    if (!session?.user?.id) {
+    if (userId) {
       console.error("User must be logged in to favourite games");
       return;
     }
@@ -162,13 +158,13 @@ export default function Page() {
 
       if (isFavourited) {
         // Remove the game from favourites using the DELETE method
-        const response = await fetch(`/api/favourites/${session?.user?.id}`, {
+        const response = await fetch(`/api/favourites/${userId}`, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            userId: session.user.id,
+            userId: userId,
             gameId: game.id,
           }),
         });
@@ -180,13 +176,13 @@ export default function Page() {
         }
       } else {
         // Add the game to favourites using the POST method
-        const response = await fetch(`/api/favourites/${session?.user?.id}`, {
+        const response = await fetch(`/api/favourites/${userId}`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            userId: session.user.id,
+            userId: userId,
             gameId: game.id,
             gameName: game.name,
             backgroundImage: game.background_image,
@@ -317,10 +313,10 @@ export default function Page() {
       >
         <div className="flex justify-between items-center pb-16 xxs:flex-col-reverse md:flex-row">
           <h1 className="font-abolition text-neonGreen text-7xl xxs:ms-0 xxs:text-center md:ms-16 md:text-left">
-            CREATE NEW SESSION
+            ADD NEW GAME TO TEAM
           </h1>
           <OutlineButton
-            onClick={() => router.back()}
+            onPress={() => router.back()}
             className="uppercase xxs:me-0 xxs:mb-10 md:me-32 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
           >
             Go Back
@@ -348,7 +344,7 @@ export default function Page() {
                 {"Let's play!"}
               </GreenButton>
               <OutlineButton
-                onClick={() => {}}
+                onPress={() => {}}
                 className="flex xxs:ms-0 md:ms-3 xxs:mt-3 md:mt-0 justify-center items-center xxs:w-auto md:w-[200px] h-[60px] bg-transparent"
               >
                 <FaSteamSymbol />

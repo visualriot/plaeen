@@ -111,9 +111,9 @@ model GameSession {
   rating          Float?
   team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade) // Specify cascade delete here
   teamId          Int
-  availability    Json
+  availability    Json @default("{}")
   createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  updatedAt       DateTime @default(now()) @updatedAt
 }
 
 model TeamUser {

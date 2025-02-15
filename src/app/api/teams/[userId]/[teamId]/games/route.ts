@@ -48,7 +48,12 @@ export async function GET(req: NextRequest, context: { params: Params }) {
 
     return NextResponse.json(gameSessions, { status: 200 });
   } catch (error) {
-    console.error("Error fetching team or game sessions:", error);
+    if (error instanceof Error) {
+      console.error("Error fetching team or game sessions:", error.message);
+    } else {
+      console.error("Unexpected error:", error);
+    }
+
     return NextResponse.json(
       { error: "Failed to fetch team or game sessions" },
       { status: 500 }
