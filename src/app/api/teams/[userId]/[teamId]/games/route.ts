@@ -3,14 +3,24 @@ import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-interface Params {
-  userId: string;
-  teamId: string;
-}
+// interface Params {
+//   userId: string;
+//   teamId: string;
+// }
 
 // GET: Retrieve details for a specific team by its ID
-export async function GET(req: NextRequest, { params }: { params: Params }) {
-  const { userId, teamId } = params;
+// export async function GET(req: NextRequest, { params }: { params: Params }) {
+//   const { userId, teamId } = params;
+export async function GET(
+  request: NextRequest,
+  context: {
+    params: {
+      userId: string;
+      teamId: string;
+    };
+  }
+) {
+  const { userId, teamId } = await context.params;
 
   if (!userId || !teamId) {
     return NextResponse.json(
@@ -61,13 +71,23 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
 }
 
 // POST: Add a game to a team's schedule
-export async function POST(req: NextRequest, { params }: { params: Params }) {
-  const { userId, teamId } = params;
+export async function POST(
+  request: NextRequest,
+  context: {
+    params: {
+      userId: string;
+      teamId: string;
+    };
+  }
+) {
+  const { userId, teamId } = await context.params;
+  // export async function POST(req: NextRequest, { params }: { params: Params }) {
+  //   const { userId, teamId } = params;
   // export async function POST(req: NextRequest, context: { params: Params }) {
   //   const { params } = context;
   //   const { userId, teamId } = await params;
 
-  const body = await req.json(); // parse the request body for game details
+  const body = await request.json(); // parse the request body for game details
   console.log("Request body:", body);
   const {
     gameId,
