@@ -102,7 +102,8 @@ interface Params {
 
 // DELETE: Remove a Team belonging to a User
 // export async function DELETE(req: Request) {
-export async function DELETE(req: NextRequest, { params }: { params: Params }) {
+export async function DELETE(req: NextRequest, props: Props) {
+  const params = await props.params;
   const teamId = parseInt(params.teamId, 10);
   console.log("DELETE request received with params:", params);
   const { userId } = await req.json();

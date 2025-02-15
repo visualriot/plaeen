@@ -24,12 +24,13 @@ interface CalendarData {
   [day: string]: Hour[];
 }
 
-// export async function GET(req: NextRequest) {
-//   const { searchParams } = new URL(req.url);
-// const userId = searchParams.get("userId");
+type Props = {
+  params: Promise<Params>;
+};
 
 // GET CALENDAR DATA --------------------------------------------------------------------------------------------------------------------------------------------------
-export async function GET(req: NextRequest, { params }: { params: Params }) {
+export async function GET(req: NextRequest, props: Props) {
+  const params = await props.params;
   const { userId } = params; // Extract userId from the URL
 
   if (!userId) {
@@ -79,7 +80,8 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
 
 // SAVE CALENDAR DATA -----------------------------------------------------------------------------------------------------------------------------------------
 // export async function POST(req: NextRequest) {
-export async function POST(req: NextRequest, { params }: { params: Params }) {
+export async function POST(req: NextRequest, props: Props) {
+  const params = await props.params;
   const { userId } = params; // Extract userId from the URL
   try {
     const { calendarData }: { calendarData: CalendarData } = await req.json();

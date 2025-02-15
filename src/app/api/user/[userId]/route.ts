@@ -6,9 +6,14 @@ interface Params {
   userId: string;
 }
 
+type Props = {
+  params: Promise<Params>;
+};
+
 // GET: Retrieve details for the logged-in user
-export async function GET(req: NextRequest, { params }: { params: Params }) {
-  const { userId } = await params;
+export async function GET(req: NextRequest, props: Props) {
+  const params = await props.params;
+  const { userId } = params;
 
   try {
     const user = await prisma.user.findUnique({
@@ -35,8 +40,9 @@ export async function GET(req: NextRequest, { params }: { params: Params }) {
 }
 
 // POST: Update the logged-in user's data
-export async function POST(req: NextRequest, { params }: { params: Params }) {
-  const { userId } = await params;
+export async function POST(req: NextRequest, props: Props) {
+  const params = await props.params;
+  const { userId } = params;
 
   try {
     const body = await req.json(); // Parse the incoming request body
