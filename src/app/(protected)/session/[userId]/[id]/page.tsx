@@ -58,7 +58,7 @@ export default function Page() {
     if (userId) {
       fetchFavouritedGames(userId);
     }
-  }, [session]);
+  }, [session, userId]);
 
   useEffect(() => {
     fetchAllGames();

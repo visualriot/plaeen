@@ -9,8 +9,10 @@ interface Params {
 }
 
 // GET: Retrieve details for a specific team by its ID
-export async function GET(req: NextRequest, context: { params: Params }) {
-  const { params } = context;
+// export async function GET(req: NextRequest, context: { params: Params }) {
+//   const { params } = context;
+//   const { userId, teamId } = await params;
+export async function GET(req: NextRequest, { params }: { params: Params }) {
   const { userId, teamId } = await params;
 
   if (!userId || !teamId) {
@@ -62,9 +64,11 @@ export async function GET(req: NextRequest, context: { params: Params }) {
 }
 
 // POST: Add a game to a team's schedule
-export async function POST(req: NextRequest, context: { params: Params }) {
-  const { params } = context;
+export async function POST(req: NextRequest, { params }: { params: Params }) {
   const { userId, teamId } = await params;
+  // export async function POST(req: NextRequest, context: { params: Params }) {
+  //   const { params } = context;
+  //   const { userId, teamId } = await params;
 
   const body = await req.json(); // parse the request body for game details
   console.log("Request body:", body);
@@ -114,7 +118,7 @@ export async function POST(req: NextRequest, context: { params: Params }) {
         platforms,
         rating,
         teamId: parseInt(teamId, 10),
-        availability: [{}],
+        availability,
       },
     });
 
