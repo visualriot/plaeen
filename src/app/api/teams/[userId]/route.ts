@@ -1,36 +1,20 @@
-// import { NextResponse } from "next/server";
-// import { PrismaClient } from "@prisma/client";
-
-// const prisma = new PrismaClient();
-
-// // Handle GET requests to fetch teams
-// export async function GET() {
-//   try {
-//     // Fetch all teams (You can add filtering based on the user if needed)
-//     const teams = await prisma.team.findMany();
-
-//     return NextResponse.json(teams, { status: 200 });
-//   } catch (error) {
-//     console.error("Error fetching teams:", error);
-//     return NextResponse.json(
-//       { error: "Failed to fetch teams" },
-//       { status: 500 }
-//     );
-//   }
-// }
-
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// Handle GET request for teams of a specific user
-export async function GET(
-  req: Request,
-  context: { params: { userId: string } }
-) {
-  const { params } = context;
-  const { userId } = await params;
+interface Params {
+  userId: string;
+}
+
+type Props = {
+  params: Promise<Params>;
+};
+
+// GET: Retrieve details for a specific team by its ID
+export async function GET(req: NextRequest, props: Props) {
+  const params = await props.params;
+  const { userId } = params;
 
   if (!userId) {
     return NextResponse.json({ error: "Invalid userId" }, { status: 400 });

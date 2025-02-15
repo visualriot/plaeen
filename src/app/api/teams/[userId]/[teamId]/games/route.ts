@@ -16,8 +16,6 @@ type Props = {
 export async function GET(req: NextRequest, props: Props) {
   const params = await props.params;
   const { userId, teamId } = params;
-  // const { params } = context;
-  // const { userId, teamId } = await params;
 
   if (!userId || !teamId) {
     return NextResponse.json(
