@@ -63,11 +63,20 @@ export async function GET(req: NextRequest, context: { params: Params }) {
 
 // POST: Add a game to a team's schedule
 export async function POST(req: NextRequest, context: { params: Params }) {
-  const { userId, teamId } = context.params;
+  const { params } = context;
+  const { userId, teamId } = await params;
 
   const body = await req.json(); // parse the request body for game details
   console.log("Request body:", body);
-  const { gameId, gameName, backgroundImage, genres, platforms, rating } = body;
+  const {
+    gameId,
+    gameName,
+    backgroundImage,
+    genres,
+    platforms,
+    rating,
+    availability,
+  } = body;
 
   if (!gameId || !gameName) {
     return NextResponse.json(
@@ -105,7 +114,7 @@ export async function POST(req: NextRequest, context: { params: Params }) {
         platforms,
         rating,
         teamId: parseInt(teamId, 10),
-        availability: [], // Provide a default value for the availability property
+        availability: [{}],
       },
     });
 
