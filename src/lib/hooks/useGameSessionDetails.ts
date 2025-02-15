@@ -11,6 +11,16 @@ interface GameSession {
   platforms?: { platform: { name: string } }[];
   rating?: number;
   tags?: { id: number; name: string; slug: string }[];
+  availability?: {
+    id: number;
+    userId: string;
+    day: Date;
+    hourStates: {
+      id: number;
+      hour: number;
+      state: string;
+    }[];
+  };
 }
 
 export function useGameSessionDetails(teamId: string) {

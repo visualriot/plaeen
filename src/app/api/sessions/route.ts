@@ -30,17 +30,6 @@ export async function POST(request: Request) {
       ? parseInt(teamId[0], 10)
       : parseInt(teamId, 10);
 
-    // Log the data for debugging purposes
-    console.log("Received data:", {
-      gameId,
-      gameName,
-      backgroundImage,
-      genres,
-      platforms,
-      rating,
-      teamId: parsedTeamId,
-    });
-
     // Create a new game session
     const newSession = await prisma.gameSession.create({
       data: {
