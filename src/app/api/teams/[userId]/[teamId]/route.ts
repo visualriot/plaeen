@@ -8,10 +8,14 @@ interface Params {
   teamId: string;
 }
 
+type Props = {
+  params: Promise<Params>;
+};
+
 // GET: Retrieve details for a specific team by its ID
-export async function GET(req: Request, context: { params: Params }) {
-  const { params } = context;
-  const { userId, teamId } = await params;
+export async function GET(req: Request, props: Props) {
+  const params = await props.params;
+  const { userId, teamId } = params;
 
   if (!userId || !teamId) {
     return NextResponse.json(
