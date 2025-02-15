@@ -21,7 +21,6 @@ import { MdEdit } from "react-icons/md";
 import { FaPlus, FaTimes } from "react-icons/fa";
 import { GoTrash } from "react-icons/go";
 import { RxTimer } from "react-icons/rx";
-import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -113,7 +112,7 @@ export default function TeamSchedulePage() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [teamId, session]);
+  }, [teamId, session, userId]);
 
   const handleGameSelect = (game: GameSession) => {
     setSelectedGame(game);
@@ -250,7 +249,8 @@ export default function TeamSchedulePage() {
           )}
           <div className="flex flex-col md:flex-row">
             <OutlineButton
-              onClick={handleAddSessionClick}
+              // onClick={handleAddSessionClick}
+              onPress={handleAddSessionClick}
               className="xxs:me-0 xxs:mb-10 md:me-8 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
             >
               <span className="flex justify-center items-center">
@@ -260,14 +260,14 @@ export default function TeamSchedulePage() {
             </OutlineButton>
             {isEditingTeamName ? (
               <OutlineButton
-                onClick={handleSaveTeamName}
+                onPress={handleSaveTeamName}
                 className="xxs:me-0 xxs:mb-10 md:me-24 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
               >
                 <span className="flex justify-center items-center">Save</span>
               </OutlineButton>
             ) : (
               <OutlineButton
-                onClick={handleEditTeamName}
+                onPress={handleEditTeamName}
                 className="xxs:me-0 xxs:mb-10 md:me-24 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
               >
                 <span className="flex justify-center items-center">
@@ -438,10 +438,13 @@ export default function TeamSchedulePage() {
         )}
 
         <div className="w-4/5 mx-auto pt-20">
-          {mostRecentGame?.gameId ? (
+          {teamGames.length === 0 ? (
+            <p>You are not playing yet! Create your first session</p>
+          ) : mostRecentGame ? (
             <GameCalendar
-              teamId={teamId as string}
-              gameId={mostRecentGame.gameId.toString()}
+              // teamId={teamId}
+              // gameId={mostRecentGame.gameId}
+              gameSessionId={338} // FIX
             />
           ) : (
             <p>Loading calendar...</p>

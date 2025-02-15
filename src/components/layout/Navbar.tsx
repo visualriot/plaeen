@@ -25,6 +25,7 @@ const Navbar: FC<NavbarProps> = ({ className, avatar }) => {
   const [mounted, setMounted] = useState(false);
 
   const { data: session } = useSession(); // Get the current session
+  const userId = session?.user?.id; // Retrieve the user ID from the session
 
   useEffect(() => {
     setMounted(true);
@@ -99,8 +100,6 @@ const Navbar: FC<NavbarProps> = ({ className, avatar }) => {
     overflow: "hidden", // Ensure that the content inside does not overflow
   };
 
-  const userId = session?.user?.id; // Retrieve the user ID from the session
-
   return (
     <div style={navContainerStyles} className={className}>
       <nav style={navStyles}>
@@ -138,7 +137,9 @@ const Navbar: FC<NavbarProps> = ({ className, avatar }) => {
             <NavItem href={`/teams/${userId}`} label="Teams" />
             <NavItem href={`/friends/${userId}`} label="Friends" />
             {/* Dynamically link to the user's wishlist */}
-            {userId && <NavItem href={`/wishlist/${userId}`} label="Wishlist" />}
+            {userId && (
+              <NavItem href={`/wishlist/${userId}`} label="Wishlist" />
+            )}
             <button className="relative text-white hover:text-gray-300">
               <FaBell className="scale-[2] text-white" />
               <span className="absolute top-0 right-0 bg-[#6606E3] border-[3px] border-black rounded-full w-5 h-5 translate-x-1/2 -translate-y-1/2"></span>

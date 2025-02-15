@@ -7,7 +7,7 @@ import { LoginSchema } from "@/schemas";
 import bcrypt from "bcryptjs";
 import { getUserByEmail } from "@/lib/data/user";
 
-export const options: NextAuthConfig = {
+export const authOptions: NextAuthConfig = {
   providers: [
     Google({
       clientId: process.env.GOOGLE_ID as string,

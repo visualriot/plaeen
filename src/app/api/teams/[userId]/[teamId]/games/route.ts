@@ -1,49 +1,93 @@
-import { PrismaClient } from '@prisma/client';
-import { NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from "next/server";
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
-// GET: Fetch all game sessions for a team
-export async function GET(request: Request) {
-  // Extract `id` from the request URL
-  const id = new URL(request.url).pathname.split('/').slice(-2, -1)[0]; // Gets the second-to-last segment as `id`
+interface Params {
+  userId: string;
+  teamId: string;
+}
+
+// GET: Retrieve details for a specific team by its ID
+export async function GET(req: NextRequest, context: { params: Params }) {
+  const { params } = context;
+  const { userId, teamId } = await params;
+
+  if (!userId || !teamId) {
+    return NextResponse.json(
+      { error: "Invalid userId or teamId" },
+      { status: 400 }
+    );
+  }
 
   try {
+    // Fetch only teams where the userId matches the logged-in user's ID
+    const team = await prisma.team.findUnique({
+      where: { id: parseInt(teamId, 10) },
+    });
+
+    if (!team || team.userId !== userId) {
+      return NextResponse.json(
+        { error: "No team found for this user" },
+        { status: 404 }
+      );
+    }
+
     const gameSessions = await prisma.gameSession.findMany({
       where: {
-        teamId: parseInt(id, 10),
+        teamId: parseInt(teamId, 10),
+        team: {
+          userId: userId,
+        },
       },
     });
 
+    if (!gameSessions || gameSessions.length === 0) {
+      return NextResponse.json([], { status: 200 });
+    }
+
     return NextResponse.json(gameSessions, { status: 200 });
   } catch (error) {
-    console.error('Error fetching game sessions:', error);
-    return NextResponse.json({ error: 'Failed to fetch game sessions' }, { status: 500 });
+    console.error("Error fetching team or game sessions:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch team or game sessions" },
+      { status: 500 }
+    );
   }
 }
 
 // POST: Add a game to a team's schedule
-export async function POST(request: Request) {
-  // Extract `id` from the request URL
-  const id = new URL(request.url).pathname.split('/').slice(-2, -1)[0];
-  const body = await request.json(); // parse the request body for game details
+export async function POST(req: NextRequest, context: { params: Params }) {
+  const { userId, teamId } = context.params;
+
+  const body = await req.json(); // parse the request body for game details
+  console.log("Request body:", body);
   const { gameId, gameName, backgroundImage, genres, platforms, rating } = body;
 
   if (!gameId || !gameName) {
-    return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing required fields" },
+      { status: 400 }
+    );
   }
 
   try {
     // Check if the game is already associated with the team
     const existingGame = await prisma.gameSession.findFirst({
       where: {
-        teamId: parseInt(id, 10),
+        teamId: parseInt(teamId, 10),
         gameId,
+        team: {
+          userId: userId,
+        },
       },
     });
 
     if (existingGame) {
-      return NextResponse.json({ error: 'Game already exists for this team' }, { status: 409 });
+      return NextResponse.json(
+        { error: "Game already exists for this team" },
+        { status: 409 }
+      );
     }
 
     // Add the new game to the team's schedule
@@ -55,13 +99,14 @@ export async function POST(request: Request) {
         genres,
         platforms,
         rating,
-        teamId: parseInt(id, 10),
+        teamId: parseInt(teamId, 10),
+        availability: [], // Provide a default value for the availability property
       },
     });
 
     return NextResponse.json(newGameSession, { status: 201 });
   } catch (error) {
-    console.error('Error adding game to team schedule:', error);
-    return NextResponse.json({ error: 'Failed to add game' }, { status: 500 });
+    console.error("Error adding game to team schedule:", error);
+    return NextResponse.json({ error: "Failed to add game" }, { status: 500 });
   }
 }

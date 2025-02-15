@@ -15,7 +15,7 @@ import ThemeFilter from "@/components/filters/ThemeFilter";
 import PlayerModeFilter from "@/components/filters/PlayerModeFilter";
 import GameCard from "@/components/game/GameCard";
 import Footer from "@/components/layout/Footer";
-import gamesData from "../../../../api/games/rawgGames.json"
+import gamesData from "../../../../api/games/rawgGames.json";
 
 interface Game {
   id: number;
@@ -35,9 +35,10 @@ const gamesDataTyped: Game[] = gamesData as Game[];
 export default function Page() {
   const { data: session } = useSession(); // Get the current session
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>('');
-  const [searchTerm, setSearchTerm] = useState<string>(''); 
-  const [selectedRelevance, setSelectedRelevance] = useState<string>('Relevance');
+  const [username, setUsername] = useState<string>("");
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [selectedRelevance, setSelectedRelevance] =
+    useState<string>("Relevance");
   const [selectedGenres, setSelectedGenres] = useState<string[]>([]);
   const [selectedPlatforms, setSelectedPlatforms] = useState<string[]>([]);
   const [selectedThemes, setSelectedThemes] = useState<string[]>([]);
@@ -51,11 +52,11 @@ export default function Page() {
   const { id: teamId } = useParams();
   const router = useRouter();
 
-useEffect(() => {
-  if (session?.user?.id) {
-    fetchFavouritedGames(session.user.id);
-  }
-}, [session]);
+  useEffect(() => {
+    if (session?.user?.id) {
+      fetchFavouritedGames(session.user.id);
+    }
+  }, [session]);
 
   useEffect(() => {
     if (session?.user?.id) {
@@ -69,82 +70,120 @@ useEffect(() => {
 
   useEffect(() => {
     let filtered = allGames.filter((game) => {
-      const normalizedPlatforms = game.platforms.map(p => normalizePlatformName(p.platform.name));
-      const matchesSearchTerm = game.name.toLowerCase().includes(searchTerm.toLowerCase());
-      const matchesGenre = selectedGenres.length === 0 || game.genres.some(genre => selectedGenres.includes(genre.name));
-      const matchesPlatform = selectedPlatforms.length === 0 || normalizedPlatforms.some(platform => selectedPlatforms.includes(platform));
-      const matchesTheme = selectedThemes.length === 0 || selectedThemes.some(theme =>
-        game.tags.some(tag => tag.name.toLowerCase() === theme.toLowerCase() || tag.slug.toLowerCase() === theme.toLowerCase())
+      const normalizedPlatforms = game.platforms.map((p) =>
+        normalizePlatformName(p.platform.name)
       );
-      const matchesPlayerMode = selectedPlayerModes.length === 0 || selectedPlayerModes.some(playerMode =>
-        game.tags.some(tag => tag.name.toLowerCase() === playerMode.toLowerCase() || tag.slug.toLowerCase() === playerMode.toLowerCase())
-      );
+      const matchesSearchTerm = game.name
+        .toLowerCase()
+        .includes(searchTerm.toLowerCase());
+      const matchesGenre =
+        selectedGenres.length === 0 ||
+        game.genres.some((genre) => selectedGenres.includes(genre.name));
+      const matchesPlatform =
+        selectedPlatforms.length === 0 ||
+        normalizedPlatforms.some((platform) =>
+          selectedPlatforms.includes(platform)
+        );
+      const matchesTheme =
+        selectedThemes.length === 0 ||
+        selectedThemes.some((theme) =>
+          game.tags.some(
+            (tag) =>
+              tag.name.toLowerCase() === theme.toLowerCase() ||
+              tag.slug.toLowerCase() === theme.toLowerCase()
+          )
+        );
+      const matchesPlayerMode =
+        selectedPlayerModes.length === 0 ||
+        selectedPlayerModes.some((playerMode) =>
+          game.tags.some(
+            (tag) =>
+              tag.name.toLowerCase() === playerMode.toLowerCase() ||
+              tag.slug.toLowerCase() === playerMode.toLowerCase()
+          )
+        );
 
-      return matchesSearchTerm && matchesGenre && matchesPlatform && matchesTheme && matchesPlayerMode;
+      return (
+        matchesSearchTerm &&
+        matchesGenre &&
+        matchesPlatform &&
+        matchesTheme &&
+        matchesPlayerMode
+      );
     });
 
     filtered = applySorting(filtered, selectedRelevance);
     setFilteredGames(filtered);
-    setDisplayedGames(filtered.slice(0, 18)); 
-    setPage(1); 
-    setHasMoreGames(filtered.length > 18); 
-  }, [searchTerm, selectedGenres, selectedPlatforms, selectedThemes, selectedPlayerModes, selectedRelevance, allGames]);
+    setDisplayedGames(filtered.slice(0, 18));
+    setPage(1);
+    setHasMoreGames(filtered.length > 18);
+  }, [
+    searchTerm,
+    selectedGenres,
+    selectedPlatforms,
+    selectedThemes,
+    selectedPlayerModes,
+    selectedRelevance,
+    allGames,
+  ]);
 
   const fetchFavouritedGames = async (userId: string) => {
     try {
       const response = await fetch("/api/favourites/", {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({ userId }), // Pass userId from session
       });
-      
+
       if (response.ok) {
         const data = await response.json();
-        const favouriteIds = data.map((game: { gameId: number }) => game.gameId);
+        const favouriteIds = data.map(
+          (game: { gameId: number }) => game.gameId
+        );
         setFavouritedGames(favouriteIds);
       } else {
-        console.error('Failed to fetch favourited games');
+        console.error("Failed to fetch favourited games");
       }
     } catch (error) {
-      console.error('Error fetching favourited games:', error);
+      console.error("Error fetching favourited games:", error);
     }
   };
 
   const handleFavouriteClick = async (game: Game) => {
     if (!session?.user?.id) {
-      console.error('User must be logged in to favourite games');
+      console.error("User must be logged in to favourite games");
       return;
     }
-  
+
     try {
       const isFavourited = favouritedGames.includes(game.id);
-  
+
       if (isFavourited) {
         // Remove the game from favourites using the DELETE method
         const response = await fetch(`/api/favourites/${session?.user?.id}`, {
-          method: 'DELETE',
+          method: "DELETE",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             userId: session.user.id,
             gameId: game.id,
           }),
         });
-  
+
         if (response.ok) {
           setFavouritedGames(favouritedGames.filter((id) => id !== game.id));
         } else {
-          console.error('Failed to remove game from favourites');
+          console.error("Failed to remove game from favourites");
         }
       } else {
         // Add the game to favourites using the POST method
         const response = await fetch(`/api/favourites/${session?.user?.id}`, {
-          method: 'POST',
+          method: "POST",
           headers: {
-            'Content-Type': 'application/json',
+            "Content-Type": "application/json",
           },
           body: JSON.stringify({
             userId: session.user.id,
@@ -158,17 +197,17 @@ useEffect(() => {
             team: game.team,
           }),
         });
-  
+
         if (response.ok) {
           setFavouritedGames([...favouritedGames, game.id]);
         } else {
-          console.error('Failed to add game to favourites');
+          console.error("Failed to add game to favourites");
         }
       }
     } catch (error) {
-      console.error('Error toggling favourite:', error);
+      console.error("Error toggling favourite:", error);
     }
-  };  
+  };
 
   const fetchAllGames = () => {
     try {
@@ -211,29 +250,34 @@ useEffect(() => {
 
   const applySorting = (games: Game[], sortOption: string): Game[] => {
     switch (sortOption) {
-      case 'A-Z':
+      case "A-Z":
         return games.sort((a, b) => a.name.localeCompare(b.name));
-      case 'Z-A':
+      case "Z-A":
         return games.sort((a, b) => b.name.localeCompare(a.name));
-      case 'By Rating':
+      case "By Rating":
         return games.sort((a, b) => b.rating - a.rating);
-      case 'By Release Date':
-        return games.sort((a, b) => new Date(b.releaseDate).getTime() - new Date(a.releaseDate).getTime());
+      case "By Release Date":
+        return games.sort(
+          (a, b) =>
+            new Date(b.releaseDate).getTime() -
+            new Date(a.releaseDate).getTime()
+        );
       default:
         return games;
     }
   };
 
   const normalizePlatformName = (platformName: string) => {
-    if (platformName.toLowerCase().includes("playstation")) return "PlayStation";
+    if (platformName.toLowerCase().includes("playstation"))
+      return "PlayStation";
     if (platformName.toLowerCase().includes("xbox")) return "Xbox";
     if (platformName.toLowerCase().includes("nintendo")) return "Nintendo";
     return platformName;
   };
 
   const resetFilters = () => {
-    setSearchTerm('');
-    setSelectedRelevance('Relevance');
+    setSearchTerm("");
+    setSelectedRelevance("Relevance");
     setSelectedGenres([]);
     setSelectedPlatforms([]);
     setSelectedThemes([]);
@@ -242,24 +286,25 @@ useEffect(() => {
 
   const handleCreateSession = async (game: Game) => {
     try {
-      const response = await fetch('/api/sessions', {
-        method: 'POST',
+      const response = await fetch("/api/sessions", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           gameId: game.id,
           gameName: game.name,
+          availability: {},
         }),
       });
 
       if (response.ok) {
         router.push(`/session/${game.id}`);
       } else {
-        console.error('Failed to create a new session');
+        console.error("Failed to create a new session");
       }
     } catch (error) {
-      console.error('Error creating a new session:', error);
+      console.error("Error creating a new session:", error);
     }
   };
 
@@ -271,7 +316,9 @@ useEffect(() => {
         style={{ backgroundColor: "rgba(184, 180, 189, 0.15)" }}
       >
         <div className="flex justify-between items-center pb-16 xxs:flex-col-reverse md:flex-row">
-          <h1 className="font-abolition text-neonGreen text-7xl xxs:ms-0 xxs:text-center md:ms-16 md:text-left">CREATE NEW SESSION</h1>
+          <h1 className="font-abolition text-neonGreen text-7xl xxs:ms-0 xxs:text-center md:ms-16 md:text-left">
+            CREATE NEW SESSION
+          </h1>
           <OutlineButton
             onClick={() => router.back()}
             className="uppercase xxs:me-0 xxs:mb-10 md:me-32 md:mb-0 xs:w-[200px] md:w-fit bg-transparent"
@@ -282,12 +329,22 @@ useEffect(() => {
 
         {/* Recommended Game */}
         <div className="relative bg-black p-16 h-[30rem] flex flex-col justify-center bg-[url('/img/dead-by-daylight.jpg')] bg-cover xxs:bg-left md:bg-center">
-          <div className="absolute inset-0 opacity-15 z-0" style={{ backgroundColor: 'rgba(102, 6, 227)' }}></div>
+          <div
+            className="absolute inset-0 opacity-15 z-0"
+            style={{ backgroundColor: "rgba(102, 6, 227)" }}
+          ></div>
           <div className="relative z-10">
-            <p className="text-neonGreen uppercase xxs:text-center md:text-left">Our Recommendation</p>
-            <h2 className="text-7xl text-white font-abolition my-5 xxs:text-center md:text-left">Dead By Daylight</h2>
+            <p className="text-neonGreen uppercase xxs:text-center md:text-left">
+              Our Recommendation
+            </p>
+            <h2 className="text-7xl text-white font-abolition my-5 xxs:text-center md:text-left">
+              Dead By Daylight
+            </h2>
             <div className="flex xxs:flex-col md:flex-row">
-              <GreenButton onClick={() => handleCreateSession(gamesDataTyped[0])} className="xxs:w-auto md:w-[200px] h-[60px] xs:mb-3 md:mb-0 opacity-[1!important] hover:bg-violet hover:text-white">
+              <GreenButton
+                onClick={() => handleCreateSession(gamesDataTyped[0])}
+                className="xxs:w-auto md:w-[200px] h-[60px] xs:mb-3 md:mb-0 opacity-[1!important] hover:bg-violet hover:text-white"
+              >
                 {"Let's play!"}
               </GreenButton>
               <OutlineButton
@@ -349,7 +406,8 @@ useEffect(() => {
         {/* Display Available Games Count */}
         <div className="text-center my-4">
           <p className="font-extralight">
-            {filteredGames.length.toLocaleString()} game{filteredGames.length !== 1 ? 's' : ''} available
+            {filteredGames.length.toLocaleString()} game
+            {filteredGames.length !== 1 ? "s" : ""} available
           </p>
           {filteredGames.length === 0 && (
             <p className="font-extralight text-gray-500 mt-2">
@@ -373,12 +431,16 @@ useEffect(() => {
               rating={`${game.rating}/5`}
               onCreateSession={async () => {
                 try {
-                  const parsedTeamId = teamId ? (Array.isArray(teamId) ? parseInt(teamId[0], 10) : parseInt(teamId, 10)) : null;
-            
-                  const response = await fetch('/api/sessions', {
-                    method: 'POST',
+                  const parsedTeamId = teamId
+                    ? Array.isArray(teamId)
+                      ? parseInt(teamId[0], 10)
+                      : parseInt(teamId, 10)
+                    : null;
+
+                  const response = await fetch("/api/sessions", {
+                    method: "POST",
                     headers: {
-                      'Content-Type': 'application/json',
+                      "Content-Type": "application/json",
                     },
                     body: JSON.stringify({
                       gameId: game.id,
@@ -391,15 +453,15 @@ useEffect(() => {
                       releaseDate: game.releaseDate,
                     }),
                   });
-            
+
                   if (!response.ok) {
-                    throw new Error('Failed to create session');
+                    throw new Error("Failed to create session");
                   }
-            
+
                   const data = await response.json();
-                  console.log('Session created successfully:', data);
+                  console.log("Session created successfully:", data);
                 } catch (error) {
-                  console.error('Error creating session:', error);
+                  console.error("Error creating session:", error);
                 }
               }}
               isfavourited={favouritedGames.includes(game.id)}
@@ -411,7 +473,10 @@ useEffect(() => {
 
         <div className="flex justify-center">
           {hasMoreGames && (
-            <GreenButton onClick={loadMoreGames} className="font-robotoMono uppercase z-10 w-[230px] mt-16">
+            <GreenButton
+              onClick={loadMoreGames}
+              className="font-robotoMono uppercase z-10 w-[230px] mt-16"
+            >
               Load More
             </GreenButton>
           )}

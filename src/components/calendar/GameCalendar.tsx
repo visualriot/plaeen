@@ -14,15 +14,20 @@ import GamingSessionModal from "./GamingSessionModal";
 
 interface Availability {
   day: string;
-  hours: { hour: number; state: string }[];
+  hours: { hour: number; state: TimeSlotState }[];
 }
 
 interface GameCalendarProps {
-  teamId: string;
-  gameId: string;
+  teamId?: string;
+  gameId?: string;
+  gameSessionId: number;
 }
 
-const GameCalendar: React.FC<GameCalendarProps> = ({ teamId, gameId }) => {
+const GameCalendar: React.FC<GameCalendarProps> = ({
+  teamId,
+  gameId,
+  gameSessionId,
+}) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [sessionType, setSessionType] = useState<"Admin" | "Member" | "New">(
@@ -31,8 +36,7 @@ const GameCalendar: React.FC<GameCalendarProps> = ({ teamId, gameId }) => {
 
   const user_id = "user-001"; // user_id is hardcoded for now
 
-  const { teamAvailability, isLoading, error, refetch } =
-    useTeamAvailability(gameId);
+  const { dayHours, isLoading, error } = useTeamAvailability(gameSessionId);
 
   const handleOpenModal = (type: string) => {
     setSessionType(type as "Admin" | "Member" | "New");
@@ -109,7 +113,7 @@ const GameCalendar: React.FC<GameCalendarProps> = ({ teamId, gameId }) => {
   return (
     <>
       <Calendar
-        dayHours={teamAvailability}
+        dayHours={dayHours}
         setDayHours={() => {}}
         currentDate={currentDate}
         setCurrentDate={setCurrentDate}

@@ -14,6 +14,7 @@ export async function POST(request: Request) {
       platforms,
       rating,
       teamId,
+      availability,
     } = body;
 
     // Ensure that all required fields are present
@@ -50,6 +51,7 @@ export async function POST(request: Request) {
         platforms: platforms || [], // Make sure platforms is an array of strings
         rating: rating || 0,
         teamId: parsedTeamId, // Ensure teamId is an integer
+        availability: availability || {}, // Ensure availability is an object
       },
     });
 

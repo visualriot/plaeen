@@ -27,9 +27,10 @@ const prisma = new PrismaClient();
 // Handle GET request for teams of a specific user
 export async function GET(
   req: Request,
-  { params }: { params: { userId: string } }
+  context: { params: { userId: string } }
 ) {
-  const { userId } = params;
+  const { params } = context;
+  const { userId } = await params;
 
   if (!userId) {
     return NextResponse.json({ error: "Invalid userId" }, { status: 400 });

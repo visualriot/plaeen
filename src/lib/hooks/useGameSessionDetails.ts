@@ -1,6 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
-import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -36,40 +35,42 @@ export function useGameSessionDetails(teamId: string) {
     setError(null);
 
     try {
-      const [teamResponse, gamesResponse, usersResponse] = await Promise.all([
+      const [teamResponse, usersResponse] = await Promise.all([
         fetch(`/api/teams/${userId}/${teamId}`),
-        fetch(`/api/teams/${userId}/${teamId}/games`),
-        fetch(`/api/user`),
+        fetch(`/api/user/${userId}`),
       ]);
 
-      if (!teamResponse.ok) {
-        throw new Error("Failed to fetch team data");
-      }
-
+      if (!usersResponse.ok) throw new Error("Failed to fetch users data");
+      if (!teamResponse.ok) throw new Error("Failed to fetch team data");
       const teamData = await teamResponse.json();
       console.log("Team Data received:", teamData);
 
-      // Direct access to teamName since it's a single object
-      if (teamData && teamData.teamName) {
-        setTeamName(teamData.teamName);
-      } else {
+      if (!teamData || !teamData.teamName)
         throw new Error("Invalid team data format");
-      }
+
+      setTeamName(teamData.teamName);
+
+      const usersData = await usersResponse.json();
+      console.log("Users Data received:", usersData);
+
+      const gamesResponse = await fetch(`/api/teams/${userId}/${teamId}/games`);
+      if (!gamesResponse.ok) throw new Error("Failed to fetch games data");
+      console.log("Games Response:", gamesResponse);
 
       const gameData: GameSession[] = await gamesResponse.json();
-      const usersData = await usersResponse.json();
+      console.log("Game Data received:", gameData);
 
-      const uniqueGames = gameData.filter(
-        (game: GameSession, index: number, self: GameSession[]) =>
-          index === self.findIndex((g) => g.gameName === game.gameName)
-      );
+      // const uniqueGames = gameData.filter(
+      //   (game: GameSession, index: number, self: GameSession[]) =>
+      //     index === self.findIndex((g) => g.gameName === game.gameName)
+      // );
 
-      setTeamGames(uniqueGames);
-      setFilteredGames(uniqueGames);
+      // setTeamGames(uniqueGames);
+      // setFilteredGames(uniqueGames);
 
-      if (uniqueGames.length > 0) {
-        setMostRecentGame(uniqueGames[uniqueGames.length - 1]);
-      }
+      // if (uniqueGames.length > 0) {
+      //   setMostRecentGame(uniqueGames[uniqueGames.length - 1]);
+      // }
 
       setUsers(usersData);
     } catch (error) {
