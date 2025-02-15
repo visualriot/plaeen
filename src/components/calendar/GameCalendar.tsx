@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, use } from "react";
 import { useTeamAvailability } from "@/lib/hooks/useTeamAvailability";
 // import buttons and icons
 import GreenButton from "@/components/buttons/GreenButton";
@@ -18,25 +18,31 @@ interface Availability {
 }
 
 interface GameCalendarProps {
-  teamId?: string;
-  gameId?: string;
   gameSessionId: number;
 }
 
-const GameCalendar: React.FC<GameCalendarProps> = ({
-  teamId,
-  gameId,
-  gameSessionId,
-}) => {
+const GameCalendar: React.FC<GameCalendarProps> = ({ gameSessionId }) => {
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [currentDate, setCurrentDate] = useState<Date>(new Date());
   const [sessionType, setSessionType] = useState<"Admin" | "Member" | "New">(
     "New"
   );
-
-  const user_id = "user-001"; // user_id is hardcoded for now
+  const [id, setId] = useState<number>(gameSessionId);
+  const [currentDayHours, setCurrentDayHours] = useState<{
+    [key: string]: { [key: number]: string };
+  }>({});
 
   const { dayHours, isLoading, error } = useTeamAvailability(gameSessionId);
+
+  useEffect(() => {
+    if (dayHours) {
+      setCurrentDayHours(dayHours);
+    }
+
+    if (gameSessionId) {
+      setId(gameSessionId);
+    }
+  }, [gameSessionId, dayHours]);
 
   const handleOpenModal = (type: string) => {
     setSessionType(type as "Admin" | "Member" | "New");
@@ -113,7 +119,7 @@ const GameCalendar: React.FC<GameCalendarProps> = ({
   return (
     <>
       <Calendar
-        dayHours={dayHours}
+        dayHours={currentDayHours}
         setDayHours={() => {}}
         currentDate={currentDate}
         setCurrentDate={setCurrentDate}

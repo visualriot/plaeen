@@ -1,62 +1,3 @@
-// import { useEffect, useState, useCallback } from "react";
-// import { TimeSlotState } from "@/types/TimeSlotState";
-
-// interface CalendarData {
-//   [day: string]: {
-//     [hour: string]: string;
-//   };
-// }
-
-// export function useTeamAvailability(gameSessionId: string) {
-//   const [isLoading, setIsLoading] = useState(true);
-//   const [teamAvailability, setTeamAvailability] = useState<CalendarData>({});
-//   const [error, setError] = useState<string | null>(null);
-
-//   const fetchTeamAvailability = useCallback(async () => {
-//     if (!gameSessionId) {
-//       setError("Game session ID is required");
-//       setIsLoading(false);
-//       return;
-//     }
-
-//     try {
-//       setIsLoading(true);
-//       console.log("Fetching availability for game session:", gameSessionId);
-//       const response = await fetch(
-//         `/api/get-game-calendar?gameSessionId=${gameSessionId}`
-//       );
-//       if (response.ok) {
-//         const data = await response.json();
-//         console.log("Raw calendar data:", data);
-
-//         const formattedData = data.updatedDayHours.map((day: any) => ({
-//           day: day.day,
-//           hours: day.hours.map((hour: any) => ({
-//             hour: parseInt(hour.hour),
-//             state: hour.state as TimeSlotState,
-//           })),
-//         }));
-
-//         console.log("Formatted calendar data:", formattedData);
-//         setTeamAvailability(data.updatedDayHours);
-//       } else {
-//         setError("Failed to fetch calendar data.");
-//       }
-//     } catch (err) {
-//       setError("Error fetching calendar data.");
-//       console.error(err);
-//     } finally {
-//       setIsLoading(false);
-//     }
-//   }, [gameSessionId]);
-
-//   useEffect(() => {
-//     fetchTeamAvailability();
-//   }, [fetchTeamAvailability]);
-
-//   return { teamAvailability, isLoading, error, refetch: fetchTeamAvailability };
-// }
-
 import { useState, useEffect } from "react";
 import { PrismaClient } from "@prisma/client";
 import { TimeSlotState } from "@/types/TimeSlotState";
@@ -72,6 +13,7 @@ export function useTeamAvailability(gameSessionId: number) {
 
   useEffect(() => {
     const fetchGameSession = async () => {
+      setIsLoading(true);
       try {
         const gameSession = await prisma.gameSession.findUnique({
           where: { id: gameSessionId },

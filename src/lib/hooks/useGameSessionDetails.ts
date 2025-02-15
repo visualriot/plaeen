@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { useSession } from "next-auth/react";
+import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -81,6 +82,7 @@ export function useGameSessionDetails(teamId: string) {
 
       if (uniqueGames.length > 0) {
         setMostRecentGame(uniqueGames[uniqueGames.length - 1]);
+        setGameSession(uniqueGames[uniqueGames.length - 1]);
       }
 
       setUsers(usersData);
@@ -100,6 +102,7 @@ export function useGameSessionDetails(teamId: string) {
   }, [userId, teamId, fetchTeamDetailsAndGames]);
 
   return {
+    sessionId: gameSession?.id,
     gameSession,
     isLoading,
     error,

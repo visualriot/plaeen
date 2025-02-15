@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, use } from "react";
 import { useParams } from "next/navigation";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -21,6 +21,7 @@ import { MdEdit } from "react-icons/md";
 import { FaPlus, FaTimes } from "react-icons/fa";
 import { GoTrash } from "react-icons/go";
 import { RxTimer } from "react-icons/rx";
+import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -63,6 +64,7 @@ export default function TeamSchedulePage() {
   const [newTeamName, setNewTeamName] = useState<string | null>(null);
   const [isAddPlayerModalOpen, setIsAddPlayerModalOpen] = useState(false);
   const [selectedPlayers, setSelectedPlayers] = useState<SelectedPlayer[]>([]);
+  const [sessionId, setSessionId] = useState<number | undefined>(undefined);
 
   const router = useRouter();
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -99,6 +101,9 @@ export default function TeamSchedulePage() {
     if (savedUsername) {
       setUsername(savedUsername);
     }
+    if (mostRecentGame) {
+      setSessionId(mostRecentGame.id);
+    }
 
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -112,12 +117,14 @@ export default function TeamSchedulePage() {
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
     };
-  }, [teamId, session, userId]);
+  }, [teamId, session, userId, mostRecentGame]);
 
   const handleGameSelect = (game: GameSession) => {
     setSelectedGame(game);
     setMostRecentGame(game);
     setIsDropdownOpen(false);
+    setSessionId(game.id);
+    console.log("Selected game:", game, "session ID:", game.id);
   };
 
   const handleCreateNewSession = () => {
@@ -450,12 +457,8 @@ export default function TeamSchedulePage() {
         <div className="w-4/5 mx-auto pt-20">
           {teamGames.length === 0 ? (
             <p>You are not playing yet! Create your first session</p>
-          ) : mostRecentGame ? (
-            <GameCalendar
-              // teamId={teamId}
-              // gameId={mostRecentGame.gameId}
-              gameSessionId={338} // FIX
-            />
+          ) : mostRecentGame && sessionId !== undefined ? (
+            <GameCalendar gameSessionId={sessionId} />
           ) : (
             <p>Loading calendar...</p>
           )}
