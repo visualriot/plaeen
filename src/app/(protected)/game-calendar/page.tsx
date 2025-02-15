@@ -15,8 +15,7 @@ export default function Page() {
         <div className="absolute inset-0 bg-black opacity-85"></div>
         {/* frosted glass */}
         <div className="w-full lg:w-4/5 min-h-screen lg:min-h-4 bg-lightPurple bg-opacity-10 backdrop-filter backdrop-blur brightness-125 rounded-lg py-4 md:py-12 px-2 md:p-14">
-          <GameCalendar teamId="team-001" gameId="game-001" />
-
+          <GameCalendar gameSessionId={33} /> {/*hard coded gameSessionId*/}
           {/* closing tags for main containers */}
         </div>
       </div>
