@@ -47,32 +47,34 @@ export async function GET(req: Request, props: Props) {
 }
 
 // PUT: Update a Team belonging to a User
-export async function PUT(req: Request) {
+export async function PUT(req: NextRequest, props: Props) {
+  const params = await props.params;
+  const { userId, teamId } = params;
+
+  if (!userId || !teamId) {
+    return NextResponse.json(
+      { error: "Invalid userId or teamId" },
+      { status: 400 }
+    );
+  }
+
   try {
-    // Extract teamId from the URL
-    const url = new URL(req.url);
-    const teamId = parseInt(url.pathname.split("/").pop() || "", 10);
-
-    if (isNaN(teamId)) {
-      return NextResponse.json({ error: "Invalid Team ID" }, { status: 400 });
-    }
-
     // Parse request body
-    const { userId, teamName, image } = await req.json();
+    const { teamName, image } = await req.json();
 
-    if (!userId || !teamName) {
+    if (!teamName) {
       return NextResponse.json(
-        { error: "User ID and Team Name are required" },
+        { error: "Team Name is required" },
         { status: 400 }
       );
     }
 
     // Verify team ownership
     const team = await prisma.team.findUnique({
-      where: { id: teamId },
+      where: { id: parseInt(teamId, 10) },
     });
 
-    if (!team || String(team.userId) !== String(userId)) {
+    if (!team || team.userId !== userId) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
     }
 
@@ -81,7 +83,7 @@ export async function PUT(req: Request) {
     if (image) updateData.image = image;
 
     const updatedTeam = await prisma.team.update({
-      where: { id: teamId },
+      where: { id: parseInt(teamId, 10) },
       data: updateData,
     });
 
@@ -95,26 +97,14 @@ export async function PUT(req: Request) {
   }
 }
 
-interface Params {
-  userId: string;
-  teamId: string;
-}
-
 // DELETE: Remove a Team belonging to a User
-// export async function DELETE(req: Request) {
 export async function DELETE(req: NextRequest, props: Props) {
   const params = await props.params;
-  const teamId = parseInt(params.teamId, 10);
-  console.log("DELETE request received with params:", params);
-  const { userId } = await req.json();
+  const { userId, teamId } = params;
 
-  const url = new URL(req.url);
-  // const teamId = parseInt(url.pathname.split("/").slice(-1)[0], 10);
-  // const { userId } = await req.json();
-
-  if (isNaN(teamId) || !userId) {
+  if (!userId || !teamId) {
     return NextResponse.json(
-      { error: "Team ID and User ID are required" },
+      { error: "Invalid userId or teamId" },
       { status: 400 }
     );
   }
@@ -122,7 +112,7 @@ export async function DELETE(req: NextRequest, props: Props) {
   try {
     // Verify the team belongs to this user
     const team = await prisma.team.findUnique({
-      where: { id: teamId },
+      where: { id: parseInt(teamId, 10) },
     });
 
     if (!team || team.userId !== userId) {
@@ -130,7 +120,7 @@ export async function DELETE(req: NextRequest, props: Props) {
     }
 
     const deletedTeam = await prisma.team.delete({
-      where: { id: teamId },
+      where: { id: parseInt(teamId, 10) },
     });
 
     return NextResponse.json(deletedTeam, { status: 200 });

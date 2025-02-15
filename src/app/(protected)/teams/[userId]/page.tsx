@@ -82,7 +82,7 @@ export default function Page() {
     const updatedTeam = teams[index];
     console.log("Updated team:", updatedTeam); // Log the updated team for debugging
     try {
-      const response = await fetch(`/api/teams/${updatedTeam.id}`, {
+      const response = await fetch(`/api/teams/${userId}/${updatedTeam.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -125,30 +125,29 @@ export default function Page() {
         console.error("Team ID is undefined");
       }
 
-      //   try {
-      //     const response = await fetch(
-      //       `/api/teams/${userId}/${teamToDelete.id}`,
-      //       {
-      //         method: "DELETE",
-      //       }
-      //     );
+      try {
+        const response = await fetch(
+          `/api/teams/${userId}/${teamToDelete.id}`,
+          {
+            method: "DELETE",
+          }
+        );
 
-      //     console.log(response);
+        console.log(response);
 
-      //     if (response.ok) {
-      //       console.log("Team deleted successfully"); // Log if delete is successful
-      //       const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
-      //       setTeams(updatedTeams);
-      //       setIsDeleteModalVisible(false);
-      //     } else {
-      //       console.error("Failed to delete team");
-      //     }
-      //   } catch (error) {
-      //     console.error("Error deleting team:", error);
-      //   }
-      // } else {
-      //   console.warn("No team selected for deletion");
-      // }
+        if (response.ok) {
+          console.log("Team deleted successfully"); // Log if delete is successful
+          const updatedTeams = teams.filter((_, i) => i !== deleteIndex);
+          setTeams(updatedTeams);
+          setIsDeleteModalVisible(false);
+        } else {
+          console.error("Failed to delete team");
+        }
+      } catch (error) {
+        console.error("Error deleting team:", error);
+      }
+    } else {
+      console.warn("No team selected for deletion");
     }
   };
 
@@ -204,11 +203,11 @@ export default function Page() {
   return (
     <>
       <Navbar />
-      <div className="bg-black w-full h-full bg-[url('/img/bg-img_01.webp')] bg-cover bg-center">
-        <div className="bg-[black]/85 w-full h-screen flex flex-col items-center justify-center mt-[-70px]">
-          <div className="bg-[#6606E3]/5 w-full flex flex-col items-center justify-center h-full">
+      <div className="bg-black w-full bg-[url('/img/bg-img_01.webp')] bg-cover bg-center min-h-screen">
+        <div className="bg-[black]/85 w-full min-h-screen flex flex-col items-center justify-center">
+          <div className="bg-[#6606E3]/5 w-full flex flex-col items-center justify-center min-h-screen h-full ">
             {/* Display Teams */}
-            <div className="flex flex-col justify-center items-center w-full">
+            <div className="flex flex-col justify-center items-center w-full mb-16">
               <div className="flex xxs:flex-col xxs:justify-center xxs:items-center md:items-baseline md:flex-row items-baseline text-white my-16 mb-4">
                 <h1 className="text-white text-[32px] font-sofia xxs:mb-4 md:mb-0">
                   Who are you playing with?
