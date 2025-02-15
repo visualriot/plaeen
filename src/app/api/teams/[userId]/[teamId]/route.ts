@@ -12,7 +12,7 @@ type Props = {
   params: Promise<Params>;
 };
 
-// GET: Retrieve details for a specific team by its ID
+// GET:
 export async function GET(req: Request, props: Props) {
   const params = await props.params;
   const { userId, teamId } = params;

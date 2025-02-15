@@ -4,19 +4,12 @@ import { useState, useEffect, useRef } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useUserTeams } from "@/lib/hooks/useUserTeams";
-
 import Image from "next/image";
-
 import Navbar from "@/components/layout/Navbar";
 import GreenButton from "@/components/buttons/GreenButton";
 import AvatarButton from "@/components/buttons/AvatarButton";
-import { ImPlus } from "react-icons/im";
 import { MdEdit, MdDelete, MdCheck } from "react-icons/md";
-import {
-  IoIosArrowBack,
-  IoIosArrowForward,
-  IoMdArrowRoundBack,
-} from "react-icons/io";
+import { IoMdArrowRoundBack } from "react-icons/io";
 
 interface TeamData {
   id: number;
@@ -44,16 +37,10 @@ export default function Page() {
   const [teamIndexToEditAvatar, setTeamIndexToEditAvatar] = useState<
     number | null
   >(null); // Index of the team to change avatar
-  const carouselRef = useRef<HTMLDivElement | null>(null); // Ref for carousel container
 
   const router = useRouter();
 
-  const {
-    userTeams,
-    isLoading,
-    error,
-    refetch: fetchUserTeams,
-  } = useUserTeams();
+  const { userTeams, isLoading } = useUserTeams();
 
   useEffect(() => {
     if (!isLoading) {
@@ -80,7 +67,6 @@ export default function Page() {
 
   const handleEditTeam = async (index: number) => {
     const updatedTeam = teams[index];
-    console.log("Updated team:", updatedTeam); // Log the updated team for debugging
     try {
       const response = await fetch(`/api/teams/${userId}/${updatedTeam.id}`, {
         method: "PUT",
@@ -119,8 +105,6 @@ export default function Page() {
       const teamToDelete = teams[deleteIndex];
 
       if (teamToDelete.id && userId) {
-        // Ensure teamToDelete.id is defined
-        // deleteTeam(userId, teamToDelete.id); // Call the deleteTeam function
       } else {
         console.error("Team ID is undefined");
       }
@@ -192,7 +176,6 @@ export default function Page() {
 
   // Navigate to the team schedule page when clicking on the avatar
   const handleNavigateToSchedule = (teamId: number) => {
-    console.log("Navigating to team schedule:", teamId); // Log the team ID for debugging
     if (userId) {
       router.push(`/team-schedule/${userId}/${teamId}`);
     } else {

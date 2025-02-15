@@ -10,7 +10,6 @@ import Image from "next/image";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import GameCalendar from "@/components/calendar/GameCalendar";
-import GameCard from "@/components/game/GameCard";
 import AddPlayerModal from "@/components/modals/AddPlayerModal";
 import AddPlayer from "@/components/players/AddPlayer";
 import PurpleButton from "@/components/buttons/PurpleButton";
@@ -21,7 +20,6 @@ import { MdEdit } from "react-icons/md";
 import { FaPlus, FaTimes } from "react-icons/fa";
 import { GoTrash } from "react-icons/go";
 import { RxTimer } from "react-icons/rx";
-import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -33,12 +31,6 @@ interface GameSession {
   platforms?: { platform: { name: string } }[];
   rating?: number;
   tags?: { id: number; name: string; slug: string }[];
-}
-
-interface User {
-  id: string;
-  name?: string;
-  image: string;
 }
 
 interface SelectedPlayer {
@@ -72,7 +64,6 @@ export default function TeamSchedulePage() {
 
   const {
     isLoading,
-    error,
     teamName,
     setTeamName,
     teamGames,
@@ -82,7 +73,6 @@ export default function TeamSchedulePage() {
     mostRecentGame,
     setMostRecentGame,
     users,
-    refetch: fetchTeamDetailsAndGames,
   } = useGameSessionDetails(teamId as string);
 
   // Fetch team details, games, and users
@@ -129,52 +119,6 @@ export default function TeamSchedulePage() {
   const handleCreateNewSession = () => {
     router.push(`/session/${userId}/${teamId}`);
   };
-
-  // const handleCreateNewSession = async () => {
-  //   if (selectedGame && selectedPlayers.length > 0) {
-  //     const newSession = {
-  //       teamId, // team ID from the route params
-  //       gameId: selectedGame.gameId,
-  //       gameName: selectedGame.gameName,
-  //       players: selectedPlayers.map((player) => ({
-  //         userId: player.user.id,
-  //         status: player.status,
-  //       })),
-  //       // Add additional session-specific data if necessary
-  //       createdAt: new Date().toISOString(),
-  //       updatedAt: new Date().toISOString(),
-  //     };
-
-  //     // const gameExists = teamGames.some(
-  //     //   (game) => game.gameId === selectedGame.gameId
-  //     // );
-
-  //     // if (!gameExists) {
-  //     //   setTeamGames((prevGames) => [...prevGames, selectedGame]);
-  //     // }
-
-  //     try {
-  //       const response = await fetch(`/api/teams/${userId}/${teamId}/games`, {
-  //         method: "POST",
-  //         headers: {
-  //           "Content-Type": "application/json",
-  //         },
-  //         body: JSON.stringify(newSession),
-  //       });
-
-  //       if (response.ok) {
-  //         // router.push(
-  //         //   `/session?game=${encodeURIComponent(selectedGame.gameName)}`
-  //         // );
-  //         router.push(`/session/${userId}/${teamId}`);
-  //       } else {
-  //         console.error("Failed to create a new session");
-  //       }
-  //     } catch (error) {
-  //       console.error("Error creating a new session:", error);
-  //     }
-  //   }
-  // };
 
   const handleEditTeamName = () => {
     setIsEditingTeamName(true);

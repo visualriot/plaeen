@@ -12,7 +12,7 @@ type Props = {
   params: Promise<Params>;
 };
 
-// GET: Retrieve details for a specific team by its ID
+// GET: Retrieve all game sessions for a specific team
 export async function GET(req: NextRequest, props: Props) {
   const params = await props.params;
   const { userId, teamId } = params;

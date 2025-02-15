@@ -86,24 +86,12 @@ export async function POST(req: NextRequest, props: Props) {
   try {
     const { calendarData }: { calendarData: CalendarData } = await req.json();
 
-    // const {
-    //   userId,
-    //   calendarData,
-    // }: { userId: string; calendarData: CalendarData } = await req.json();
-
     if (!calendarData) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
       );
     }
-
-    // if (!userId || !calendarData) {
-    //   return NextResponse.json(
-    //     { error: "Missing required fields" },
-    //     { status: 400 }
-    //   );
-    // }
 
     for (const [day, hours] of Object.entries(calendarData)) {
       const dayDate = new Date(day);
