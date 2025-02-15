@@ -124,7 +124,6 @@ export default function TeamSchedulePage() {
     setMostRecentGame(game);
     setIsDropdownOpen(false);
     setSessionId(game.id);
-    console.log("Selected game:", game, "session ID:", game.id);
   };
 
   const handleCreateNewSession = () => {
@@ -187,15 +186,8 @@ export default function TeamSchedulePage() {
   };
 
   const handleSaveTeamName = async () => {
-    console.log("new team name", newTeamName);
     if (newTeamName) {
       try {
-        console.log("Request URL:", `/api/teams/${userId}/${teamId}`);
-        console.log("Request Body:", {
-          userId: session?.user.id,
-          teamName: newTeamName,
-        });
-
         const response = await fetch(`/api/teams/${userId}/${teamId}`, {
           method: "PUT",
           headers: {

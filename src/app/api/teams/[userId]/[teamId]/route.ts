@@ -32,8 +32,6 @@ export async function GET(req: Request, context: { params: Params }) {
         { status: 404 }
       );
     }
-
-    console.log("Team found:", team, { status: 200 });
     return NextResponse.json(team, { status: 200 });
   } catch (error) {
     console.error("Error fetching team:", error);
