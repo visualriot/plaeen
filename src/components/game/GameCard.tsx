@@ -7,6 +7,7 @@ import { format, isValid } from 'date-fns';
 import { useRouter } from 'next/navigation';
 import { useParams } from "next/navigation";
 import Image from 'next/image';
+import { useSession } from "next-auth/react";
 
 interface GameCardProps {
   id: number;
@@ -36,6 +37,7 @@ const GameCard: React.FC<GameCardProps> = ({
   gameInfoUrl
 }) => {
   const [isFavourited, setIsFavourited] = useState(false);
+  const { data: session } = useSession(); // Get the user session
   const router = useRouter();
 
   useEffect(() => {
@@ -145,18 +147,21 @@ const GameCard: React.FC<GameCardProps> = ({
     onCreateSession();
   
     // Redirect to the team-schedule page
-    router.push(`/team-schedule/${id}`);
+    router.push(`/team-schedule/${session?.user.id}/${id}`);
   };
   
 
   return (
     <div className="max-w-[20rem] mx-auto rounded overflow-hidden bg-transparent text-white">
-        <Image 
-          className="w-full h-48 rounded-e-3xl rounded-t-3xl object-cover" 
-          src={coverImage} 
-          alt={`${name} cover`} 
-          layout='fill'
-        />
+        <div className="relative w-full h-48 rounded-e-3xl rounded-t-3xl overflow-hidden">
+          <Image
+            className="object-cover w-full h-full"
+            src={coverImage}
+            alt={`${name} cover`}
+            width={500}
+            height={500}
+          />
+        </div>
         <div className="px-2 py-4">
             <div className="font-semiBold text-neonGreen text-xl mb-2">{name}</div>
             

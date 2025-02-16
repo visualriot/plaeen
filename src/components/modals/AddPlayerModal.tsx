@@ -24,7 +24,11 @@ interface AddPlayerModalProps {
   onClose: () => void;
 }
 
-const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, onClose }) => {
+const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
+  users,
+  onAddPlayers,
+  onClose,
+}) => {
   const [selectedPlayers, setSelectedPlayers] = useState<SelectedPlayer[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
 
@@ -55,7 +59,7 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, on
           name: user.name || "Unnamed Player", // Ensure name is always a string
           image: user.image,
         },
-        status: 'pending',
+        status: "pending",
       };
       setSelectedPlayers([...selectedPlayers, selectedPlayer]);
     }
@@ -96,16 +100,19 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, on
                   <Image
                     src={
                       user.image
-                        ? user.image.startsWith("data:image") || user.image.startsWith("http")
+                        ? user.image.startsWith("data:image") ||
+                          user.image.startsWith("http")
                           ? user.image // Handle base64 and regular URLs
                           : `/icons/avatar-default.jpg` // Fallback if it's an invalid string (unlikely)
                         : `/icons/avatar-default.jpg` // Fallback if null
                     }
                     alt={user.name || "Unnamed Player"}
                     className="w-8 h-8 rounded-full mr-4"
-                    layout="fill"
+                    width={500}
+                    height={500}
                   />
-                  {user.name || "Unnamed Player"} {/* Safely handle missing names */}
+                  {user.name || "Unnamed Player"}{" "}
+                  {/* Safely handle missing names */}
                 </div>
               </li>
             ))
@@ -119,11 +126,11 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ users, onAddPlayers, on
           <GreenButton
             onClick={handleConfirmSelection}
             className="w-full mr-2"
-            disabled={selectedPlayers.length === 0 } // Disable button if no players selected
+            disabled={selectedPlayers.length === 0} // Disable button if no players selected
           >
             Send invite
           </GreenButton>
-          <OutlineButton onClick={onClose} className="w-full ml-2">
+          <OutlineButton onPress={onClose} className="w-full ml-2">
             Cancel
           </OutlineButton>
         </div>

@@ -7,40 +7,57 @@ import GreenButton from "@/components/buttons/GreenButton";
 import { useSession } from "next-auth/react"; // For session data
 import { useRouter } from "next/navigation"; // For navigation
 import Image from "next/image";
+import { useUserDetails } from "@/lib/hooks/useUserDetails";
 
 export default function Page() {
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>("");
+  const [usernameInput, setUsernameInput] = useState<string>("");
   const [isUsernameValid, setIsUsernameValid] = useState<boolean>(true); // Track username validity
   const [isUsernameChecking, setIsUsernameChecking] = useState<boolean>(false); // Track username checking
   const [fileError, setFileError] = useState<string | null>(null); // State for error message
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { data: session } = useSession(); // Get the user session
+
+  const { data: session, status } = useSession(); // Get the user session
   const router = useRouter(); // Initialize the Next.js router
 
-  useEffect(() => {
-    if (session?.user?.id) {
-      // Fetch existing user data (name and image) from the database if available
-      fetchUserDetails(session.user.id as string);
-    }
-  }, [session]);
+  const userId = session?.user?.id; // Extract userId
 
-  const fetchUserDetails = async (userId: string) => {
-    try {
-      const response = await fetch(`/api/user/${userId}`);
-      if (response.ok) {
-        const data = await response.json();
-        if (data.name) {
-          setUsername(data.name);
-        }
-        if (data.image) {
-          setSelectedImage(data.image);
-        }
-      }
-    } catch (error) {
-      console.error("Error fetching user details:", error);
+  const { username, userImage, changeUserName, isLoading, refetch } =
+    useUserDetails(); // Fetch user details
+
+  useEffect(() => {
+    if (!isLoading && username && userImage) {
+      setUsernameInput(username); // Set the username input with fetched username
+      setSelectedImage(userImage); // Set the selected image with fetched user image
     }
-  };
+  }, [isLoading, username, userImage]);
+
+  // console.log("Session Status:", status); // Debugging the session status
+  // console.log("Session Data:", session); // Debugging the session data
+
+  // useEffect(() => {
+  //   if (status === "authenticated" && session?.user?.id) {
+  //     // Fetch existing user data (name and image) from the database if available
+  //     fetchUserDetails(session.user.id as string);
+  //   } else if (status === "unauthenticated") {
+  //     console.error("No user session found.");
+  //   }
+  // }, [session, status]);
+
+  // const fetchUserDetails = async (userId: string) => {
+  //   try {
+  //     const response = await fetch(`/api/user/${userId}`);
+  //     if (response.ok) {
+  //       const data = await response.json();
+  //       if (data.name) setUsername(data.name);
+  //       if (data.image) setSelectedImage(data.image);
+  //     } else {
+  //       console.error("Failed to fetch user details");
+  //     }
+  //   } catch (error) {
+  //     console.error("Error fetching user details:", error);
+  //   }
+  // };
 
   const handleFileInputClick = () => {
     if (fileInputRef.current) {
@@ -55,64 +72,103 @@ export default function Page() {
         setFileError("File size exceeds 2MB.");
         return;
       } else {
-        setFileError(null); // Clear previous errors
+        setFileError(null);
         const reader = new FileReader();
-        reader.onloadend = () => {
-          setSelectedImage(reader.result as string);
-        };
+        reader.onloadend = () => setSelectedImage(reader.result as string);
         reader.readAsDataURL(file);
       }
     }
   };
 
+  // const checkUsernameUniqueness = async (newUsername: string) => {
+  //   setIsUsernameChecking(true);
+  //   try {
+  //     const response = await fetch(
+  //       `/api/user/check-username?username=${newUsername}`
+  //     );
+  //     const { isAvailable } = await response.json();
+  //     setIsUsernameValid(isAvailable);
+  //   } catch (error) {
+  //     console.error("Error checking username uniqueness:", error);
+  //   } finally {
+  //     setIsUsernameChecking(false);
+  //   }
+  // };
+
   const checkUsernameUniqueness = async (newUsername: string) => {
-    setIsUsernameChecking(true); // Start checking
+    setIsUsernameChecking(true);
     try {
       const response = await fetch(
         `/api/user/check-username?username=${newUsername}`
       );
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
       const { isAvailable } = await response.json();
       setIsUsernameValid(isAvailable);
     } catch (error) {
       console.error("Error checking username uniqueness:", error);
     } finally {
-      setIsUsernameChecking(false); // Finish checking
+      setIsUsernameChecking(false);
     }
   };
+
+  const debouncedCheckUsernameUniqueness = debounce(
+    checkUsernameUniqueness,
+    500
+  );
+
+  function debounce(func: (...args: any[]) => void, wait: number) {
+    let timeout: NodeJS.Timeout;
+    return (...args: any[]) => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => func(...args), wait);
+    };
+  }
 
   const handleUsernameChange = async (
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const newUsername = event.target.value;
-    setUsername(newUsername);
+    setUsernameInput(newUsername);
 
     if (newUsername.length > 0) {
-      await checkUsernameUniqueness(newUsername); // Check uniqueness when the username changes
+      debouncedCheckUsernameUniqueness(newUsername);
     } else {
-      setIsUsernameValid(true); // Reset validity for empty input
+      setIsUsernameValid(true);
     }
   };
 
+  // const handleUsernameChange = async (
+  //   event: React.ChangeEvent<HTMLInputElement>
+  // ) => {
+  //   const newUsername = event.target.value;
+  //   // changeUserName(newUsername);
+  //   setUsernameInput(newUsername);
+
+  //   if (newUsername.length > 0) {
+  //     await checkUsernameUniqueness(newUsername);
+  //   } else {
+  //     setIsUsernameValid(true);
+  //   }
+  // };
+
   const handleContinue = async () => {
-    if (!session || !session.user) {
-      console.error("No user session found");
+    if (!session?.user?.id) {
+      console.error("No user session found.");
       return;
     }
-
-    const userId = session.user.id; // Get the logged-in user's ID
 
     const avatarData = {
       name: username,
       image: selectedImage,
-      userId,
+      userId: session.user.id,
     };
 
     try {
       const response = await fetch("/api/user", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(avatarData),
       });
 
@@ -120,7 +176,7 @@ export default function Page() {
         const errorData = await response.json();
         console.error("Failed to update avatar:", errorData.error);
       } else {
-        router.push("/game-calendar"); // Redirect to game-calendar after success
+        router.push("/game-calendar");
       }
     } catch (error) {
       console.error("Error updating avatar:", error);
@@ -128,7 +184,7 @@ export default function Page() {
   };
 
   const handleSkip = () => {
-    router.push("/game-calendar"); // Redirect to game-calendar on skip
+    router.push("/game-calendar");
   };
 
   return (
@@ -148,7 +204,7 @@ export default function Page() {
                 <input
                   type="text"
                   placeholder="username"
-                  value={username}
+                  value={usernameInput}
                   onChange={handleUsernameChange}
                   className={`border-2 mt-4 w-full p-5 rounded-lg placeholder-gray-700 text-gray-900 ${
                     isUsernameValid ? "border-green bg-green" : "border-red-500"

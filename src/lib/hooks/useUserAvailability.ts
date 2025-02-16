@@ -14,11 +14,12 @@ export function useUserAvailability() {
 
   const { data: session } = useSession();
   const userId = session?.user?.id;
+  console.log("User ID:", userId);
 
   const fetchUserAvailability = useCallback(async () => {
     if (userId) {
       try {
-        const response = await fetch(`/api/get-user-calendar?userId=${userId}`);
+        const response = await fetch(`/api/user/${userId}/calendar`);
         if (response.ok) {
           const data = await response.json();
           setUserAvailability(data.dayHours);

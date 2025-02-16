@@ -1,13 +1,13 @@
 import type { NextAuthConfig } from "next-auth";
 import Google from "next-auth/providers/google";
-import Twitch from "next-auth/providers/twitch"
-import Discord from "next-auth/providers/discord"
+import Twitch from "next-auth/providers/twitch";
+import Discord from "next-auth/providers/discord";
 import Credentials from "next-auth/providers/credentials";
 import { LoginSchema } from "@/schemas";
 import bcrypt from "bcryptjs";
 import { getUserByEmail } from "@/lib/data/user";
 
-export const options: NextAuthConfig = {
+export const authOptions: NextAuthConfig = {
   providers: [
     Google({
       clientId: process.env.GOOGLE_ID as string,
@@ -16,6 +16,11 @@ export const options: NextAuthConfig = {
     Twitch,
     Discord,
     Credentials({
+      name: "credentials",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        password: { label: "Password", type: "password" },
+      },
       async authorize(credentials) {
         //* test user code *//
         // const user = {

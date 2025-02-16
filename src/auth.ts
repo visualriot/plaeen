@@ -1,5 +1,5 @@
 import NextAuth from "next-auth";
-import { options } from "@/auth.config";
+import { authOptions } from "@/auth.config";
 import { db } from "@/lib/db";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { getUserById } from "@/lib/data/user";
@@ -9,24 +9,24 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(db),
   pages: {
     signIn: "/login",
-    error: '/auth-error'
-  },  
+    error: "/auth-error",
+  },
   events: {
-    async linkAccount({user}) {
+    async linkAccount({ user }) {
       await db.user.update({
-        where: {id: user.id},
-        data: {emailVerified: new Date()}
-      })
-    }
+        where: { id: user.id },
+        data: { emailVerified: new Date() },
+      });
+    },
   },
   callbacks: {
-    async signIn({ user, account}) {
-      if (account?.provider !== 'credentials') return true;
+    async signIn({ user, account }) {
+      if (account?.provider !== "credentials") return true;
 
-      const existingUser = await getUserById(user.id as string)
-      if (!existingUser?.emailVerified) return false 
+      const existingUser = await getUserById(user.id as string);
+      if (!existingUser?.emailVerified) return false;
 
-      return true
+      return true;
     },
     async session({ token, session }) {
       if (token.sub && session.user) {
@@ -46,5 +46,5 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
     },
   },
   session: { strategy: "jwt" },
-  ...options,
+  ...authOptions,
 });

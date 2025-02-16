@@ -25,7 +25,7 @@ const MobileCalendarSkeleton: React.FC = () => {
             <div key={dayDate} className="flex justify-center items-center">
               {/* day button */}
               <div
-                className={`h-[5rem] bg-lightPurple bg-opacity-30 text-lightPurple grow btn rounded-sm w-11 h-12 ease-in-out duration-300  flex flex-col justify-center items-center`}
+                className={`h-[5rem] bg-lightPurple bg-opacity-30 text-lightPurple grow btn rounded-sm w-11 ease-in-out duration-300  flex flex-col justify-center items-center`}
               >
                 <div className="flex flex-col items-center">
                   <p className="text-sm">{shortDayName}</p>
@@ -42,7 +42,7 @@ const MobileCalendarSkeleton: React.FC = () => {
             return (
               <div key={hour} className={`flex justify-center`}>
                 <div
-                  className={`grow lg:grow-0 w-12 h-12 lg:w-5 lg:h-5 font-semibold rounded border-2 border-solid bg-black border-darkGrey border-opacity-80 bg-opacity-30 rounded text-offWhite`}
+                  className={`grow lg:grow-0 w-12 h-12 lg:w-5 lg:h-5 font-semibold border-2 border-solid bg-black border-darkGrey border-opacity-80 bg-opacity-30 rounded text-offWhite`}
                 ></div>
               </div>
             );
