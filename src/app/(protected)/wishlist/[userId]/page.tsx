@@ -45,7 +45,7 @@ export default function Page() {
   useEffect(() => {
     if (session?.user?.id) {
       fetchFavouritedGames(session.user.id);
-      fetchUserTeams(session.user.id); // Fetch user teams
+      fetchUserTeams(session.user.id); // Fetch teams based on user id
     }
   }, [session]);
 
@@ -73,7 +73,7 @@ export default function Page() {
 
   const fetchUserTeams = async (userId: string) => {
     try {
-      const response = await fetch(`/api/teams?userId=${userId}`);
+      const response = await fetch(`/api/teams/${userId}`);
       const data = await response.json();
       console.log(data)
       setTeams(data);

@@ -1,5 +1,4 @@
 import React, { useState } from "react";
-import { useSession } from "next-auth/react";
 
 interface Team {
   id: string;
@@ -28,36 +27,28 @@ const TeamSelectionModal: React.FC<TeamSelectionModalProps> = ({
     }
   };
 
-  console.log('Teams inside modal:', teams); // Debug: log teams to ensure correct data
-
-  const { data: session } = useSession();
-
-  // Ensure filteredTeams is always an array by using a fallback empty array if session or userId is not available
-  const filteredTeams = (session?.user?.id)
-    ? teams.filter(t => t.userId === session.user.id)
-    : [];
-  console.log(filteredTeams)
+  console.log("Teams inside modal:", teams); // Debug: log teams to ensure correct data
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
       <div className="bg-white p-6 rounded-lg w-96">
         <h2 className="text-xl font-bold mb-4">Select a Team</h2>
         <select
-        value={selectedTeam}
-        onChange={(e) => setSelectedTeam(e.target.value)}
-        className="w-full p-2 mb-4 border border-gray-300 rounded-md"
-      >
-        <option value="">Select a team</option>
-        {filteredTeams.length > 0 ? (
-          filteredTeams.map((team) => (
-            <option key={team.id} value={team.id}>
-              {team.teamName} {/* Ensure this exists */}
-            </option>
-          ))
-        ) : (
-          <option disabled>No teams found</option> // Handling case when no teams match
-        )}
-      </select>
+          value={selectedTeam}
+          onChange={(e) => setSelectedTeam(e.target.value)}
+          className="w-full p-2 mb-4 border border-gray-300 rounded-md"
+        >
+          <option value="">Select a team</option>
+          {teams.length > 0 ? (
+            teams.map((team) => (
+              <option key={team.id} value={team.id}>
+                {team.teamName} {/* Ensure this exists */}
+              </option>
+            ))
+          ) : (
+            <option disabled>No teams found</option> // Handling case when no teams match
+          )}
+        </select>
 
         {selectedTeam && (
           <button
