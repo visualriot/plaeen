@@ -268,7 +268,7 @@ const Calendar: React.FC<CalendarProps> = ({
               />
             </button>
             <OutlineButton
-              onClick={handleCurrentWeek}
+              onPress={handleCurrentWeek}
               className={`ml-4 text-base h-8 border-none text-lightGrey
                   ${
                     isCurrentWeek

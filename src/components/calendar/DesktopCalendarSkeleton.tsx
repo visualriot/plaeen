@@ -17,7 +17,7 @@ const DesktopCalendarSkeleton: React.FC = () => {
   });
 
   return (
-    <div className={`my-5 w-full flex hidden lg:flex`}>
+    <div className={`my-5 w-full flex lg:flex`}>
       {/* Days Names Column */}
       <div className="flex flex-col">
         <div className="h-[30px]"></div>
@@ -51,7 +51,7 @@ const DesktopCalendarSkeleton: React.FC = () => {
                   {daysOfWeek.map(({ dayKey }) => (
                     <div key={`${dayKey}-${hour}`} className="h-10 flex">
                       <div
-                        className={`grow lg:grow-0 w-12 h-12 lg:w-5 lg:h-5 font-semibold transition-all ease-in-out duration-300 rounded border-2 border-solid bg-black border-darkGrey border-opacity-80 bg-opacity-30 rounded text-offWhite hover:scale-90`}
+                        className={`grow lg:grow-0 w-12 h-12 lg:w-5 lg:h-5 font-semibold transition-all ease-in-out duration-300 rounded border-2 border-solid bg-black border-darkGrey border-opacity-80 bg-opacity-30 text-offWhite hover:scale-90`}
                       ></div>
                     </div>
                   ))}

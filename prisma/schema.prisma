@@ -21,7 +21,7 @@ enum UserRole {
 
 model User {
   id              String           @id @default(cuid())
-  name            String?
+  name            String?          @unique
   email           String           @unique
   emailVerified   DateTime?
   image           String?
@@ -96,7 +96,6 @@ model Team {
   gameSessions GameSession[] 
   teamUsers    TeamUser[]    
   favouritedGames favouritedGame[]
-
   userId       String        // Foreign key to User table
   user         User          @relation(fields: [userId], references: [id])
 }
@@ -112,7 +111,9 @@ model GameSession {
   rating          Float?
   team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade) // Specify cascade delete here
   teamId          Int
+  availability    Json @default("{}")
   createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
 }
 
 model TeamUser {

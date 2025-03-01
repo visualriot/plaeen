@@ -14,6 +14,7 @@ export async function POST(request: Request) {
       platforms,
       rating,
       teamId,
+      availability,
     } = body;
 
     // Ensure that all required fields are present
@@ -29,17 +30,6 @@ export async function POST(request: Request) {
       ? parseInt(teamId[0], 10)
       : parseInt(teamId, 10);
 
-    // Log the data for debugging purposes
-    console.log("Received data:", {
-      gameId,
-      gameName,
-      backgroundImage,
-      genres,
-      platforms,
-      rating,
-      teamId: parsedTeamId,
-    });
-
     // Create a new game session
     const newSession = await prisma.gameSession.create({
       data: {
@@ -50,6 +40,7 @@ export async function POST(request: Request) {
         platforms: platforms || [], // Make sure platforms is an array of strings
         rating: rating || 0,
         teamId: parsedTeamId, // Ensure teamId is an integer
+        availability: availability || {}, // Ensure availability is an object
       },
     });
 

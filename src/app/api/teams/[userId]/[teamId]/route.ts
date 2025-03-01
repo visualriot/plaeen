@@ -1,0 +1,134 @@
+import { NextRequest, NextResponse } from "next/server";
+import { PrismaClient } from "@prisma/client";
+
+const prisma = new PrismaClient();
+
+interface Params {
+  userId: string;
+  teamId: string;
+}
+
+type Props = {
+  params: Promise<Params>;
+};
+
+// GET:
+export async function GET(req: Request, props: Props) {
+  const params = await props.params;
+  const { userId, teamId } = params;
+
+  if (!userId || !teamId) {
+    return NextResponse.json(
+      { error: "Invalid userId or teamId" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    // Fetch only teams where the userId matches the logged-in user's ID
+    const team = await prisma.team.findUnique({
+      where: { id: parseInt(teamId, 10) },
+    });
+
+    if (!team || team.userId !== userId) {
+      return NextResponse.json(
+        { error: "No team found for this user" },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json(team, { status: 200 });
+  } catch (error) {
+    console.error("Error fetching team:", error);
+    return NextResponse.json(
+      { error: "Failed to fetch team" },
+      { status: 500 }
+    );
+  }
+}
+
+// PUT: Update a Team belonging to a User
+export async function PUT(req: NextRequest, props: Props) {
+  const params = await props.params;
+  const { userId, teamId } = params;
+
+  if (!userId || !teamId) {
+    return NextResponse.json(
+      { error: "Invalid userId or teamId" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    // Parse request body
+    const { teamName, image } = await req.json();
+
+    if (!teamName) {
+      return NextResponse.json(
+        { error: "Team Name is required" },
+        { status: 400 }
+      );
+    }
+
+    // Verify team ownership
+    const team = await prisma.team.findUnique({
+      where: { id: parseInt(teamId, 10) },
+    });
+
+    if (!team || team.userId !== userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+
+    // Update team
+    const updateData: { teamName: string; image?: string } = { teamName };
+    if (image) updateData.image = image;
+
+    const updatedTeam = await prisma.team.update({
+      where: { id: parseInt(teamId, 10) },
+      data: updateData,
+    });
+
+    return NextResponse.json(updatedTeam, { status: 200 });
+  } catch (error: any) {
+    console.error("Error updating team:", error.message);
+    return NextResponse.json(
+      { error: error.message || "Failed to update team" },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE: Remove a Team belonging to a User
+export async function DELETE(req: NextRequest, props: Props) {
+  const params = await props.params;
+  const { userId, teamId } = params;
+
+  if (!userId || !teamId) {
+    return NextResponse.json(
+      { error: "Invalid userId or teamId" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    // Verify the team belongs to this user
+    const team = await prisma.team.findUnique({
+      where: { id: parseInt(teamId, 10) },
+    });
+
+    if (!team || team.userId !== userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    }
+
+    const deletedTeam = await prisma.team.delete({
+      where: { id: parseInt(teamId, 10) },
+    });
+
+    return NextResponse.json(deletedTeam, { status: 200 });
+  } catch (error) {
+    console.error("Error deleting team:", error);
+    return NextResponse.json(
+      { error: "Failed to delete team" },
+      { status: 500 }
+    );
+  }
+}

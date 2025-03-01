@@ -20,7 +20,9 @@ export default function RootLayout({
         <link rel="stylesheet" href="https://use.typekit.net/qor3xoj.css" />
       </head>
       <body>
-        <SessionProvider> {/* Wrap the app in SessionProvider */}
+        <SessionProvider>
+          {" "}
+          {/* Wrap the app in SessionProvider */}
           <NextUIProvider>{children}</NextUIProvider>
         </SessionProvider>
       </body>

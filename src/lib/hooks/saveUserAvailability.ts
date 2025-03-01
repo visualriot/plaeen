@@ -32,7 +32,8 @@ export async function saveUserAvailability(userId: string, weekKey: string) {
       return acc;
     }, {} as { [day: string]: Hour[] });
 
-    const response = await fetch(`/api/save-user-calendar`, {
+    // const response = await fetch(`/api/save-user-calendar`, {
+    const response = await fetch(`/api/user/${userId}/calendar`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId, calendarData: transformedData }),
