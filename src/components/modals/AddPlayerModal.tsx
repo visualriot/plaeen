@@ -7,6 +7,7 @@ interface User {
   id: string;
   name?: string; // Optional, but we'll handle this case
   image: string;
+  email: string;
 }
 
 interface SelectedPlayer {
@@ -19,54 +20,61 @@ interface SelectedPlayer {
 }
 
 interface AddPlayerModalProps {
-  users: User[];
-  onAddPlayers: (players: SelectedPlayer[]) => void; // Expect SelectedPlayer[]
+  onAddPlayers: (players: SelectedPlayer[]) => void;
   onClose: () => void;
+  users: User[];
 }
 
-const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
-  users,
-  onAddPlayers,
-  onClose,
-}) => {
+const AddPlayerModal: React.FC<AddPlayerModalProps> = ({ onAddPlayers, onClose }) => {
+  const [users, setUsers] = useState<User[]>([]);
   const [selectedPlayers, setSelectedPlayers] = useState<SelectedPlayer[]>([]);
   const [searchTerm, setSearchTerm] = useState<string>("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
 
-  // Debounce search input for better performance
+  // Fetch users when modal opens
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setSearchTerm(searchTerm);
-    }, 300); // Adjust the delay based on your preference
-    return () => clearTimeout(timer);
-  }, [searchTerm]);
+    const fetchUsers = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch("/api/user");
+        if (!response.ok) throw new Error("Failed to fetch users");
+        const data = await response.json();
+        console.log("Fetched users:", data);
+        setUsers(data);
+      } catch (error) {
+        console.error("Error fetching users:", error);
+        setError("Could not load users. Please try again.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchUsers();
+  }, []);
 
   // Filter users based on the search term
   const filteredUsers = users.filter((user) =>
-    user.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    (user.name ?? "").toLowerCase().includes(searchTerm.toLowerCase())
   );
+
+  console.log("Users in modal:", users);
 
   const handleSelectUser = (user: User) => {
     const existingPlayer = selectedPlayers.find((p) => p.user.id === user.id);
 
     if (existingPlayer) {
-      // If already selected, remove from the list
       setSelectedPlayers(selectedPlayers.filter((p) => p.user.id !== user.id));
     } else {
-      // Otherwise, add new player with default status as 'pending', ensuring name is always a string
-      const selectedPlayer: SelectedPlayer = {
-        user: {
-          id: user.id,
-          name: user.name || "Unnamed Player", // Ensure name is always a string
-          image: user.image,
-        },
-        status: "pending",
-      };
-      setSelectedPlayers([...selectedPlayers, selectedPlayer]);
+      setSelectedPlayers([
+        ...selectedPlayers,
+        { user: { id: user.id, name: user.name || "Unnamed Player", image: user.image }, status: "pending" },
+      ]);
     }
   };
 
   const handleConfirmSelection = () => {
-    onAddPlayers(selectedPlayers); // Pass SelectedPlayer[]
+    onAddPlayers(selectedPlayers);
     onClose();
     setSelectedPlayers([]); // Clear selection on close
   };
@@ -85,49 +93,44 @@ const AddPlayerModal: React.FC<AddPlayerModalProps> = ({
           onChange={(e) => setSearchTerm(e.target.value)}
         />
 
+        {/* Loading & Error Handling */}
+        {loading && <p className="text-gray-500">Loading users...</p>}
+        {error && <p className="text-red-500">{error}</p>}
+
         {/* User List with Checkboxes */}
-        <ul className="max-h-48 overflow-y-auto">
-          {filteredUsers.length > 0 ? (
-            filteredUsers.map((user) => (
-              <li key={user.id} className="cursor-pointer">
-                <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    checked={selectedPlayers.some((p) => p.user.id === user.id)}
-                    onChange={() => handleSelectUser(user)}
-                    className="mr-4"
-                  />
-                  <Image
-                    src={
-                      user.image
-                        ? user.image.startsWith("data:image") ||
-                          user.image.startsWith("http")
-                          ? user.image // Handle base64 and regular URLs
-                          : `/icons/avatar-default.jpg` // Fallback if it's an invalid string (unlikely)
-                        : `/icons/avatar-default.jpg` // Fallback if null
-                    }
-                    alt={user.name || "Unnamed Player"}
-                    className="w-8 h-8 rounded-full mr-4"
-                    width={500}
-                    height={500}
-                  />
-                  {user.name || "Unnamed Player"}{" "}
-                  {/* Safely handle missing names */}
-                </div>
-              </li>
-            ))
-          ) : (
-            <li className="text-gray-500">No users found</li>
-          )}
-        </ul>
+        {users.length === 0 && !loading && <p className="text-gray-500">No users available</p>}
+        {!loading && !error && (
+          <ul className="max-h-48 overflow-y-auto">
+            {filteredUsers.length > 0 ? (
+              filteredUsers.map((user) => (
+                <li key={user.id} className="cursor-pointer">
+                  <div className="flex items-center">
+                    <input
+                      type="checkbox"
+                      checked={selectedPlayers.some((p) => p.user.id === user.id)}
+                      onChange={() => handleSelectUser(user)}
+                      className="mr-4"
+                    />
+                    <Image
+                      src={user.image || `/icons/avatar-default.jpg`}
+                      alt={user.name || "Unnamed Player"}
+                      className="w-8 h-8 rounded-full mr-4"
+                      width={500}
+                      height={500}
+                    />
+                    {user.name || "Unnamed Player"}
+                  </div>
+                </li>
+              ))
+            ) : (
+              <li className="text-gray-500">No users found</li>
+            )}
+          </ul>
+        )}
 
         {/* Buttons */}
         <div className="mt-4 flex justify-between">
-          <GreenButton
-            onClick={handleConfirmSelection}
-            className="w-full mr-2"
-            disabled={selectedPlayers.length === 0} // Disable button if no players selected
-          >
+          <GreenButton onClick={handleConfirmSelection} className="w-full mr-2" disabled={selectedPlayers.length === 0}>
             Send invite
           </GreenButton>
           <OutlineButton onPress={onClose} className="w-full ml-2">

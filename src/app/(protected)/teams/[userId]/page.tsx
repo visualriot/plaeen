@@ -237,7 +237,7 @@ export default function Page() {
                               handleNavigateToSchedule(team.id); // Only navigate if not in edit mode
                             }
                           }}
-                          className="bg-darkPurple w-48 h-48 rounded-e-3xl rounded-t-3xl hover:border-green hover:border-2 transition-all relative group"
+                          className="bg-darkPurple w-48 h-48 rounded-e-3xl rounded-t-3xl cursor-pointer hover:border-green hover:border-2 transition-all relative group"
                         >
                           <Image
                             src={team.image}
