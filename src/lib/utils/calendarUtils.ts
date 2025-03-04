@@ -1,5 +1,5 @@
 interface DayHours {
-  [hour: string]: string; // Adjust the type of `state` if it's not a string
+  [hour: string]: string;
 }
 
 interface WeekData {
