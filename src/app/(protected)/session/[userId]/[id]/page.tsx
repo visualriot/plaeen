@@ -148,7 +148,7 @@ export default function Page() {
   };
 
   const handleFavouriteClick = async (game: Game) => {
-    if (userId) {
+    if (!userId) {
       console.error("User must be logged in to favourite games");
       return;
     }

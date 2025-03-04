@@ -9,8 +9,9 @@ export async function GET() {
     const users = await prisma.user.findMany({
       select: {
         id: true,
-        name: true, // Assuming you have a name field for the username
-        image: true, // Assuming this is the avatarUrl
+        name: true,
+        image: true,
+        email: true,
       },
     });
 
