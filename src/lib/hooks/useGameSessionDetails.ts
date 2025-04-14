@@ -1,6 +1,4 @@
 import { useEffect, useState, useCallback } from "react";
-import { useSession } from "next-auth/react";
-import { set } from "date-fns";
 
 interface GameSession {
   id: number;
@@ -36,19 +34,16 @@ export function useGameSessionDetails(teamId: string) {
   const [users, setUsers] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
-
   const fetchTeamDetailsAndGames = useCallback(async () => {
-    if (!userId || !teamId) return;
+    if (!teamId) return;
 
     setIsLoading(true);
     setError(null);
 
     try {
       const [teamResponse, usersResponse] = await Promise.all([
-        fetch(`/api/teams/${userId}/${teamId}`),
-        fetch(`/api/user/${userId}`),
+        fetch(`/api/team/${teamId}`),
+        fetch(`/api/user`),
       ]);
 
       if (!usersResponse.ok) throw new Error("Failed to fetch users data");
@@ -65,12 +60,11 @@ export function useGameSessionDetails(teamId: string) {
       // Fetch users data
       const usersData = await usersResponse.json();
 
-      // Fetch games data
-      const gamesResponse = await fetch(`/api/teams/${userId}/${teamId}/games`);
+      // Fetch game sessions data
+      const gamesResponse = await fetch(`/api/team/${teamId}/session`);
       if (!gamesResponse.ok) throw new Error("Failed to fetch games data");
 
       const gameData: GameSession[] = await gamesResponse.json();
-      console.log("Game Data received:", gameData);
 
       const uniqueGames = gameData.filter(
         (game: GameSession, index: number, self: GameSession[]) =>
@@ -93,13 +87,11 @@ export function useGameSessionDetails(teamId: string) {
     } finally {
       setIsLoading(false);
     }
-  }, [userId, teamId]);
+  }, [teamId]);
 
   useEffect(() => {
-    if (userId) {
-      fetchTeamDetailsAndGames();
-    }
-  }, [userId, teamId, fetchTeamDetailsAndGames]);
+    fetchTeamDetailsAndGames();
+  }, [teamId, fetchTeamDetailsAndGames]);
 
   return {
     sessionId: gameSession?.id,

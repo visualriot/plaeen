@@ -35,29 +35,30 @@ export default function Page() {
   // console.log("Session Status:", status); // Debugging the session status
   // console.log("Session Data:", session); // Debugging the session data
 
-  // useEffect(() => {
-  //   if (status === "authenticated" && session?.user?.id) {
-  //     // Fetch existing user data (name and image) from the database if available
-  //     fetchUserDetails(session.user.id as string);
-  //   } else if (status === "unauthenticated") {
-  //     console.error("No user session found.");
-  //   }
-  // }, [session, status]);
+  useEffect(() => {
+    if (status === "authenticated" && session?.user?.id) {
+      // Fetch existing user data (name and image) from the database if available
+      fetchUserDetails();
+    } else if (status === "unauthenticated") {
+      console.error("No user session found.");
+    }
+  }, [session, status]);
 
-  // const fetchUserDetails = async (userId: string) => {
-  //   try {
-  //     const response = await fetch(`/api/user/${userId}`);
-  //     if (response.ok) {
-  //       const data = await response.json();
-  //       if (data.name) setUsername(data.name);
-  //       if (data.image) setSelectedImage(data.image);
-  //     } else {
-  //       console.error("Failed to fetch user details");
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching user details:", error);
-  //   }
-  // };
+  const fetchUserDetails = async () => {
+    try {
+      const response = await fetch(`/api/user`);
+      console.log("Response:", response); // Debugging the response
+      if (response.ok) {
+        const data = await response.json();
+        // if (data.name) setUsername(data.name);
+        if (data.image) setSelectedImage(data.image);
+      } else {
+        console.error("Failed to fetch user details");
+      }
+    } catch (error) {
+      console.error("Error fetching user details:", error);
+    }
+  };
 
   const handleFileInputClick = () => {
     if (fileInputRef.current) {
@@ -166,7 +167,7 @@ export default function Page() {
     };
 
     try {
-      const response = await fetch("/api/user", {
+      const response = await fetch("/api/user/profile", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(avatarData),

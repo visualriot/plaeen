@@ -40,6 +40,9 @@ export const authOptions: NextAuthConfig = {
         //* end of user code *//
 
         const validatedFields = LoginSchema.safeParse(credentials);
+
+        if (!validatedFields.success) return null;
+
         if (validatedFields.success) {
           const { email, password } = validatedFields.data;
 
@@ -55,7 +58,4 @@ export const authOptions: NextAuthConfig = {
       },
     }),
   ],
-  pages: {
-    signIn: "/login",
-  },
 };

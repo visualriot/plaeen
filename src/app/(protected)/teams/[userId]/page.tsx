@@ -68,7 +68,7 @@ export default function Page() {
   const handleEditTeam = async (index: number) => {
     const updatedTeam = teams[index];
     try {
-      const response = await fetch(`/api/teams/${userId}/${updatedTeam.id}`, {
+      const response = await fetch(`/api/team/${updatedTeam.id}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
@@ -110,12 +110,9 @@ export default function Page() {
       }
 
       try {
-        const response = await fetch(
-          `/api/teams/${userId}/${teamToDelete.id}`,
-          {
-            method: "DELETE",
-          }
-        );
+        const response = await fetch(`/api/team/${teamToDelete.id}`, {
+          method: "DELETE",
+        });
 
         console.log(response);
 
@@ -146,7 +143,7 @@ export default function Page() {
     if (teamIndexToEditAvatar !== null) {
       const updatedTeam = teams[teamIndexToEditAvatar];
       try {
-        const response = await fetch(`/api/teams/${userId}/${updatedTeam.id}`, {
+        const response = await fetch(`/api/team/${updatedTeam.id}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
+import { auth } from "@/auth"; // Adjust the import path as necessary
 
 const prisma = new PrismaClient();
 
@@ -30,15 +31,15 @@ type Props = {
 
 // GET CALENDAR DATA --------------------------------------------------------------------------------------------------------------------------------------------------
 export async function GET(req: NextRequest, props: Props) {
-  const params = await props.params;
-  const { userId } = params; // Extract userId from the URL
-
-  if (!userId) {
-    console.error("Invalid userId");
-    return NextResponse.json({ error: "Invalid userId" }, { status: 400 });
-  }
-
   try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id; // Get userId from session for security
+
     const user = await prisma.user.findUnique({
       where: { id: userId },
       include: {
@@ -78,12 +79,18 @@ export async function GET(req: NextRequest, props: Props) {
   }
 }
 
-// SAVE CALENDAR DATA -----------------------------------------------------------------------------------------------------------------------------------------
+// UPDATE CALENDAR DATA -----------------------------------------------------------------------------------------------------------------------------------------
 // export async function POST(req: NextRequest) {
 export async function POST(req: NextRequest, props: Props) {
-  const params = await props.params;
-  const { userId } = params; // Extract userId from the URL
   try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id; // Get userId from session for security
+
     const { calendarData }: { calendarData: CalendarData } = await req.json();
 
     if (!calendarData) {
@@ -151,6 +158,37 @@ export async function POST(req: NextRequest, props: Props) {
     );
   } catch (error) {
     console.error("Error saving calendar data:", error);
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 }
+    );
+  }
+}
+
+// DELETE ALL AVAILABILITY (not used at the moment) ----------------------------------------------------------------------------------------------------------------------------------
+export async function DELETE(req: NextRequest) {
+  try {
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id; // Get userId from session for security
+
+    // Delete all availability records for the given user
+    await prisma.availability.deleteMany({
+      where: { userId },
+    });
+
+    console.log(`All availability for user ${userId} has been deleted.`);
+
+    return NextResponse.json(
+      { message: "All availability data deleted" },
+      { status: 200 }
+    );
+  } catch (error) {
+    console.error("Error deleting all availability:", error);
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }
