@@ -24,28 +24,43 @@ export default function Page() {
     useUserDetails(); // Fetch user details
 
   useEffect(() => {
+    if (status === "authenticated") {
+      console.log("Session:", session);
+      console.log("Status:", status);
+    }
+  }, [session, status]);
+
+  useEffect(() => {
     if (!isLoading && username && userImage) {
       setUsernameInput(username); // Set the username input with fetched username
       setSelectedImage(userImage); // Set the selected image with fetched user image
     }
   }, [isLoading, username, userImage]);
 
-  // console.log("Session Status:", status); // Debugging the session status
-  // console.log("Session Data:", session); // Debugging the session data
+  // useEffect(() => {
+  //   if (status === "authenticated" && session?.user?.id) {
+  //     // Fetch existing user data (name and image) from the database if available
+  //     fetchUserDetails();
+  //   } else if (status === "unauthenticated") {
+  //     console.error("No user session found.");
+  //   }
+  // }, [session, status]);
 
   useEffect(() => {
-    if (status === "authenticated" && session?.user?.id) {
-      // Fetch existing user data (name and image) from the database if available
+    // Always call the hook, but conditionally execute logic inside it
+    if (status === "authenticated") {
       fetchUserDetails();
-    } else if (status === "unauthenticated") {
-      console.error("No user session found.");
     }
-  }, [session, status]);
+  }, [status]);
 
   const fetchUserDetails = async () => {
+    if (!session?.user?.id) {
+      console.error("No user session found.");
+      return;
+    }
+
     try {
       const response = await fetch(`/api/user`);
-      console.log("Response:", response); // Debugging the response
       if (response.ok) {
         const data = await response.json();
         // if (data.name) setUsername(data.name);
@@ -153,8 +168,8 @@ export default function Page() {
   // };
 
   const handleContinue = async () => {
-    if (!session?.user?.id) {
-      console.error("No user session found.");
+    if (status !== "authenticated" || !session?.user?.id) {
+      console.error("No user session found or session is not authenticated.");
       return;
     }
 
@@ -165,7 +180,7 @@ export default function Page() {
     };
 
     try {
-      const response = await fetch("/api/user/profile", {
+      const response = await fetch("/api/user", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(avatarData),
@@ -175,7 +190,7 @@ export default function Page() {
         const errorData = await response.json();
         console.error("Failed to update avatar:", errorData.error);
       } else {
-        router.push("/game-calendar");
+        router.push("/calendar");
       }
     } catch (error) {
       console.error("Error updating avatar:", error);
@@ -183,8 +198,13 @@ export default function Page() {
   };
 
   const handleSkip = () => {
-    router.push("/game-calendar");
+    router.push("/calendar");
   };
+
+  if (status === "loading") {
+    // Show a loading spinner or return null to avoid rendering prematurely
+    return <p>Loading...</p>;
+  }
 
   return (
     <>
