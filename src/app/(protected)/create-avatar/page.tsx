@@ -20,8 +20,6 @@ export default function Page() {
   const { data: session, status } = useSession(); // Get the user session
   const router = useRouter(); // Initialize the Next.js router
 
-  const userId = session?.user?.id; // Extract userId
-
   const { username, userImage, changeUserName, isLoading, refetch } =
     useUserDetails(); // Fetch user details
 

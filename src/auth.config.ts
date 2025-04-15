@@ -55,6 +55,7 @@ export const authOptions: NextAuthConfig = {
       },
     }),
   ],
+  // debug: true, // Enable detailed logs
   pages: {
     signIn: "/login",
   },
