@@ -19,19 +19,21 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
 
   const { email, password } = validatedFields.data;
 
-  const existingUser = await getUserByEmail(email)
+  const existingUser = await getUserByEmail(email);
 
   if (!existingUser || !existingUser.email || !existingUser.password) {
-    return { error: "Invalid email or password."}
+    return { error: "Invalid email or password." };
   }
 
   if (!existingUser.emailVerified) {
-    const verificationToken = await generateVerificationToken(existingUser.email)
+    const verificationToken = await generateVerificationToken(
+      existingUser.email
+    );
     await sendVerificationEmail(
       verificationToken.email,
-      verificationToken.token,
-    )
-    return {success: "Verification email sent!"}
+      verificationToken.token
+    );
+    return { success: "Verification email sent!" };
   }
 
   let errorOccurred = false;
