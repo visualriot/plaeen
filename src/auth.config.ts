@@ -58,7 +58,6 @@ export const authOptions: NextAuthConfig = {
             };
           }
         }
-
         return null;
       },
     }),
