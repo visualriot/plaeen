@@ -25,10 +25,9 @@ export default function Page() {
 
   useEffect(() => {
     if (status === "authenticated") {
-      console.log("Session:", session);
       console.log("Status:", status);
     }
-  }, [session, status]);
+  }, [status]);
 
   useEffect(() => {
     if (!isLoading && username && userImage) {
@@ -168,8 +167,18 @@ export default function Page() {
   // };
 
   const handleContinue = async () => {
-    if (status !== "authenticated" || !session?.user?.id) {
+    console.log("Session status:", status);
+    console.log("Session data:", session);
+
+    if (status === "loading") {
+      console.error("Session is still loading. Please wait.");
+      alert("Session is still loading. Please wait.");
+      return;
+    }
+
+    if (status !== "authenticated" || !session?.user) {
       console.error("No user session found or session is not authenticated.");
+      alert("You must be logged in to continue.");
       return;
     }
 
@@ -189,11 +198,13 @@ export default function Page() {
       if (!response.ok) {
         const errorData = await response.json();
         console.error("Failed to update avatar:", errorData.error);
+        alert("Failed to update avatar. Please try again.");
       } else {
         router.push("/calendar");
       }
     } catch (error) {
       console.error("Error updating avatar:", error);
+      alert("An error occurred while updating your avatar. Please try again.");
     }
   };
 
