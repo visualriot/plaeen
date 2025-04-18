@@ -2,14 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
-import { useRouter } from "next/navigation"; 
+import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
 import WishlistGameCard from "@/components/game/WishlistGameCard";
-import TeamSelectionModal from "@/components/modals/teamSelectionModal"; 
+import TeamSelectionModal from "@/components/modals/teamSelectionModal";
 import { MdEdit, MdDelete, MdCheck } from "react-icons/md"; // For edit and delete icons
-import GreenButton from "@/components/buttons/GreenButton"; 
-import Image from 'next/image';
-
+import GreenButton from "@/components/buttons/GreenButton";
+import Image from "next/image";
 
 interface FavouritedGame {
   id: number;
@@ -43,40 +42,38 @@ export default function Page() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false); // For delete confirmation
 
   useEffect(() => {
-    if (session?.user?.id) {
-      fetchFavouritedGames(session.user.id);
-      fetchUserTeams(session.user.id); // Fetch teams based on user id
-    }
-  }, [session]);
+    fetchFavouritedGames();
+    fetchUserTeams(); // Fetch teams based on user id
+  }, []);
 
-  const fetchFavouritedGames = async (userId: string) => {
+  const fetchFavouritedGames = async () => {
     try {
-      const response = await fetch("/api/favourites", {
-        method: "POST",
+      const response = await fetch(`/api/wishlist`, {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ userId }),
+        // body: JSON.stringify({ userId }),
       });
 
       if (response.ok) {
         const data = await response.json();
         setFavouritedGames(data);
-        console.log(data)
       } else {
-        console.error("Failed to fetch favourited games");
+        const error = await response.json(); // Safely get error info
+        console.error("Failed to fetch favourited games: ", error.error);
       }
     } catch (error) {
       console.error("Error fetching favourited games:", error);
     }
   };
 
-  const fetchUserTeams = async (userId: string) => {
+  const fetchUserTeams = async () => {
     try {
-      const response = await fetch(`/api/teams/${userId}`);
+      const response = await fetch(`/api/team`);
       const data = await response.json();
-      console.log(data)
-      setTeams(data);
+      console.log;
+      setTeams(data); // Set the teams state with the fetched data
     } catch (error) {
       console.error("Error fetching teams:", error);
     }
@@ -93,17 +90,18 @@ export default function Page() {
     const gameDetails = {
       gameId: selectedGame.gameId,
       gameName: selectedGame.gameName,
-      backgroundImage: selectedGame.backgroundImage || '', // Provide default value if missing
+      backgroundImage: selectedGame.backgroundImage || "", // Provide default value if missing
       genres: selectedGame.genres || [], // Ensure it's an array
       platforms: selectedGame.platforms || [], // Ensure it's an array
       rating: selectedGame.rating || null, // Set null if rating is missing
+      teamId: teamId,
     };
 
     try {
-      const response = await fetch(`/api/teams/${session?.user.id}/${teamId}/games`, {
-        method: 'POST',
+      const response = await fetch(`/api/team/${teamId}/session`, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(gameDetails),
       });
@@ -113,10 +111,13 @@ export default function Page() {
         router.push(`/team-schedule/${session?.user.id}/${teamId}`);
       } else {
         const errorResponse = await response.json();
-        console.error('Failed to add the game to the team schedule:', errorResponse.error || 'Unknown error');
+        console.error(
+          "Failed to add the game to the team schedule:",
+          errorResponse.error || "Unknown error"
+        );
       }
     } catch (error) {
-      console.error('Error adding the game to the team schedule:', error);
+      console.error("Error adding the game to the team schedule:", error);
     }
   };
 
@@ -127,21 +128,21 @@ export default function Page() {
 
   const confirmRemoveGame = async () => {
     if (!selectedGame) return;
-  
+
     try {
-      const response = await fetch(`/api/favourites/${session?.user.id}/${selectedGame.gameId}`, {
+      const response = await fetch(`/api/wishlist/${selectedGame.gameId}`, {
         method: "DELETE",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
           userId: session?.user?.id, // Pass the userId in the body
-          gameId: selectedGame.gameId
+          gameId: selectedGame.gameId,
         }),
       });
 
-      console.log(response)
-  
+      console.log(response);
+
       if (response.ok) {
         setFavouritedGames((prevGames) =>
           prevGames.filter((game) => game.gameId !== selectedGame.gameId)
@@ -166,9 +167,7 @@ export default function Page() {
           <div className="bg-[#6606E3]/5 w-full flex flex-col items-center justify-center h-full">
             <div>
               <div className="flex xxs:flex-col xxs:justify-center xxs:items-center md:items-baseline md:flex-row items-baseline w-full px-12 pb-5">
-                <h1 className="text-white text-[32px] font-sofia">
-                  Wishlist
-                </h1>
+                <h1 className="text-white text-[32px] font-sofia">Wishlist</h1>
                 {favouritedGames.length > 0 && (
                   <span
                     className="text-sm font-extralight flex justify-center items-center text-white hover:text-lightPurple hover:cursor-pointer"
@@ -176,11 +175,15 @@ export default function Page() {
                   >
                     {isEditMode ? (
                       <>
-                        &nbsp;&nbsp;&nbsp;&nbsp;<MdCheck />&nbsp;Finished editing?
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <MdCheck />
+                        &nbsp;Finished editing?
                       </>
                     ) : (
                       <>
-                        &nbsp;&nbsp;&nbsp;&nbsp;<MdEdit />&nbsp;Edit wishlist
+                        &nbsp;&nbsp;&nbsp;&nbsp;
+                        <MdEdit />
+                        &nbsp;Edit wishlist
                       </>
                     )}
                   </span>
@@ -191,7 +194,9 @@ export default function Page() {
                 {favouritedGames.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-[40]">
                     {/* Center content vertically and horizontally */}
-                    <p className="text-white text-center mb-6">No games in your wishlist yet.</p>
+                    <p className="text-white text-center mb-6">
+                      No games in your wishlist yet.
+                    </p>
                   </div>
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-x-8 gap-y-8 mt-8 relative">
@@ -222,7 +227,9 @@ export default function Page() {
 
                         {/* Game name and session button */}
                         <div className="py-4 rounded-b-3xl w-48">
-                          <h3 className="text-white text-center font-extralight">{game.gameName}</h3>
+                          <h3 className="text-white text-center font-extralight">
+                            {game.gameName}
+                          </h3>
                           <GreenButton
                             className="mt-4 w-full"
                             onClick={() => handleCreateSessionClick(game)}
@@ -245,7 +252,9 @@ export default function Page() {
         <div className="fixed inset-0 bg-black/70 flex items-center justify-center z-20">
           <div className="bg-darkPurple p-8 rounded-lg text-center">
             <p className="text-white mb-4">
-              Are you sure you want to remove <span className="font-bold">{selectedGame.gameName}</span> from your wishlist?
+              Are you sure you want to remove{" "}
+              <span className="font-bold">{selectedGame.gameName}</span> from
+              your wishlist?
             </p>
             <div className="flex justify-center gap-4">
               <GreenButton onClick={confirmRemoveGame} className="w-[100px]">
@@ -268,7 +277,7 @@ export default function Page() {
           teams={teams}
           onSelectTeam={handleTeamSelect}
           onClose={() => setIsModalOpen(false)}
-        />     
+        />
       )}
     </>
   );

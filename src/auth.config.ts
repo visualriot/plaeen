@@ -48,14 +48,23 @@ export const authOptions: NextAuthConfig = {
           if (!user || !user.password) return null;
 
           const passwordsMatch = await bcrypt.compare(password, user.password);
-          if (passwordsMatch) return user;
+          if (passwordsMatch) {
+            // Ensure the returned user object has the required fields
+            return {
+              id: user.id,
+              email: user.email,
+              name: user.name,
+              role: user.role, // Optional, if you use roles
+            };
+          }
         }
 
         return null;
       },
     }),
   ],
-  pages: {
-    signIn: "/login",
-  },
+  // debug: true, // Enable detailed logs
+  // pages: {
+  //   signIn: "/login",
+  // },
 };

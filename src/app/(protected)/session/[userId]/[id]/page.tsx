@@ -55,12 +55,7 @@ export default function Page() {
   const userId = session?.user?.id;
 
   useEffect(() => {
-    if (userId) {
-      fetchFavouritedGames(userId);
-    }
-  }, [session, userId]);
-
-  useEffect(() => {
+    fetchFavouritedGames();
     fetchAllGames();
   }, []);
 
@@ -123,14 +118,13 @@ export default function Page() {
     allGames,
   ]);
 
-  const fetchFavouritedGames = async (userId: string) => {
+  const fetchFavouritedGames = async () => {
     try {
-      const response = await fetch("/api/favourites/", {
-        method: "POST",
+      const response = await fetch("/api/wishlist/", {
+        method: "GET",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ userId }), // Pass userId from session
       });
 
       if (response.ok) {
@@ -157,8 +151,8 @@ export default function Page() {
       const isFavourited = favouritedGames.includes(game.id);
 
       if (isFavourited) {
-        // Remove the game from favourites using the DELETE method
-        const response = await fetch(`/api/favourites/${userId}`, {
+        // Remove the game from wishlist using the DELETE method
+        const response = await fetch(`/api/wishlist/${game.id}`, {
           method: "DELETE",
           headers: {
             "Content-Type": "application/json",
@@ -172,17 +166,16 @@ export default function Page() {
         if (response.ok) {
           setFavouritedGames(favouritedGames.filter((id) => id !== game.id));
         } else {
-          console.error("Failed to remove game from favourites");
+          console.error("Failed to remove game from wishlist");
         }
       } else {
-        // Add the game to favourites using the POST method
-        const response = await fetch(`/api/favourites/${userId}`, {
+        // Add the game to wishlist using the POST method
+        const response = await fetch(`/api/wishlist/`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            userId: userId,
             gameId: game.id,
             gameName: game.name,
             backgroundImage: game.background_image,
@@ -196,8 +189,6 @@ export default function Page() {
 
         if (response.ok) {
           setFavouritedGames([...favouritedGames, game.id]);
-        } else {
-          console.error("Failed to add game to favourites");
         }
       }
     } catch (error) {
@@ -282,7 +273,7 @@ export default function Page() {
 
   const handleCreateSession = async (game: Game) => {
     try {
-      const response = await fetch("/api/sessions", {
+      const response = await fetch(`/api/team/${teamId}/session`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -433,7 +424,7 @@ export default function Page() {
                       : parseInt(teamId, 10)
                     : null;
 
-                  const response = await fetch("/api/sessions", {
+                  const response = await fetch(`/api/team/${teamId}/session`, {
                     method: "POST",
                     headers: {
                       "Content-Type": "application/json",
