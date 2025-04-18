@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
 import { PrismaClient } from "@prisma/client";
-import { auth } from "@/auth";
 
 const prisma = new PrismaClient();
 
@@ -13,12 +12,12 @@ type Props = {
   params: Promise<Params>;
 };
 
-// GET: information about the specific team -------------------------------------------------------------------------------------------------------------------
+// GET:
 export async function GET(req: Request, props: Props) {
   const params = await props.params;
-  const { teamId } = params;
+  const { userId, teamId } = params;
 
-  if (!teamId) {
+  if (!userId || !teamId) {
     return NextResponse.json(
       { error: "Invalid userId or teamId" },
       { status: 400 }
@@ -26,14 +25,6 @@ export async function GET(req: Request, props: Props) {
   }
 
   try {
-    const session = await auth();
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const userId = session.user.id; // Get userId from session for security
-
     // Fetch only teams where the userId matches the logged-in user's ID
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
@@ -55,12 +46,12 @@ export async function GET(req: Request, props: Props) {
   }
 }
 
-// PUT: Update a Team belonging to a User -------------------------------------------------------------------------------------------------------------------------------------
+// PUT: Update a Team belonging to a User
 export async function PUT(req: NextRequest, props: Props) {
   const params = await props.params;
-  const { teamId } = params;
+  const { userId, teamId } = params;
 
-  if (!teamId) {
+  if (!userId || !teamId) {
     return NextResponse.json(
       { error: "Invalid userId or teamId" },
       { status: 400 }
@@ -68,13 +59,6 @@ export async function PUT(req: NextRequest, props: Props) {
   }
 
   try {
-    const session = await auth();
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const userId = session.user.id; // Get userId from session for security
     // Parse request body
     const { teamName, image } = await req.json();
 
@@ -113,12 +97,12 @@ export async function PUT(req: NextRequest, props: Props) {
   }
 }
 
-// DELETE: Remove a Team belonging to a User --------------------------------------------------------------------------------------------------------------------------
+// DELETE: Remove a Team belonging to a User
 export async function DELETE(req: NextRequest, props: Props) {
   const params = await props.params;
-  const { teamId } = params;
+  const { userId, teamId } = params;
 
-  if (!teamId) {
+  if (!userId || !teamId) {
     return NextResponse.json(
       { error: "Invalid userId or teamId" },
       { status: 400 }
@@ -126,13 +110,6 @@ export async function DELETE(req: NextRequest, props: Props) {
   }
 
   try {
-    const session = await auth();
-
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const userId = session.user.id; // Get userId from session for security
     // Verify the team belongs to this user
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },

@@ -132,7 +132,7 @@ export default function TeamSchedulePage() {
   const handleSaveTeamName = async () => {
     if (newTeamName) {
       try {
-        const response = await fetch(`/api/team/${teamId}`, {
+        const response = await fetch(`/api/teams/${userId}/${teamId}`, {
           method: "PUT",
           headers: {
             "Content-Type": "application/json",

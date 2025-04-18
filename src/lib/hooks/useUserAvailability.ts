@@ -13,23 +13,27 @@ export function useUserAvailability() {
   const [error, setError] = useState<string | null>(null);
 
   const { data: session } = useSession();
+  const userId = session?.user?.id;
+  console.log("User ID:", userId);
 
   const fetchUserAvailability = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/availability`);
-      if (response.ok) {
-        const data = await response.json();
-        setUserAvailability(data.dayHours);
-      } else {
-        setError("Failed to fetch calendar data.");
+    if (userId) {
+      try {
+        const response = await fetch(`/api/user/${userId}/calendar`);
+        if (response.ok) {
+          const data = await response.json();
+          setUserAvailability(data.dayHours);
+        } else {
+          setError("Failed to fetch calendar data.");
+        }
+      } catch (err) {
+        setError("Error fetching calendar data.");
+        console.error(err);
+      } finally {
+        setIsLoading(false);
       }
-    } catch (err) {
-      setError("Error fetching calendar data.");
-      console.error(err);
-    } finally {
-      setIsLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     fetchUserAvailability();

@@ -20,7 +20,7 @@ export function useUserDetails() {
     if (userId) {
       console.log("Fetching user details for:", userId);
       try {
-        const response = await fetch(`/api/user`);
+        const response = await fetch(`/api/user?userId=${userId}`);
         if (response.ok) {
           const data: UserData = await response.json();
           setUserName(data.name);
@@ -43,7 +43,7 @@ export function useUserDetails() {
 
   const changeUserName = async (newName: string) => {
     try {
-      const response = await fetch(`/api/user`, {
+      const response = await fetch(`/api/user?userId=${userId}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",

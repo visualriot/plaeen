@@ -45,7 +45,7 @@ export default function Page() {
 
     if (teamName.trim() && selectedTeamAvatar) {
       try {
-        const response = await fetch("/api/team", {
+        const response = await fetch("/api/create-team", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

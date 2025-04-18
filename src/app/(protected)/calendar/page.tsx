@@ -94,7 +94,7 @@ export default function Page() {
   // const handleReset = async () => {
 
   //   try {
-  //     const response = await fetch("/api/availability", {
+  //     const response = await fetch("/api/delete-availability", {
   //       method: "DELETE",
   //       headers: { "Content-Type": "application/json" },
   //       body: JSON.stringify({ userId }),

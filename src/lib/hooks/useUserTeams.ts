@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useSession } from "next-auth/react";
 
 interface TeamData {
   id: number;
@@ -11,12 +12,17 @@ export function useUserTeams() {
   const [userTeams, setUserTeams] = useState<TeamData[]>([]);
   const [error, setError] = useState<string | null>(null);
 
+  const { data: session } = useSession();
+  const userId = session?.user?.id;
+
   const fetchUserTeams = useCallback(async () => {
+    if (!userId) return;
+
     setIsLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(`/api/team`);
+      const response = await fetch(`/api/teams/${userId}`);
       if (response.ok) {
         const data: TeamData[] = await response.json();
         setUserTeams(data);
@@ -29,7 +35,7 @@ export function useUserTeams() {
     } finally {
       setIsLoading(false);
     }
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     fetchUserTeams();
