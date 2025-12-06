@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 
-const prisma = new PrismaClient();
+const prisma = db;
 
 // GET: Fetch all games from wish list for the current user (GET method) -------------------------------------------------------------------------
 export async function GET(req: Request) {

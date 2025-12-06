@@ -7,6 +7,27 @@ import { getUserByEmail } from "@/lib/data/user";
 import { sendVerificationEmail } from "@/lib/mail";
 import { generateVerificationToken } from "@/lib/tokens";
 
+// Generate a unique temporary username
+const generateTemporaryUsername = async (): Promise<string> => {
+  let isUnique = false;
+  let username = "";
+
+  while (!isUnique) {
+    // Generate username like "Player_a1b2c3"
+    const randomId = Math.random().toString(36).substring(2, 8).toUpperCase();
+    username = `Player_${randomId}`;
+
+    // Check if username already exists
+    const existingUser = await db.user.findFirst({
+      where: { name: username },
+    });
+
+    isUnique = !existingUser;
+  }
+
+  return username;
+};
+
 export const signUp = async (values: z.infer<typeof SignUpSchema>) => {
   const validatedFields = SignUpSchema.safeParse(values);
 
@@ -23,10 +44,14 @@ export const signUp = async (values: z.infer<typeof SignUpSchema>) => {
     return { error: "Email already in use!" };
   }
 
+  // Generate a temporary username
+  const temporaryUsername = await generateTemporaryUsername();
+
   await db.user.create({
     data: {
       email,
       password: hashedPassword,
+      name: temporaryUsername, // Set temporary username
     },
   });
 

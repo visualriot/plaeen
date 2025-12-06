@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
 
-const prisma = new PrismaClient();
+const prisma = db;
 
 // REMOVE GAME FROM WISH LIST (DELETE) --------------------------------------------------------------
 export async function DELETE(req: Request) {

@@ -1,8 +1,8 @@
-import { PrismaClient } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { auth } from "@/auth"; // Adjust the import path as necessary
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
 
-const prisma = new PrismaClient();
+const prisma = db;
 
 export async function GET(req: Request) {
   try {

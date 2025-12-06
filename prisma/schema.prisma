@@ -29,10 +29,10 @@ model User {
   role            UserRole         @default(USER)
   accounts        Account[]
   sessions        Session[]
-  favouritedGames favouritedGame[]
+  favouritedGames FavouritedGame[]
   teamUsers       TeamUser[]
   teams           Team[] // Back-reference to Team
-  availabilities Availability[]
+  availabilities  Availability[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -95,9 +95,9 @@ model Team {
   updatedAt    DateTime      @updatedAt      
   gameSessions GameSession[] 
   teamUsers    TeamUser[]    
-  favouritedGames favouritedGame[]
+  favouritedGames FavouritedGame[]
   userId       String        // Foreign key to User table
-  user         User          @relation(fields: [userId], references: [id])
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 
@@ -109,11 +109,11 @@ model GameSession {
   genres          String[]
   platforms       String[]
   rating          Float?
-  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade) // Specify cascade delete here
+  team            Team     @relation(fields: [teamId], references: [id], onDelete: Cascade)
   teamId          Int
   availability    Json @default("{}")
   createdAt       DateTime @default(now())
-  updatedAt       DateTime @default(now()) @updatedAt
+  updatedAt       DateTime @updatedAt
 }
 
 model TeamUser {
@@ -128,7 +128,7 @@ model TeamUser {
   @@unique([teamId, userId])
 }
 
-model favouritedGame {
+model FavouritedGame {
   id              Int      @id @default(autoincrement())
   userId          String // The ID of the user who favourited the game
   gameId          Int // ID of the game that was favourited
@@ -142,19 +142,20 @@ model favouritedGame {
   teamId          Int?      // Optional team ID
   team            Team?      @relation(fields: [teamId], references: [id], onDelete: Cascade) // Cascade delete
 
-  user User @relation(fields: [userId], references: [id]) // Relation to the user
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade) // Relation to the user
 }
 
 model Availability {
   id           Int      @id @default(autoincrement())
   userId       String     
-  user         User        @relation(fields: [userId], references: [id])
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
   day          DateTime
   hourStates   HourState[]
   createdAt    DateTime    @default(now())
-  updatedAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
 
   @@unique([userId, day])
+  @@index([userId])
 }
 
 model HourState {

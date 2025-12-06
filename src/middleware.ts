@@ -1,12 +1,10 @@
-import { authOptions } from "@/auth.config";
-import NextAuth from "next-auth";
+import { auth } from "@/auth";
 import {
   DEFAULT_LOGIN_REDIRECT,
   apiAuthPrefix,
   publicRoutes,
   redirectRoutes,
 } from "@/routes";
-const { auth } = NextAuth(authOptions);
 
 export default auth((req) => {
   const { nextUrl } = req;

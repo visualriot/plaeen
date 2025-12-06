@@ -36,7 +36,15 @@ export default function Page() {
         // if (data.name) setUsername(data.name);
         if (data.image) setSelectedImage(data.image);
       } else {
-        console.error("Failed to fetch user details");
+        try {
+          const errorData = await response.json();
+          console.error(
+            `Failed to fetch user details: ${response.status}`,
+            errorData
+          );
+        } catch {
+          console.error(`Failed to fetch user details: ${response.status}`);
+        }
       }
     } catch (error) {
       console.error("Error fetching user details:", error);
@@ -50,8 +58,15 @@ export default function Page() {
   }, [status]);
 
   useEffect(() => {
-    if (!isLoading && username && userImage) {
+    console.log("Page mounted - Current session status:", status);
+    console.log("Session data:", session);
+  }, [session, status]);
+
+  useEffect(() => {
+    if (!isLoading && username) {
       setUsernameInput(username); // Set the username input with fetched username
+    }
+    if (!isLoading && userImage) {
       setSelectedImage(userImage); // Set the selected image with fetched user image
     }
   }, [isLoading, username, userImage]);
@@ -169,6 +184,8 @@ export default function Page() {
   const handleContinue = async () => {
     console.log("Session status:", status);
     console.log("Session data:", session);
+    console.log("Username input:", usernameInput);
+    console.log("Selected image:", selectedImage ? "present" : "missing");
 
     if (status === "loading") {
       console.error("Session is still loading. Please wait.");
@@ -176,14 +193,25 @@ export default function Page() {
       return;
     }
 
-    if (status !== "authenticated" || !session?.user) {
-      console.error("No user session found or session is not authenticated.");
+    if (status === "unauthenticated") {
+      console.error("User is not authenticated. Please log in first.");
       alert("You must be logged in to continue.");
       return;
     }
 
+    if (!session?.user?.id) {
+      console.error("Session exists but user ID is missing.");
+      alert("Session error: user ID not found. Please try logging in again.");
+      return;
+    }
+
+    if (!selectedImage) {
+      alert("Please select an avatar image.");
+      return;
+    }
+
     const avatarData = {
-      name: username,
+      name: usernameInput || null,
       image: selectedImage,
       userId: session.user.id,
     };
@@ -230,6 +258,10 @@ export default function Page() {
                 </h2>
                 <p className="font-light text-white text-sm mt-8">
                   Add your username
+                </p>
+                <p className="font-light text-gray-400 text-xs mt-2">
+                  You&apos;ve been assigned a temporary username. Feel free to
+                  change it to something unique!
                 </p>
                 <input
                   type="text"
