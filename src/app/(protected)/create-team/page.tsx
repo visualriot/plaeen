@@ -145,9 +145,13 @@ export default function Page() {
                   type="text"
                   value={teamName}
                   onChange={(e) => setTeamName(e.target.value)}
+                  maxLength={30}
                   placeholder="Team Name"
-                  className="border border-lightPurple bg-lightPurple rounded-lg px-4 py-2 mb-4 w-[389px] h-[63px] opacity-50 text-white placeholder-white"
+                  className="border border-lightPurple bg-lightPurple rounded-lg px-4 py-2 mb-2 w-[389px] h-[63px] opacity-50 text-white placeholder-white"
                 />
+                <p className="text-gray-400 text-xs mb-4">
+                  {teamName.length}/30 characters
+                </p>
                 <GreenButton
                   onClick={handleSaveTeam}
                   className={`w-[224px] h-[64px] text-[16px] font-bold my-3 ${

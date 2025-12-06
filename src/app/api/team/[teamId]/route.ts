@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  validateImageBase64,
+  validateStringField,
+} from "@/lib/utils/imageValidation";
 
 const prisma = db;
 
@@ -84,6 +88,15 @@ export async function PUT(req: NextRequest, props: Props) {
       );
     }
 
+    // Validate team name
+    const teamNameValidation = validateStringField(teamName, "Team Name", 50);
+    if (!teamNameValidation.valid) {
+      return NextResponse.json(
+        { error: teamNameValidation.error },
+        { status: 400 }
+      );
+    }
+
     // Verify team ownership
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
@@ -94,7 +107,9 @@ export async function PUT(req: NextRequest, props: Props) {
     }
 
     // Update team
-    const updateData: { teamName: string; image?: string } = { teamName };
+    const updateData: { teamName: string; image?: string } = {
+      teamName: teamName.trim(),
+    };
     if (image) updateData.image = image;
 
     const updatedTeam = await prisma.team.update({

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { validateStringField } from "@/lib/utils/imageValidation";
 
 const prisma = db;
 
@@ -12,10 +13,16 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Invalid username" }, { status: 400 });
   }
 
+  // Validate username format and length
+  const validation = validateStringField(username, "Username", 50);
+  if (!validation.valid) {
+    return NextResponse.json({ error: validation.error }, { status: 400 });
+  }
+
   try {
     console.log("Checking username uniqueness for:", username);
     const user = await prisma.user.findFirst({
-      where: { name: username },
+      where: { name: username.trim() },
     });
     const isAvailable = !user;
     return NextResponse.json({ isAvailable }, { status: 200 });

@@ -1,6 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  validateImageBase64,
+  validateStringField,
+} from "@/lib/utils/imageValidation";
 
 const prisma = db;
 
@@ -65,10 +69,19 @@ export async function POST(req: Request) {
       );
     }
 
+    // Validate team name
+    const teamNameValidation = validateStringField(name, "Team Name", 30);
+    if (!teamNameValidation.valid) {
+      return NextResponse.json(
+        { error: teamNameValidation.error },
+        { status: 400 }
+      );
+    }
+
     // Create a new team
     const newTeam = await prisma.team.create({
       data: {
-        teamName: name,
+        teamName: name.trim(),
         image: avatar,
         userId: userId, // Link the team to the user
       },
