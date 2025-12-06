@@ -1,10 +1,11 @@
-import { PrismaClient } from "@prisma/client";
-import { NextRequest, NextResponse } from "next/server";
-const prisma = new PrismaClient();
+import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { db } from "@/lib/db";
+
+const prisma = db;
 
 // GET: Retrieve details for the logged-in user
-export async function GET(req: NextRequest) {
+export async function GET(req: Request) {
   try {
     const session = await auth();
 
@@ -12,7 +13,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
+    const userId = session.user.id;
 
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST: Update the logged-in user's data
-export async function POST(req: NextRequest) {
+export async function POST(req: Request) {
   try {
     const session = await auth();
 
@@ -51,6 +52,23 @@ export async function POST(req: NextRequest) {
     const body = await req.json(); // Parse the incoming request body
     const { name, image } = body;
 
+    // Check if the username is already taken by another user
+    if (name) {
+      const existingUser = await prisma.user.findFirst({
+        where: {
+          name: name,
+          id: { not: userId }, // Exclude current user
+        },
+      });
+
+      if (existingUser) {
+        return NextResponse.json(
+          { error: "Username is already taken" },
+          { status: 409 }
+        );
+      }
+    }
+
     // Update the user's name and avatar in the database
     const updatedUser = await prisma.user.update({
       where: { id: userId },
@@ -62,9 +80,10 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error) {
-    console.error("Error updating user avatar:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error updating user avatar:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to update avatar" },
+      { error: errorMessage || "Failed to update avatar" },
       { status: 500 }
     );
   }

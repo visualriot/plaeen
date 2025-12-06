@@ -1,11 +1,9 @@
-// THIS IS JUST A TEMPORARY CODE AND WILL BE REPLACED WITH THE FINAL CODE
-
 import { NextRequest, NextResponse } from "next/server";
-import { PrismaClient } from "@prisma/client";
+import { auth } from "@/auth";
+import { db } from "@/lib/db";
 import { TimeSlotState } from "@/types/TimeSlotState";
-import { auth } from "@/auth"; // Adjust the import path as necessary
 
-const prisma = new PrismaClient();
+const prisma = db;
 
 // GET: Retrieve game session details and process team calendar ------------------------------------------------------------------------------------------------------
 export async function GET(req: NextRequest) {

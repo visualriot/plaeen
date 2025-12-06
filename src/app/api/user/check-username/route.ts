@@ -1,7 +1,7 @@
-import { PrismaClient } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { db } from "@/lib/db";
 
-const prisma = new PrismaClient();
+const prisma = db;
 
 // Check username uniqueness
 export async function GET(req: Request) {
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
 
   try {
     console.log("Checking username uniqueness for:", username);
-    const user = await prisma.user.findUnique({
+    const user = await prisma.user.findFirst({
       where: { name: username },
     });
     const isAvailable = !user;
