@@ -63,9 +63,10 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ dayHours });
   } catch (error) {
-    console.error("Error fetching availability:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching availability:", errorMessage);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to fetch availability data", code: "FETCH_FAILED" },
       { status: 500 }
     );
   }
@@ -85,10 +86,10 @@ export async function POST(req: NextRequest) {
 
     const { calendarData }: { calendarData: CalendarData } = await req.json();
 
-    if (!calendarData) {
+    if (!calendarData || Object.keys(calendarData).length === 0) {
       return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
+        { error: "Calendar data is required", code: "MISSING_FIELDS" },
+        { status: 422 }
       );
     }
 
@@ -149,9 +150,25 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error saving calendar data:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error saving calendar data:", errorMessage);
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
+    if (errorMessage.includes("Invalid date")) {
+      return NextResponse.json(
+        { error: "Invalid date format in calendar data", code: "INVALID_DATE" },
+        { status: 422 }
+      );
+    }
+
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to save calendar data", code: "SAVE_FAILED" },
       { status: 500 }
     );
   }
@@ -180,9 +197,10 @@ export async function DELETE(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error deleting all availability:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error deleting all availability:", errorMessage);
     return NextResponse.json(
-      { error: "Internal server error" },
+      { error: "Failed to delete availability data", code: "DELETE_FAILED" },
       { status: 500 }
     );
   }
