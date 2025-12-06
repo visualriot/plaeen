@@ -9,8 +9,8 @@ import { generateVerificationToken } from "@/lib/tokens";
 
 // Generate a unique temporary username
 const generateTemporaryUsername = async (): Promise<string> => {
-  let username: string;
   let isUnique = false;
+  let username = "";
 
   while (!isUnique) {
     // Generate username like "Player_a1b2c3"
