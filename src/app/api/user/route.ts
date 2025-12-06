@@ -3,16 +3,8 @@ import { NextRequest, NextResponse } from "next/server";
 const prisma = new PrismaClient();
 import { auth } from "@/auth";
 
-interface Params {
-  userId: string;
-}
-
-type Props = {
-  params: Promise<Params>;
-};
-
 // GET: Retrieve details for the logged-in user
-export async function GET(req: NextRequest, props: Props) {
+export async function GET(req: NextRequest) {
   try {
     const session = await auth();
 
@@ -46,7 +38,7 @@ export async function GET(req: NextRequest, props: Props) {
 }
 
 // POST: Update the logged-in user's data
-export async function POST(req: NextRequest, props: Props) {
+export async function POST(req: NextRequest) {
   try {
     const session = await auth();
 

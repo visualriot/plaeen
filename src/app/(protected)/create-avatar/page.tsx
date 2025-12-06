@@ -1,6 +1,6 @@
 "use client"; // Ensure client-side execution
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useCallback } from "react";
 import { TiPlus } from "react-icons/ti";
 import Navbar from "@/components/layout/Navbar";
 import GreenButton from "@/components/buttons/GreenButton";
@@ -22,6 +22,26 @@ export default function Page() {
 
   const { username, userImage, changeUserName, isLoading, refetch } =
     useUserDetails(); // Fetch user details
+
+  const fetchUserDetails = useCallback(async () => {
+    if (!session?.user?.id) {
+      console.error("No user session found.");
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/user`);
+      if (response.ok) {
+        const data = await response.json();
+        // if (data.name) setUsername(data.name);
+        if (data.image) setSelectedImage(data.image);
+      } else {
+        console.error("Failed to fetch user details");
+      }
+    } catch (error) {
+      console.error("Error fetching user details:", error);
+    }
+  }, [session?.user?.id]);
 
   useEffect(() => {
     if (status === "authenticated") {
@@ -50,27 +70,7 @@ export default function Page() {
     if (status === "authenticated") {
       fetchUserDetails();
     }
-  }, [status]);
-
-  const fetchUserDetails = async () => {
-    if (!session?.user?.id) {
-      console.error("No user session found.");
-      return;
-    }
-
-    try {
-      const response = await fetch(`/api/user`);
-      if (response.ok) {
-        const data = await response.json();
-        // if (data.name) setUsername(data.name);
-        if (data.image) setSelectedImage(data.image);
-      } else {
-        console.error("Failed to fetch user details");
-      }
-    } catch (error) {
-      console.error("Error fetching user details:", error);
-    }
-  };
+  }, [status, fetchUserDetails]);
 
   const handleFileInputClick = () => {
     if (fileInputRef.current) {

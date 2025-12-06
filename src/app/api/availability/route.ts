@@ -12,10 +12,6 @@ interface DayHours {
   [day: string]: HourState;
 }
 
-interface Params {
-  userId: string;
-}
-
 interface Hour {
   hour: number;
   state: string;
@@ -25,12 +21,8 @@ interface CalendarData {
   [day: string]: Hour[];
 }
 
-type Props = {
-  params: Promise<Params>;
-};
-
 // GET CALENDAR DATA --------------------------------------------------------------------------------------------------------------------------------------------------
-export async function GET(req: NextRequest, props: Props) {
+export async function GET(req: NextRequest) {
   try {
     const session = await auth();
 
@@ -81,7 +73,7 @@ export async function GET(req: NextRequest, props: Props) {
 
 // UPDATE CALENDAR DATA -----------------------------------------------------------------------------------------------------------------------------------------
 // export async function POST(req: NextRequest) {
-export async function POST(req: NextRequest, props: Props) {
+export async function POST(req: NextRequest) {
   try {
     const session = await auth();
 
