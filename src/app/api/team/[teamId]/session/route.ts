@@ -5,7 +5,6 @@ import { auth } from "@/auth"; // Adjust the import path as necessary
 const prisma = new PrismaClient();
 
 interface Params {
-  userId: string;
   teamId: string;
 }
 

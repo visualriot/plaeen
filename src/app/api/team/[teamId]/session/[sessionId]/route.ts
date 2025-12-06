@@ -4,8 +4,8 @@ import { PrismaClient } from "@prisma/client";
 const prisma = new PrismaClient();
 
 interface Params {
-  userId: string;
   teamId: string;
+  sessionId: string;
 }
 
 type Props = {
@@ -15,16 +15,25 @@ type Props = {
 // ✅ **GET: Retrieve all game sessions for a specific team** ------------------------------------------------------------------------------------------------
 export async function GET(req: NextRequest, props: Props) {
   const params = await props.params;
-  const { userId, teamId } = params;
+  const { teamId, sessionId } = params;
 
-  if (!userId || !teamId) {
+  if (!teamId || !sessionId) {
     return NextResponse.json(
-      { error: "Invalid userId or teamId" },
+      { error: "Invalid teamId or sessionId" },
       { status: 400 }
     );
   }
 
   try {
+    const { auth } = await import("@/auth");
+    const session = await auth();
+
+    if (!session?.user?.id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id;
+
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
     });
@@ -58,11 +67,11 @@ export async function GET(req: NextRequest, props: Props) {
 // ✅ **POST: Add a new game to the team's schedule**
 export async function POST(req: NextRequest, props: Props) {
   const params = await props.params;
-  const { userId, teamId } = params;
+  const { teamId, sessionId } = params;
 
-  if (!userId || !teamId) {
+  if (!teamId || !sessionId) {
     return NextResponse.json(
-      { error: "Invalid userId or teamId" },
+      { error: "Invalid teamId or sessionId" },
       { status: 400 }
     );
   }
