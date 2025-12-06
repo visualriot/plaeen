@@ -60,7 +60,7 @@ export default function Page() {
   useEffect(() => {
     console.log("Page mounted - Current session status:", status);
     console.log("Session data:", session);
-  }, []);
+  }, [session, status]);
 
   useEffect(() => {
     if (!isLoading && username) {
@@ -260,8 +260,8 @@ export default function Page() {
                   Add your username
                 </p>
                 <p className="font-light text-gray-400 text-xs mt-2">
-                  You've been assigned a temporary username. Feel free to change
-                  it to something unique!
+                  You&apos;ve been assigned a temporary username. Feel free to
+                  change it to something unique!
                 </p>
                 <input
                   type="text"
