@@ -4,19 +4,8 @@ import { auth } from "@/auth";
 
 const prisma = new PrismaClient();
 
-interface Params {
-  userId: string;
-  teamId: string;
-}
-
-type Props = {
-  params: Promise<Params>;
-};
-
 // GET: Retrieve details for a specific team by its ID --------------------------------------------------
-export async function GET(req: NextRequest, props: Props) {
-  const params = await props.params;
-
+export async function GET(req: NextRequest) {
   try {
     const session = await auth();
 
@@ -105,17 +94,7 @@ export async function POST(req: Request) {
 }
 
 // PUT: Update a Team belonging to a User --------------------------------------------------------
-export async function PUT(req: NextRequest, props: Props) {
-  const params = await props.params;
-  const { userId, teamId } = params;
-
-  if (!userId || !teamId) {
-    return NextResponse.json(
-      { error: "Invalid userId or teamId" },
-      { status: 400 }
-    );
-  }
-
+export async function PUT(req: NextRequest) {
   try {
     const session = await auth();
 
@@ -126,11 +105,12 @@ export async function PUT(req: NextRequest, props: Props) {
     const userId = session.user.id; // Get userId from session for security
 
     // Parse request body
-    const { teamName, image } = await req.json();
+    const body = await req.json();
+    const { teamId, teamName, image } = body;
 
-    if (!teamName) {
+    if (!teamId || !teamName) {
       return NextResponse.json(
-        { error: "Team Name is required" },
+        { error: "Team ID and Team Name are required" },
         { status: 400 }
       );
     }
