@@ -268,10 +268,14 @@ export default function Page() {
                   placeholder="username"
                   value={usernameInput}
                   onChange={handleUsernameChange}
+                  maxLength={25}
                   className={`border-2 mt-4 w-full p-5 rounded-lg placeholder-gray-700 text-gray-900 ${
                     isUsernameValid ? "border-green bg-green" : "border-red-500"
                   }`}
                 />
+                <p className="text-gray-400 text-xs mt-1">
+                  {usernameInput.length}/25 characters
+                </p>
                 {!isUsernameValid && (
                   <p className="text-red-500 mt-2 text-sm">
                     Username is already taken. Please try another.

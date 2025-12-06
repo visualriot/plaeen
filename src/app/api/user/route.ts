@@ -1,6 +1,10 @@
-import { NextResponse } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  validateImageBase64,
+  validateStringField,
+} from "@/lib/utils/imageValidation";
 
 const prisma = db;
 
@@ -52,11 +56,20 @@ export async function POST(req: Request) {
     const body = await req.json(); // Parse the incoming request body
     const { name, image } = body;
 
-    // Check if the username is already taken by another user
+    // Validate name if provided
     if (name) {
+      const nameValidation = validateStringField(name, "username", 25);
+      if (!nameValidation.valid) {
+        return NextResponse.json(
+          { error: nameValidation.error },
+          { status: 400 }
+        );
+      }
+
+      // Check if the username is already taken by another user
       const existingUser = await prisma.user.findFirst({
         where: {
-          name: name,
+          name: name.trim(),
           id: { not: userId }, // Exclude current user
         },
       });
@@ -69,11 +82,22 @@ export async function POST(req: Request) {
       }
     }
 
+    // Validate image if provided
+    if (image) {
+      const imageValidation = validateImageBase64(image, "avatar");
+      if (!imageValidation.valid) {
+        return NextResponse.json(
+          { error: imageValidation.error },
+          { status: 400 }
+        );
+      }
+    }
+
     // Update the user's name and avatar in the database
     const updatedUser = await prisma.user.update({
       where: { id: userId },
       data: {
-        name: name || null,
+        name: name ? name.trim() : null,
         image: image || null,
       },
     });
