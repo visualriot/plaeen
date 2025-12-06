@@ -39,9 +39,13 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(user.teams, { status: 200 });
   } catch (error) {
-    console.error("Error fetching teams:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching teams:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to fetch teams" },
+      {
+        error: "Failed to fetch user teams",
+        code: "FETCH_TEAMS_FAILED",
+      },
       { status: 500 }
     );
   }
@@ -64,8 +68,8 @@ export async function POST(req: Request) {
     // Validate input
     if (!name || !avatar || !userId) {
       return NextResponse.json(
-        { error: "Team name, avatar, and userId are required" },
-        { status: 400 }
+        { error: "Team name and avatar are required", code: "MISSING_FIELDS" },
+        { status: 422 }
       );
     }
 
@@ -73,8 +77,8 @@ export async function POST(req: Request) {
     const teamNameValidation = validateStringField(name, "Team Name", 30);
     if (!teamNameValidation.valid) {
       return NextResponse.json(
-        { error: teamNameValidation.error },
-        { status: 400 }
+        { error: teamNameValidation.error, code: "VALIDATION_FAILED" },
+        { status: 422 }
       );
     }
 
@@ -89,18 +93,25 @@ export async function POST(req: Request) {
 
     return NextResponse.json(newTeam, { status: 201 });
   } catch (error) {
-    console.error("Error creating team:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error creating team:", errorMessage);
 
-    // Log error details more explicitly
-    if (error instanceof Error) {
-      console.error("Error message:", error.message);
-      console.error("Stack trace:", error.stack);
-    } else {
-      console.error("Unknown error type:", error);
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
+    if (errorMessage.includes("Unique constraint")) {
+      return NextResponse.json(
+        { error: "Team name already exists", code: "DUPLICATE_TEAM_NAME" },
+        { status: 409 }
+      );
     }
 
     return NextResponse.json(
-      { error: "Failed to create team", details: error },
+      { error: "Failed to create team", code: "CREATE_FAILED" },
       { status: 500 }
     );
   }
@@ -123,8 +134,8 @@ export async function PUT(req: NextRequest) {
 
     if (!teamId || !teamName) {
       return NextResponse.json(
-        { error: "Team ID and Team Name are required" },
-        { status: 400 }
+        { error: "Team ID and Team Name are required", code: "MISSING_FIELDS" },
+        { status: 422 }
       );
     }
 
@@ -133,8 +144,21 @@ export async function PUT(req: NextRequest) {
       where: { id: parseInt(teamId, 10) },
     });
 
-    if (!team || team.userId !== userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    if (!team) {
+      return NextResponse.json(
+        { error: "Team not found", code: "TEAM_NOT_FOUND" },
+        { status: 404 }
+      );
+    }
+
+    if (team.userId !== userId) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to update this team",
+          code: "FORBIDDEN",
+        },
+        { status: 403 }
+      );
     }
 
     // Update team
@@ -147,10 +171,26 @@ export async function PUT(req: NextRequest) {
     });
 
     return NextResponse.json(updatedTeam, { status: 200 });
-  } catch (error: any) {
-    console.error("Error updating team:", error.message);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error updating team:", errorMessage);
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
+    if (errorMessage.includes("Unique constraint")) {
+      return NextResponse.json(
+        { error: "Team name already exists", code: "DUPLICATE_TEAM_NAME" },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
-      { error: error.message || "Failed to update team" },
+      { error: "Failed to update team", code: "UPDATE_FAILED" },
       { status: 500 }
     );
   }

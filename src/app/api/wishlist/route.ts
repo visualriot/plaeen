@@ -22,9 +22,10 @@ export async function GET(req: Request) {
 
     return NextResponse.json(favouritedGames, { status: 200 });
   } catch (error) {
-    console.error("Error fetching favourited games:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching favourited games:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to fetch favourited games" },
+      { error: "Failed to fetch wishlist", code: "FETCH_FAILED" },
       { status: 500 }
     );
   }
@@ -56,13 +57,21 @@ export async function POST(req: Request) {
     // Validate required fields
     if (!userId || !gameId || !gameName) {
       return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
+        { error: "Game ID and name are required", code: "MISSING_FIELDS" },
+        { status: 422 }
       );
     }
 
     // Convert gameId to integer if necessary
     const parsedGameId = parseInt(gameId, 10);
+
+    if (isNaN(parsedGameId)) {
+      return NextResponse.json(
+        { error: "Invalid game ID format", code: "INVALID_PARAM" },
+        { status: 422 }
+      );
+    }
+
     const parsedTeamId = parseInt(teamId, 10);
 
     // Check if the game is already in wishlist for this user
@@ -72,8 +81,11 @@ export async function POST(req: Request) {
 
     if (existingFavourite) {
       return NextResponse.json(
-        { error: "Game already in wishlist" },
-        { status: 400 }
+        {
+          error: "Game is already in your wishlist",
+          code: "DUPLICATE_WISHLIST",
+        },
+        { status: 409 }
       );
     }
 
@@ -94,9 +106,18 @@ export async function POST(req: Request) {
 
     return NextResponse.json(favouritedGame, { status: 201 });
   } catch (error) {
-    console.error("Error adding game to wishlist:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error adding game to wishlist:", errorMessage);
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json(
-      { error: "Failed to add game to wishlist" },
+      { error: "Failed to add game to wishlist", code: "ADD_FAILED" },
       { status: 500 }
     );
   }

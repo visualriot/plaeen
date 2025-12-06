@@ -4,19 +4,24 @@ import { validateStringField } from "@/lib/utils/imageValidation";
 
 const prisma = db;
 
-// Check username uniqueness
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const username = url.searchParams.get("username");
 
   if (!username) {
-    return NextResponse.json({ error: "Invalid username" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Username parameter is required", code: "MISSING_PARAM" },
+      { status: 400 }
+    );
   }
 
   // Validate username format and length
   const validation = validateStringField(username, "Username", 50);
   if (!validation.valid) {
-    return NextResponse.json({ error: validation.error }, { status: 400 });
+    return NextResponse.json(
+      { error: validation.error, code: "VALIDATION_FAILED" },
+      { status: 422 }
+    );
   }
 
   try {
@@ -27,9 +32,13 @@ export async function GET(req: Request) {
     const isAvailable = !user;
     return NextResponse.json({ isAvailable }, { status: 200 });
   } catch (error) {
-    console.error("Error checking username uniqueness:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error checking username uniqueness:", errorMessage);
     return NextResponse.json(
-      { error: "Internal server error" },
+      {
+        error: "Failed to check username availability",
+        code: "CHECK_FAILED",
+      },
       { status: 500 }
     );
   }

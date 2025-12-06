@@ -34,9 +34,13 @@ export async function GET(req: Request) {
 
     return NextResponse.json(user, { status: 200 });
   } catch (error) {
-    console.error("Error fetching user:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching user:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to fetch user" },
+      {
+        error: "Failed to fetch user profile",
+        code: "FETCH_FAILED",
+      },
       { status: 500 }
     );
   }
@@ -105,9 +109,28 @@ export async function POST(req: Request) {
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error updating user avatar:", errorMessage);
+    console.error("Error updating user:", errorMessage);
+
+    // Distinguish between different error types
+    if (errorMessage.includes("Unique constraint failed")) {
+      return NextResponse.json(
+        { error: "Username is already taken", code: "DUPLICATE_USERNAME" },
+        { status: 409 }
+      );
+    }
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json(
-      { error: errorMessage || "Failed to update avatar" },
+      {
+        error: "Failed to update user profile",
+        code: "UPDATE_FAILED",
+      },
       { status: 500 }
     );
   }

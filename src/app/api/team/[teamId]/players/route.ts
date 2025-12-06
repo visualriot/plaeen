@@ -17,6 +17,13 @@ export async function GET(req: Request) {
       10
     );
 
+    if (isNaN(teamId)) {
+      return NextResponse.json(
+        { error: "Invalid team ID", code: "INVALID_PARAM" },
+        { status: 422 }
+      );
+    }
+
     const teamPlayers = await prisma.teamUser.findMany({
       where: { teamId },
       include: {
@@ -34,9 +41,10 @@ export async function GET(req: Request) {
     console.log("Fetched team users: ", teamPlayers);
     return NextResponse.json(teamPlayers);
   } catch (error) {
-    console.error("Error fetching team players:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching team players:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to fetch team players" },
+      { error: "Failed to fetch team players", code: "FETCH_FAILED" },
       { status: 500 }
     );
   }
@@ -58,19 +66,41 @@ export async function POST(req: Request) {
       10
     );
 
-    const newPlayer = await prisma.teamUser.create({
-      data: {
-        teamId,
-        userId,
-        status: "pending", // Set the status as 'pending' initially
-      },
-    });
+    if (isNaN(teamId)) {
+      return NextResponse.json(
+        { error: "Invalid team ID", code: "INVALID_PARAM" },
+        { status: 422 }
+      );
+    }
 
-    return NextResponse.json(newPlayer, { status: 201 });
+    try {
+      const newPlayer = await prisma.teamUser.create({
+        data: {
+          teamId,
+          userId,
+          status: "pending", // Set the status as 'pending' initially
+        },
+      });
+
+      return NextResponse.json(newPlayer, { status: 201 });
+    } catch (dbError) {
+      const errorMessage =
+        dbError instanceof Error ? dbError.message : String(dbError);
+
+      if (errorMessage.includes("Unique constraint")) {
+        return NextResponse.json(
+          { error: "User is already in this team", code: "DUPLICATE_PLAYER" },
+          { status: 409 }
+        );
+      }
+
+      throw dbError;
+    }
   } catch (error) {
-    console.error("Error adding player:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error adding player:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to add player" },
+      { error: "Failed to add player", code: "ADD_FAILED" },
       { status: 500 }
     );
   }
@@ -92,22 +122,59 @@ export async function PUT(req: Request) {
       10
     );
 
+    if (isNaN(teamId)) {
+      return NextResponse.json(
+        { error: "Invalid team ID", code: "INVALID_PARAM" },
+        { status: 422 }
+      );
+    }
+
     const { status } = await req.json();
 
-    const updatedPlayer = await prisma.teamUser.update({
-      where: {
-        teamId_userId: { teamId, userId }, // Update based on teamId and userId composite key
-      },
-      data: {
-        status, // Update the status of the player
-      },
-    });
+    if (!status) {
+      return NextResponse.json(
+        { error: "Status is required", code: "MISSING_FIELDS" },
+        { status: 422 }
+      );
+    }
 
-    return NextResponse.json(updatedPlayer, { status: 200 });
+    try {
+      const updatedPlayer = await prisma.teamUser.update({
+        where: {
+          teamId_userId: { teamId, userId }, // Update based on teamId and userId composite key
+        },
+        data: {
+          status, // Update the status of the player
+        },
+      });
+
+      return NextResponse.json(updatedPlayer, { status: 200 });
+    } catch (dbError) {
+      const errorMessage =
+        dbError instanceof Error ? dbError.message : String(dbError);
+
+      if (errorMessage.includes("not found")) {
+        return NextResponse.json(
+          { error: "Player not found in this team", code: "PLAYER_NOT_FOUND" },
+          { status: 404 }
+        );
+      }
+
+      throw dbError;
+    }
   } catch (error) {
-    console.error("Error updating player status:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error updating player status:", errorMessage);
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json(
-      { error: "Failed to update player status" },
+      { error: "Failed to update player status", code: "UPDATE_FAILED" },
       { status: 500 }
     );
   }

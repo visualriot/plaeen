@@ -9,7 +9,7 @@ export async function DELETE(req: Request) {
   const session = await auth();
 
   if (!session?.user?.id) {
-    return new Response("Unauthorized", { status: 401 });
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -18,28 +18,50 @@ export async function DELETE(req: Request) {
     const userId = session?.user.id; // Get userId from session for security
 
     if (!gameId) {
-      return NextResponse.json({ error: "Missing gameId" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Game ID is required", code: "MISSING_FIELDS" },
+        { status: 422 }
+      );
     }
 
     // Convert gameId to integer if necessary
     const parsedGameId = parseInt(gameId, 10);
     if (isNaN(parsedGameId)) {
-      return NextResponse.json({ error: "Invalid gameId" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Invalid game ID format", code: "INVALID_PARAM" },
+        { status: 422 }
+      );
     }
 
     // Remove game from wishlist for this user
-    await prisma.favouritedGame.deleteMany({
+    const result = await prisma.favouritedGame.deleteMany({
       where: { userId, gameId: parsedGameId },
     });
+
+    if (result.count === 0) {
+      return NextResponse.json(
+        { error: "Game not found in your wishlist", code: "NOT_FOUND" },
+        { status: 404 }
+      );
+    }
 
     return NextResponse.json(
       { message: "Game removed from wishlist" },
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error removing game from wishlist:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error removing game from wishlist:", errorMessage);
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
     return NextResponse.json(
-      { error: "Failed to remove game from wishlist" },
+      { error: "Failed to remove game from wishlist", code: "DELETE_FAILED" },
       { status: 500 }
     );
   }

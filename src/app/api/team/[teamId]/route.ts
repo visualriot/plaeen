@@ -23,8 +23,8 @@ export async function GET(req: Request, props: Props) {
 
   if (!teamId) {
     return NextResponse.json(
-      { error: "Invalid userId or teamId" },
-      { status: 400 }
+      { error: "Team ID is required", code: "MISSING_PARAM" },
+      { status: 422 }
     );
   }
 
@@ -42,17 +42,29 @@ export async function GET(req: Request, props: Props) {
       where: { id: parseInt(teamId, 10) },
     });
 
-    if (!team || team.userId !== userId) {
+    if (!team) {
       return NextResponse.json(
-        { error: "No team found for this user" },
+        { error: "Team not found", code: "TEAM_NOT_FOUND" },
         { status: 404 }
       );
     }
+
+    if (team.userId !== userId) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to access this team",
+          code: "FORBIDDEN",
+        },
+        { status: 403 }
+      );
+    }
+
     return NextResponse.json(team, { status: 200 });
   } catch (error) {
-    console.error("Error fetching team:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error fetching team:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to fetch team" },
+      { error: "Failed to fetch team", code: "FETCH_FAILED" },
       { status: 500 }
     );
   }
@@ -65,8 +77,8 @@ export async function PUT(req: NextRequest, props: Props) {
 
   if (!teamId) {
     return NextResponse.json(
-      { error: "Invalid userId or teamId" },
-      { status: 400 }
+      { error: "Team ID is required", code: "MISSING_PARAM" },
+      { status: 422 }
     );
   }
 
@@ -83,8 +95,8 @@ export async function PUT(req: NextRequest, props: Props) {
 
     if (!teamName) {
       return NextResponse.json(
-        { error: "Team Name is required" },
-        { status: 400 }
+        { error: "Team Name is required", code: "MISSING_FIELDS" },
+        { status: 422 }
       );
     }
 
@@ -92,8 +104,8 @@ export async function PUT(req: NextRequest, props: Props) {
     const teamNameValidation = validateStringField(teamName, "Team Name", 50);
     if (!teamNameValidation.valid) {
       return NextResponse.json(
-        { error: teamNameValidation.error },
-        { status: 400 }
+        { error: teamNameValidation.error, code: "VALIDATION_FAILED" },
+        { status: 422 }
       );
     }
 
@@ -102,8 +114,21 @@ export async function PUT(req: NextRequest, props: Props) {
       where: { id: parseInt(teamId, 10) },
     });
 
-    if (!team || team.userId !== userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    if (!team) {
+      return NextResponse.json(
+        { error: "Team not found", code: "TEAM_NOT_FOUND" },
+        { status: 404 }
+      );
+    }
+
+    if (team.userId !== userId) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to update this team",
+          code: "FORBIDDEN",
+        },
+        { status: 403 }
+      );
     }
 
     // Update team
@@ -118,10 +143,26 @@ export async function PUT(req: NextRequest, props: Props) {
     });
 
     return NextResponse.json(updatedTeam, { status: 200 });
-  } catch (error: any) {
-    console.error("Error updating team:", error.message);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error updating team:", errorMessage);
+
+    if (errorMessage.includes("JSON")) {
+      return NextResponse.json(
+        { error: "Invalid request body format", code: "INVALID_JSON" },
+        { status: 400 }
+      );
+    }
+
+    if (errorMessage.includes("Unique constraint")) {
+      return NextResponse.json(
+        { error: "Team name already exists", code: "DUPLICATE_TEAM_NAME" },
+        { status: 409 }
+      );
+    }
+
     return NextResponse.json(
-      { error: error.message || "Failed to update team" },
+      { error: "Failed to update team", code: "UPDATE_FAILED" },
       { status: 500 }
     );
   }
@@ -134,8 +175,8 @@ export async function DELETE(req: NextRequest, props: Props) {
 
   if (!teamId) {
     return NextResponse.json(
-      { error: "Invalid userId or teamId" },
-      { status: 400 }
+      { error: "Team ID is required", code: "MISSING_PARAM" },
+      { status: 422 }
     );
   }
 
@@ -152,8 +193,21 @@ export async function DELETE(req: NextRequest, props: Props) {
       where: { id: parseInt(teamId, 10) },
     });
 
-    if (!team || team.userId !== userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 403 });
+    if (!team) {
+      return NextResponse.json(
+        { error: "Team not found", code: "TEAM_NOT_FOUND" },
+        { status: 404 }
+      );
+    }
+
+    if (team.userId !== userId) {
+      return NextResponse.json(
+        {
+          error: "You do not have permission to delete this team",
+          code: "FORBIDDEN",
+        },
+        { status: 403 }
+      );
     }
 
     const deletedTeam = await prisma.team.delete({
@@ -162,9 +216,10 @@ export async function DELETE(req: NextRequest, props: Props) {
 
     return NextResponse.json(deletedTeam, { status: 200 });
   } catch (error) {
-    console.error("Error deleting team:", error);
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    console.error("Error deleting team:", errorMessage);
     return NextResponse.json(
-      { error: "Failed to delete team" },
+      { error: "Failed to delete team", code: "DELETE_FAILED" },
       { status: 500 }
     );
   }
