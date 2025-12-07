@@ -37,9 +37,10 @@ export async function GET(req: Request, props: Props) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // Fetch only teams where the userId matches the logged-in user's ID
+    // ✅ OPTIMIZATION: Only fetch userId for permission check, not entire team
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
+      select: { userId: true, id: true, teamName: true, image: true },
     });
 
     if (!team) {

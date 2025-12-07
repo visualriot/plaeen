@@ -70,19 +70,29 @@ export async function POST(req: Request) {
         );
       }
 
-      // Check if the username is already taken by another user
-      const existingUser = await prisma.user.findFirst({
-        where: {
-          name: name.trim(),
-          id: { not: userId }, // Exclude current user
-        },
+      // ✅ OPTIMIZATION: Check uniqueness only if name is different from current
+      // Fetch current user to compare
+      const currentUser = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { name: true },
       });
 
-      if (existingUser) {
-        return NextResponse.json(
-          { error: "Username is already taken" },
-          { status: 409 }
-        );
+      // Only check for duplicates if the name is actually changing
+      if (currentUser?.name !== name.trim()) {
+        const existingUser = await prisma.user.findFirst({
+          where: {
+            name: name.trim(),
+            id: { not: userId }, // Exclude current user
+          },
+          select: { id: true }, // Only need to check existence
+        });
+
+        if (existingUser) {
+          return NextResponse.json(
+            { error: "Username is already taken" },
+            { status: 409 }
+          );
+        }
       }
     }
 

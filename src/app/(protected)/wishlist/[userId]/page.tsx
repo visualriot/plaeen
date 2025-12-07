@@ -43,7 +43,8 @@ export default function Page() {
 
   useEffect(() => {
     fetchFavouritedGames();
-    fetchUserTeams(); // Fetch teams based on user id
+    // ✅ OPTIMIZATION: Lazy load teams only when user opens the modal
+    // fetchUserTeams(); // Removed - now fetched on modal open
   }, []);
 
   const fetchFavouritedGames = async () => {
@@ -79,8 +80,12 @@ export default function Page() {
     }
   };
 
-  const handleCreateSessionClick = (game: FavouritedGame) => {
+  const handleCreateSessionClick = async (game: FavouritedGame) => {
     setSelectedGame(game);
+    // ✅ OPTIMIZATION: Fetch teams only when needed
+    if (teams.length === 0) {
+      await fetchUserTeams();
+    }
     setIsModalOpen(true); // Open modal for team selection
   };
 

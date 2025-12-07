@@ -19,25 +19,17 @@ export async function GET(req: NextRequest) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // Fetch teams associated with the user
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
+    // ✅ OPTIMIZATION: Query teams directly instead of through user relation
+    const teams = await prisma.team.findMany({
+      where: { userId },
       select: {
-        teams: {
-          select: {
-            id: true,
-            teamName: true,
-            image: true,
-          },
-        },
+        id: true,
+        teamName: true,
+        image: true,
       },
     });
 
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    return NextResponse.json(user.teams, { status: 200 });
+    return NextResponse.json(teams, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Error fetching teams:", errorMessage);
