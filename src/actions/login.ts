@@ -55,7 +55,6 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
     );
     return { success: "Verification email sent!" };
   }
-  let errorOccurred = false;
 
   try {
     await signIn("credentials", {
@@ -65,7 +64,6 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
     });
   } catch (error) {
     if (error instanceof AuthError) {
-      errorOccurred = true;
       switch (error.type) {
         case "CallbackRouteError":
           return { error: "Invalid Email or Password" };
