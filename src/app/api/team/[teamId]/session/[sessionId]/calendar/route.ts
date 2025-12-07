@@ -22,8 +22,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // ✅ OPTIMIZATION: Fetch only necessary data and let database do the work
-    // Instead of fetching ALL availabilities, fetch only team + count members
+    // OPTIMIZATION: Fetch only necessary data and let database do the work
     const gameSession = await prisma.gameSession.findUnique({
       where: {
         id: parseInt(gameSessionId),
@@ -49,8 +48,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // ✅ OPTIMIZATION: Fetch only available hours (not all 365 days × 24 hours)
-    // This is a separate query but much lighter - only fetches actual availability records
+    // OPTIMIZATION: Fetch only available hours
     const availabilities = await prisma.hourState.findMany({
       where: {
         availability: {
@@ -86,9 +84,8 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // ✅ OPTIMIZATION: Process data more efficiently with a single pass
+    // OPTIMIZATION: Process data more efficiently with a single pass
     const dayHours: { [key: string]: { [key: number]: string } } = {};
-    const memberCount = gameSession.team._count.teamUsers;
 
     availabilities.forEach((hourState) => {
       const day = hourState.availability.day.toISOString().split("T")[0];

@@ -38,12 +38,6 @@ const Navbar: FC<NavbarProps> = ({ className, avatar }) => {
     }
   }, [avatar]);
 
-  // useEffect(() => {
-  //   if (localStorage.getItem("userAvatar")) {
-  //     setUserAvatar(localStorage.getItem("userAvatar"));
-  //   }
-  // }, [userAvatar]);
-
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const toggleMobileMenu = () => {

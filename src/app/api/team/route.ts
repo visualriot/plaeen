@@ -16,7 +16,7 @@ import {
 import { ValidatedRequest } from "@/lib/middleware/validation";
 
 // GET: Retrieve details for a specific team by its ID --------------------------------------------------
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const session = await auth();
 
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // ✅ OPTIMIZATION: Query teams directly instead of through user relation
+    // OPTIMIZATION: Query teams directly instead of through user relation
     const teams = await prisma.team.findMany({
       where: { userId },
       select: {

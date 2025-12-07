@@ -1,4 +1,4 @@
-import { NextResponse, NextRequest } from "next/server";
+import { NextResponse } from "next/server";
 import {
   auth,
   prisma,
@@ -14,7 +14,7 @@ import {
 import { ValidatedRequest } from "@/lib/middleware/validation";
 
 // GET: Retrieve details for the logged-in user
-export async function GET(req: Request) {
+export async function GET(_req: Request) {
   try {
     const session = await auth();
 
@@ -64,7 +64,7 @@ async function postHandler(req: ValidatedRequest<UpdateUserInput>) {
 
     const userId = session.user.id;
 
-    // ✅ SECURITY: Rate limit user profile updates (15 per minute per user)
+    // SECURITY: Rate limit user profile updates (15 per minute per user)
     const { isLimited, retryAfter } = rateLimiter.check(
       `user-post:${userId}`,
       15,
@@ -79,7 +79,7 @@ async function postHandler(req: ValidatedRequest<UpdateUserInput>) {
 
     // Validate name if provided
     if (name) {
-      // ✅ OPTIMIZATION: Check uniqueness only if name is different from current
+      // OPTIMIZATION: Check uniqueness only if name is different from current
       const currentUser = await prisma.user.findUnique({
         where: { id: userId },
         select: { name: true },

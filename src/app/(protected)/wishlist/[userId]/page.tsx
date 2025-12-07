@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import Navbar from "@/components/layout/Navbar";
-import WishlistGameCard from "@/components/game/WishlistGameCard";
 import TeamSelectionModal from "@/components/modals/teamSelectionModal";
 import { MdEdit, MdDelete, MdCheck } from "react-icons/md"; // For edit and delete icons
 import GreenButton from "@/components/buttons/GreenButton";
@@ -32,8 +31,6 @@ interface Team {
 export default function Page() {
   const { data: session } = useSession();
   const router = useRouter(); // Initialize Next.js router
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>("");
   const [favouritedGames, setFavouritedGames] = useState<FavouritedGame[]>([]);
   const [teams, setTeams] = useState<Team[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -43,8 +40,6 @@ export default function Page() {
 
   useEffect(() => {
     fetchFavouritedGames();
-    // ✅ OPTIMIZATION: Lazy load teams only when user opens the modal
-    // fetchUserTeams(); // Removed - now fetched on modal open
   }, []);
 
   const fetchFavouritedGames = async () => {
