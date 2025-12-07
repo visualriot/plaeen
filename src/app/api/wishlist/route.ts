@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import {
+  rateLimiter,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
@@ -43,13 +48,23 @@ export async function GET(req: Request) {
 // ADD GAME TO WISH LIST (POST) -----------------------------------------------------------------------
 export async function POST(req: Request) {
   try {
+    // ✅ SECURITY: Rate limit wishlist modifications (20 per minute per user)
     const session = await auth();
 
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
+    const userId = session.user.id;
+    const { isLimited, retryAfter } = rateLimiter.check(
+      `wishlist-post:${userId}`,
+      20,
+      60
+    );
+
+    if (isLimited) {
+      return rateLimitResponse(retryAfter);
+    }
 
     const body = await req.json();
     const {

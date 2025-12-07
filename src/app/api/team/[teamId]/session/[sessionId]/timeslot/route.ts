@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { TimeSlotState } from "@/types/TimeSlotState";
+import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
 
 const prisma = db;
 

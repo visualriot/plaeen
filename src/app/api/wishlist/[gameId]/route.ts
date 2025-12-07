@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
@@ -12,10 +13,22 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  const userId = session.user.id;
+
+  // ✅ SECURITY: Rate limit wishlist deletions (30 per minute per user)
+  const { isLimited, retryAfter } = rateLimiter.check(
+    `wishlist-delete:${userId}`,
+    30,
+    60
+  );
+
+  if (isLimited) {
+    return rateLimitResponse(retryAfter);
+  }
+
   try {
     const body = await req.json();
     const { gameId } = body;
-    const userId = session?.user.id; // Get userId from session for security
 
     if (!gameId) {
       return NextResponse.json(
