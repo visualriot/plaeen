@@ -34,7 +34,7 @@ const gamesDataTyped: Game[] = gamesData as Game[];
 
 export default function Page() {
   const { data: session } = useSession(); // Get the current session
-  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [selectedImage, _setSelectedImage] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [selectedRelevance, setSelectedRelevance] =
     useState<string>("Relevance");
