@@ -56,18 +56,14 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
     return { success: "Verification email sent!" };
   }
 
-  let errorOccurred = false;
-
   try {
     await signIn("credentials", {
       email,
       password,
       redirectTo: DEFAULT_LOGIN_REDIRECT,
     });
-    return { error: "", success: "" };
   } catch (error) {
     if (error instanceof AuthError) {
-      errorOccurred = true;
       switch (error.type) {
         case "CallbackRouteError":
           return { error: "Invalid Email or Password" };
@@ -77,9 +73,8 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
           return { error: "Something went wrong!" };
       }
     }
-  } finally {
-    if (!errorOccurred) {
-      redirect(DEFAULT_LOGIN_REDIRECT);
-    }
+    throw error;
   }
+
+  redirect(DEFAULT_LOGIN_REDIRECT);
 };

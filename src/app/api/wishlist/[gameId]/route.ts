@@ -30,7 +30,7 @@ async function deleteHandler(req: ValidatedRequest<RemoveFromWishlistInput>) {
 
   const userId = session.user.id;
 
-  // ✅ SECURITY: Rate limit wishlist deletions (30 per minute per user)
+  // SECURITY: Rate limit wishlist deletions (30 per minute per user)
   const { isLimited, retryAfter } = rateLimiter.check(
     `wishlist-delete:${userId}`,
     30,

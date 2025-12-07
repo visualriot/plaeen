@@ -1,18 +1,16 @@
-import React from 'react';
+import React from "react";
 
-// Define the prop types for the button
 type ButtonProps = {
-  onClick: () => void;       // Function to call on button click
-  className?: string;        // Optional prop to allow custom styling
-}
+  onClick: () => void;
+  className?: string;
+};
 
-// Add player button component
-const PlayerIcon: React.FC<ButtonProps> = ({onClick, className = ''}) => {
+const PlayerIcon: React.FC<ButtonProps> = ({ onClick, className = "" }) => {
   return (
     <button
       className={`btn bg-grey text-darkGrey rounded-full flex justify-center items-center ${className}`}
       onClick={onClick}
-      style={{ width: '100px', height: '100px' }}  // Increase the button size
+      style={{ width: "100px", height: "100px" }} // Increase the button size
     >
       <svg
         className="w-7 h-7" // Make the plus icon larger

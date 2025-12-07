@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
 import { logger } from "@/lib/utils/logger";
-import {
-  validateImageBase64,
-  validateStringField,
-} from "@/lib/utils/imageValidation";
+import { validateStringField } from "@/lib/utils/imageValidation";
 
 interface Params {
   teamId: string;
@@ -15,7 +12,7 @@ type Props = {
 };
 
 // GET: information about the specific team -------------------------------------------------------------------------------------------------------------------
-export async function GET(req: Request, props: Props) {
+export async function GET(_req: Request, props: Props) {
   const params = await props.params;
   const { teamId } = params;
 
@@ -35,7 +32,7 @@ export async function GET(req: Request, props: Props) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // ✅ OPTIMIZATION: Only fetch userId for permission check, not entire team
+    // OPTIMIZATION: Only fetch userId for permission check, not entire team
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
       select: { userId: true, id: true, teamName: true, image: true },
@@ -90,7 +87,7 @@ export async function PUT(req: NextRequest, props: Props) {
 
     const userId = session.user.id;
 
-    // ✅ SECURITY: Rate limit team updates (15 per minute per user)
+    // SECURITY: Rate limit team updates (15 per minute per user)
     const { isLimited, retryAfter } = rateLimiter.check(
       `team-put:${userId}`,
       15,
@@ -180,7 +177,7 @@ export async function PUT(req: NextRequest, props: Props) {
 }
 
 // DELETE: Remove a Team belonging to a User --------------------------------------------------------------------------------------------------------------------------
-export async function DELETE(req: NextRequest, props: Props) {
+export async function DELETE(_req: NextRequest, props: Props) {
   const params = await props.params;
   const { teamId } = params;
 
@@ -200,7 +197,7 @@ export async function DELETE(req: NextRequest, props: Props) {
 
     const userId = session.user.id;
 
-    // ✅ SECURITY: Rate limit team deletions (5 per minute per user)
+    // SECURITY: Rate limit team deletions (5 per minute per user)
     const { isLimited, retryAfter } = rateLimiter.check(
       `team-delete:${userId}`,
       5,

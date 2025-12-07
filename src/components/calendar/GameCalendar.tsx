@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, use } from "react";
+import React, { useState, useEffect } from "react";
 import { useTeamAvailability } from "@/lib/hooks/useTeamAvailability";
 // import buttons and icons
 import GreenButton from "@/components/buttons/GreenButton";
@@ -8,14 +8,8 @@ import OutlineButton from "@/components/buttons/OutlineButton";
 import EditIcon from "@/components/icons/EditIcon";
 import Calendar from "./Calendar";
 import Link from "next/link";
-import { TimeSlotState } from "@/types/TimeSlotState";
 import { useDisclosure } from "@nextui-org/react";
 import GamingSessionModal from "./GamingSessionModal";
-
-interface Availability {
-  day: string;
-  hours: { hour: number; state: TimeSlotState }[];
-}
 
 interface GameCalendarProps {
   gameSessionId: number;
@@ -27,12 +21,12 @@ const GameCalendar: React.FC<GameCalendarProps> = ({ gameSessionId }) => {
   const [sessionType, setSessionType] = useState<"Admin" | "Member" | "New">(
     "New"
   );
-  const [id, setId] = useState<number>(gameSessionId);
+  const [_id, setId] = useState<number>(gameSessionId);
   const [currentDayHours, setCurrentDayHours] = useState<{
     [key: string]: { [key: number]: string };
   }>({});
 
-  const { dayHours, isLoading, error } = useTeamAvailability(gameSessionId);
+  const { dayHours, isLoading } = useTeamAvailability(gameSessionId);
 
   useEffect(() => {
     if (dayHours) {

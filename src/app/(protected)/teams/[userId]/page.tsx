@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useUserTeams } from "@/lib/hooks/useUserTeams";
@@ -21,8 +21,8 @@ export default function Page() {
   const { data: session } = useSession(); // Get the user session
   const userId = session?.user?.id; // Extract the user ID
 
-  const [selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
-  const [username, setUsername] = useState<string>("");
+  const [_selectedImage, setSelectedImage] = useState<string | null>(null); // User avatar for Navbar
+  const [_username, setUsername] = useState<string>("");
   const [teams, setTeams] = useState<TeamData[]>([]); // List of teams
   const [selectedTeam, setSelectedTeam] = useState<TeamData | null>(null);
 

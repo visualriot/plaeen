@@ -161,13 +161,16 @@ const CalendarGrid: React.FC<CalendarGridProps> = ({
   }, [dragTimeout]);
 
   // HANDLE MOUSE EVENTS : FOR DRAGGING & SELECTING ON GESTURE -- DESKTOP
-  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    setDragTimeout(
-      setTimeout(() => {
-        setIsDragging(true);
-      }, 70) // Adjust the delay as needed
-    );
-  }, []);
+  const handleMouseDown = useCallback(
+    (_e: React.MouseEvent<HTMLDivElement>) => {
+      setDragTimeout(
+        setTimeout(() => {
+          setIsDragging(true);
+        }, 70) // Adjust the delay as needed
+      );
+    },
+    []
+  );
 
   const handleMouseMove = useCallback(
     (e: MouseEvent) => {

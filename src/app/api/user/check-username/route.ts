@@ -4,7 +4,7 @@ import { logger } from "@/lib/utils/logger";
 import { validateStringField } from "@/lib/utils/imageValidation";
 
 export async function GET(req: Request) {
-  // ✅ SECURITY: Rate limit username checks (10 per minute per IP)
+  // SECURITY: Rate limit username checks (10 per minute per IP)
   const clientIp = getClientIp(req);
   const { isLimited, retryAfter } = rateLimiter.check(
     `check-username:${clientIp}`,

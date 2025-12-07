@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth, prisma } from "@/lib/api";
+import { prisma } from "@/lib/api";
 import { logger } from "@/lib/utils/logger";
 
 interface Params {
@@ -11,8 +11,8 @@ type Props = {
   params: Promise<Params>;
 };
 
-// ✅ **GET: Retrieve all game sessions for a specific team** ------------------------------------------------------------------------------------------------
-export async function GET(req: NextRequest, props: Props) {
+// **GET: Retrieve all game sessions for a specific team** ------------------------------------------------------------------------------------------------
+export async function GET(_req: NextRequest, props: Props) {
   const params = await props.params;
   const { teamId, sessionId } = params;
 
@@ -33,7 +33,7 @@ export async function GET(req: NextRequest, props: Props) {
 
     const userId = session.user.id;
 
-    // ✅ OPTIMIZATION: Only fetch userId for permission check
+    // OPTIMIZATION: Only fetch userId for permission check
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
       select: { userId: true },
@@ -46,7 +46,7 @@ export async function GET(req: NextRequest, props: Props) {
       );
     }
 
-    // ✅ OPTIMIZATION: Use select to fetch only needed fields
+    // OPTIMIZATION: Use select to fetch only needed fields
     const gameSessions = await prisma.gameSession.findMany({
       where: {
         teamId: parseInt(teamId, 10),
@@ -76,7 +76,7 @@ export async function GET(req: NextRequest, props: Props) {
   }
 }
 
-// ✅ **POST: Add a new game to the team's schedule**
+// **POST: Add a new game to the team's schedule**
 export async function POST(req: NextRequest, props: Props) {
   const params = await props.params;
   const { teamId, sessionId } = params;

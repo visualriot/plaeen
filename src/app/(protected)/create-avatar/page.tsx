@@ -20,8 +20,7 @@ export default function Page() {
   const { data: session, status } = useSession(); // Get the user session
   const router = useRouter(); // Initialize the Next.js router
 
-  const { username, userImage, changeUserName, isLoading, refetch } =
-    useUserDetails(); // Fetch user details
+  const { username, userImage, isLoading } = useUserDetails(); // Fetch user details
 
   const fetchUserDetails = useCallback(async () => {
     if (!session?.user?.id) {
@@ -71,15 +70,6 @@ export default function Page() {
     }
   }, [isLoading, username, userImage]);
 
-  // useEffect(() => {
-  //   if (status === "authenticated" && session?.user?.id) {
-  //     // Fetch existing user data (name and image) from the database if available
-  //     fetchUserDetails();
-  //   } else if (status === "unauthenticated") {
-  //     console.error("No user session found.");
-  //   }
-  // }, [session, status]);
-
   useEffect(() => {
     // Always call the hook, but conditionally execute logic inside it
     if (status === "authenticated") {
@@ -107,21 +97,6 @@ export default function Page() {
       }
     }
   };
-
-  // const checkUsernameUniqueness = async (newUsername: string) => {
-  //   setIsUsernameChecking(true);
-  //   try {
-  //     const response = await fetch(
-  //       `/api/user/check-username?username=${newUsername}`
-  //     );
-  //     const { isAvailable } = await response.json();
-  //     setIsUsernameValid(isAvailable);
-  //   } catch (error) {
-  //     console.error("Error checking username uniqueness:", error);
-  //   } finally {
-  //     setIsUsernameChecking(false);
-  //   }
-  // };
 
   const checkUsernameUniqueness = async (newUsername: string) => {
     setIsUsernameChecking(true);
@@ -166,20 +141,6 @@ export default function Page() {
       setIsUsernameValid(true);
     }
   };
-
-  // const handleUsernameChange = async (
-  //   event: React.ChangeEvent<HTMLInputElement>
-  // ) => {
-  //   const newUsername = event.target.value;
-  //   // changeUserName(newUsername);
-  //   setUsernameInput(newUsername);
-
-  //   if (newUsername.length > 0) {
-  //     await checkUsernameUniqueness(newUsername);
-  //   } else {
-  //     setIsUsernameValid(true);
-  //   }
-  // };
 
   const handleContinue = async () => {
     console.log("Session status:", status);

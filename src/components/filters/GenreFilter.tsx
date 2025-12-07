@@ -1,6 +1,5 @@
-import React, { useState, useRef, useEffect } from 'react';
-import DownArrow from '../icons/DownArrow';
-import WhiteArrow from '../icons/WhiteArrow';
+import React, { useState, useRef, useEffect } from "react";
+import WhiteArrow from "../icons/WhiteArrow";
 
 interface GenreFilterProps {
   selectedGenres: string[];
@@ -8,7 +7,11 @@ interface GenreFilterProps {
   className?: string;
 }
 
-const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreChange, className }) => {
+const GenreFilter: React.FC<GenreFilterProps> = ({
+  selectedGenres,
+  handleGenreChange,
+  className,
+}) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -19,9 +22,9 @@ const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreCh
   };
 
   useEffect(() => {
-    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", handleClickOutside);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("mousedown", handleClickOutside);
     };
   }, []);
 
@@ -47,12 +50,12 @@ const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreCh
     "Simulation",
     "Sports",
     "Strategy",
-    "Survival"
-  ];  
+    "Survival",
+  ];
 
   const handleCheckboxChange = (genre: string) => {
     if (selectedGenres.includes(genre)) {
-      handleGenreChange(selectedGenres.filter(g => g !== genre));
+      handleGenreChange(selectedGenres.filter((g) => g !== genre));
     } else {
       handleGenreChange([...selectedGenres, genre]);
     }
@@ -63,10 +66,10 @@ const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreCh
       ref={ref}
       className={`relative inline-block text-left w-full ${className}`}
       style={{
-        backgroundColor: 'rgba(88, 17, 192, 0.1)',
-        border: '1px solid #5811C0',
-        borderRadius: '8px',
-        height: '65px',
+        backgroundColor: "rgba(88, 17, 192, 0.1)",
+        border: "1px solid #5811C0",
+        borderRadius: "8px",
+        height: "65px",
       }}
     >
       <div>
@@ -75,9 +78,9 @@ const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreCh
           className="inline-flex justify-between items-center w-full rounded-md px-4 bg-transparent text-xl font-extraLight font-sofia text-white hover:bg-violet focus:outline-none"
           onClick={() => setIsOpen(!isOpen)}
           style={{
-            height: '65px',
-            paddingTop: '0',
-            paddingBottom: '0',
+            height: "65px",
+            paddingTop: "0",
+            paddingBottom: "0",
           }}
         >
           <span className="leading-none text-sm">Genre</span>
@@ -85,15 +88,17 @@ const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreCh
             <span
               className="mr-2 flex items-center justify-center rounded-full bg-lightPurple text-white"
               style={{
-                width: '30px',
-                height: '30px',
-                fontSize: '0.875rem',
+                width: "30px",
+                height: "30px",
+                fontSize: "0.875rem",
               }}
             >
               {selectedGenres.length}
             </span>
             <WhiteArrow
-              className={`mr-2 h-3 w-3 transform ${isOpen ? "rotate-180" : "rotate-0"}`}
+              className={`mr-2 h-3 w-3 transform ${
+                isOpen ? "rotate-180" : "rotate-0"
+              }`}
               noAnimation={true} // Disable animation
               color="text-white" // Set color to white
             />
@@ -102,30 +107,35 @@ const GenreFilter: React.FC<GenreFilterProps> = ({ selectedGenres, handleGenreCh
       </div>
       {isOpen && (
         <div
-        className="absolute mt-2 w-full rounded-md shadow-lg bg-violet z-10"
-        style={{
-            maxHeight: '450px', // Set the maximum height
-            minWidth: '230px',
-            overflowY: 'auto'   // Add vertical scroll if the content exceeds 200px
-        }}
+          className="absolute mt-2 w-full rounded-md shadow-lg bg-violet z-10"
+          style={{
+            maxHeight: "450px", // Set the maximum height
+            minWidth: "230px",
+            overflowY: "auto", // Add vertical scroll if the content exceeds 200px
+          }}
         >
-        <style jsx>{`
+          <style jsx>{`
             div::-webkit-scrollbar {
-                width: 8px; /* Set scrollbar width */
+              width: 8px; /* Set scrollbar width */
             }
             div::-webkit-scrollbar-track {
-                background: #2e004f; /* Dark purple track */
+              background: #2e004f; /* Dark purple track */
             }
             div::-webkit-scrollbar-thumb {
-                background-color: #5811C0; /* Lighter purple for the thumb */
-                border-radius: 10px; /* Make the scrollbar thumb rounded */
+              background-color: #5811c0; /* Lighter purple for the thumb */
+              border-radius: 10px; /* Make the scrollbar thumb rounded */
             }
             div::-webkit-scrollbar-thumb:hover {
-                background-color: #7e30e8; /* Lighter color on hover for thumb */
+              background-color: #7e30e8; /* Lighter color on hover for thumb */
             }
-        `}</style>
-          <div className="py-1" role="menu" aria-orientation="vertical" aria-labelledby="options-menu">
-            {genres.map(genre => (
+          `}</style>
+          <div
+            className="py-1"
+            role="menu"
+            aria-orientation="vertical"
+            aria-labelledby="options-menu"
+          >
+            {genres.map((genre) => (
               <div key={genre} className="px-4 py-2">
                 <label className="inline-flex items-center">
                   <input

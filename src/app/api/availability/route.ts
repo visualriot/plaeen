@@ -20,7 +20,7 @@ interface CalendarData {
 }
 
 // GET CALENDAR DATA --------------------------------------------------------------------------------------------------------------------------------------------------
-export async function GET(req: NextRequest) {
+export async function GET(_req: NextRequest) {
   try {
     const session = await auth();
 
@@ -66,7 +66,6 @@ export async function GET(req: NextRequest) {
 }
 
 // UPDATE CALENDAR DATA -----------------------------------------------------------------------------------------------------------------------------------------
-// ✅ FIXED: Batched queries instead of loop with await
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
@@ -77,7 +76,7 @@ export async function POST(req: NextRequest) {
 
     const userId = session.user.id;
 
-    // ✅ SECURITY: Rate limit calendar updates (30 per minute per user)
+    // SECURITY: Rate limit calendar updates (30 per minute per user)
     const { isLimited, retryAfter } = rateLimiter.check(
       `availability-post:${userId}`,
       30,
@@ -100,7 +99,7 @@ export async function POST(req: NextRequest) {
     // Extract all dates to fetch in ONE query instead of per-day queries
     const dates = Object.keys(calendarData).map((day) => new Date(day));
 
-    // ✅ OPTIMIZATION: Fetch ALL existing availabilities in one query
+    // OPTIMIZATION: Fetch ALL existing availabilities in one query
     const existingAvailabilities = await prisma.availability.findMany({
       where: {
         userId,
@@ -196,7 +195,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE ALL AVAILABILITY (not used at the moment) ----------------------------------------------------------------------------------------------------------------------------------
-export async function DELETE(req: NextRequest) {
+export async function DELETE(_req: NextRequest) {
   try {
     const session = await auth();
 

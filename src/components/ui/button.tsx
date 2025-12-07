@@ -15,13 +15,6 @@ const buttonVariants = cva(
         social:
           "text-white/80 font-light border-4 border-green border-opacity-50 hover:border-opacity-100 hover:text-white",
         link: "text-lightGrey underline-offset-4 hover:underline",
-
-        // ** SHADCN UI DEFAULT STYLINGS
-        // destructive:
-        //   "bg-red-500 text-slate-50 hover:bg-red-500/90 dark:bg-red-900 dark:text-slate-50 dark:hover:bg-red-900/90",
-        // secondary:
-        //   "bg-slate-100 text-slate-900 hover:bg-slate-100/80 dark:bg-slate-800 dark:text-slate-50 dark:hover:bg-slate-800/80",
-        // ghost: "hover:bg-slate-100 hover:text-slate-900 dark:hover:bg-slate-800 dark:hover:text-slate-50",
       },
       size: {
         default: "h-10 px-4 py-2 text-sm sm:text-base",

@@ -1,14 +1,12 @@
-import React, { useState } from "react";
+import React from "react";
 
-// Define the prop types for the button
 type ButtonProps = {
-  children: React.ReactNode; // Accept any valid React node
-  onClick: () => void; // Function to call on button click
-  className?: string; // Optional prop to allow custom styling
+  children: React.ReactNode;
+  onClick: () => void;
+  className?: string;
   state?: "selected" | "unselected";
 };
 
-// Button component
 const DayButton: React.FC<ButtonProps> = ({
   children,
   onClick,

@@ -14,7 +14,7 @@ import {
 import { ValidatedRequest } from "@/lib/middleware/validation";
 
 // GET: Fetch all games from wish list for the current user (GET method)
-export async function GET(req: Request) {
+export async function GET(_req: Request) {
   try {
     const session = await auth();
 
@@ -24,7 +24,7 @@ export async function GET(req: Request) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // ✅ OPTIMIZATION: Add select to only fetch necessary fields
+    // OPTIMIZATION: Add select to only fetch necessary fields
     const favouritedGames = await prisma.favouritedGame.findMany({
       where: { userId },
       select: {
@@ -54,7 +54,7 @@ export const POST = withValidation(AddToWishlistSchema, postHandler);
 
 async function postHandler(req: ValidatedRequest<AddToWishlistInput>) {
   try {
-    // ✅ SECURITY: Rate limit wishlist modifications (20 per minute per user)
+    // SECURITY: Rate limit wishlist modifications (20 per minute per user)
     const session = await auth();
 
     if (!session?.user?.id) {

@@ -1,4 +1,4 @@
-import { FaHeart, FaExternalLinkAlt, FaPlus } from "react-icons/fa"; // Import FaPlus for the new icon
+// import { FaHeart, FaExternalLinkAlt, FaPlus } from "react-icons/fa"; // Import FaPlus for the new icon
 
 interface WishlistGameCardProps {
   gameId: number;
@@ -11,14 +11,14 @@ interface WishlistGameCardProps {
 }
 
 export default function WishlistGameCard({
-  gameId,
+  // gameId,
   gameName,
   backgroundImage,
-  isFavourited,
-  onFavourite,
+  // isFavourited,
+  // onFavourite,
   onCreateSession,
-  gameInfoUrl,
-}: WishlistGameCardProps) {
+}: // gameInfoUrl,
+WishlistGameCardProps) {
   return (
     <div className="wishlist-card flex flex-col items-center text-white">
       {/* Game Cover Art with hover border effect */}
@@ -26,7 +26,7 @@ export default function WishlistGameCard({
         className="w-48 h-48 bg-cover bg-center rounded-e-3xl rounded-t-3xl hover:border-green hover:border-2 transition-all"
         style={{ backgroundImage: `url(${backgroundImage})` }}
       ></div>
-      
+
       {/* Game Name */}
       <p className="mt-4 text-sm text-center font-extralight">{gameName}</p>
 

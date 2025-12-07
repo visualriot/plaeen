@@ -21,7 +21,7 @@ export async function POST(request: Request) {
 
     const userId = session.user.id;
 
-    // ✅ SECURITY: Rate limit game session creation (20 per minute per user)
+    // SECURITY: Rate limit game session creation (20 per minute per user)
     const { isLimited, retryAfter } = rateLimiter.check(
       `session-post:${userId}`,
       20,
@@ -81,8 +81,8 @@ export async function POST(request: Request) {
   }
 }
 
-// ✅ **GET: Retrieve all game sessions for a specific team** ------------------------------------------------------------------------------------------------
-export async function GET(req: Request, props: Props) {
+// **GET: Retrieve all game sessions for a specific team** ------------------------------------------------------------------------------------------------
+export async function GET(_req: Request, props: Props) {
   const params = await props.params;
   const { teamId } = params;
 
@@ -99,7 +99,7 @@ export async function GET(req: Request, props: Props) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // ✅ OPTIMIZATION: Only fetch userId field from team, not entire team
+    // OPTIMIZATION: Only fetch userId field from team, not entire team
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
       select: { userId: true },
@@ -112,7 +112,7 @@ export async function GET(req: Request, props: Props) {
       );
     }
 
-    // ✅ OPTIMIZATION: Add select to fetch only necessary fields
+    // OPTIMIZATION: Add select to fetch only necessary fields
     const gameSessions = await prisma.gameSession.findMany({
       where: {
         teamId: parseInt(teamId, 10),
@@ -142,4 +142,4 @@ export async function GET(req: Request, props: Props) {
   }
 }
 
-// ✅ **POST: Add a new game to the team's schedule** -----------------------------------------------------------------------------------
+// **POST: Add a new game to the team's schedule** -----------------------------------------------------------------------------------

@@ -90,28 +90,6 @@ export default function Page() {
     setDayHours(JSON.parse(JSON.stringify(userAvailability)));
   };
 
-  // handleReset to reset prisma data:
-  // const handleReset = async () => {
-
-  //   try {
-  //     const response = await fetch("/api/availability", {
-  //       method: "DELETE",
-  //       headers: { "Content-Type": "application/json" },
-  //       body: JSON.stringify({ userId }),
-  //     });
-
-  //     if (response.ok) {
-  //       console.log("All availability data deleted.");
-  //     } else {
-  //       const errorData = await response.json();
-  //     }
-  //   } catch (err) {
-  //     console.error(err);
-  //   } finally {
-  //     console.log("Reset complete");
-  //   }
-  // };
-
   // clear local storage and save calendar data to backend
   function clearDayHoursFromLocalStorage() {
     const keysToRemove = [];
@@ -130,7 +108,6 @@ export default function Page() {
   // SAVE CALENDAR DATA
 
   const handleSaveCalendar = () => {
-    const day = new Date();
     const weekKey = format(
       startOfWeek(currentDate, { weekStartsOn: 1 }),
       "yyy-MM-dd"
