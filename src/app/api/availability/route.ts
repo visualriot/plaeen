@@ -32,27 +32,22 @@ export async function GET(req: NextRequest) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: {
-        availabilities: {
-          include: {
-            hourStates: true,
+    // ✅ OPTIMIZATION: Fetch only availability data, not entire user
+    const availabilities = await prisma.availability.findMany({
+      where: { userId },
+      select: {
+        day: true,
+        hourStates: {
+          select: {
+            hour: true,
+            state: true,
           },
         },
       },
     });
 
-    if (!user) {
-      console.error(`No availability found for userId: ${userId}`);
-      return NextResponse.json(
-        { error: "Availability not found" },
-        { status: 404 }
-      );
-    }
-
     // Transform the data as needed for the frontend
-    const dayHours: DayHours = user.availabilities.reduce((acc, avail) => {
+    const dayHours: DayHours = availabilities.reduce((acc, avail) => {
       const day = avail.day.toISOString().split("T")[0];
       acc[day] = avail.hourStates.reduce((hourAcc, hourState) => {
         hourAcc[hourState.hour] = hourState.state;
@@ -73,7 +68,7 @@ export async function GET(req: NextRequest) {
 }
 
 // UPDATE CALENDAR DATA -----------------------------------------------------------------------------------------------------------------------------------------
-// export async function POST(req: NextRequest) {
+// ✅ FIXED: Batched queries instead of loop with await
 export async function POST(req: NextRequest) {
   try {
     const session = await auth();
@@ -93,14 +88,31 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Extract all dates to fetch in ONE query instead of per-day queries
+    const dates = Object.keys(calendarData).map((day) => new Date(day));
+
+    // ✅ OPTIMIZATION: Fetch ALL existing availabilities in one query
+    const existingAvailabilities = await prisma.availability.findMany({
+      where: {
+        userId,
+        day: { in: dates },
+      },
+      include: { hourStates: true },
+    });
+
+    // Create a map for quick lookup
+    const existingAvailabilityMap = new Map(
+      existingAvailabilities.map((av) => [
+        av.day.toISOString().split("T")[0],
+        av,
+      ])
+    );
+
+    // Process all days
     for (const [day, hours] of Object.entries(calendarData)) {
       const dayDate = new Date(day);
-
-      // Fetch existing hourStates for the day
-      const existingAvailability = await prisma.availability.findUnique({
-        where: { userId_day: { userId, day: dayDate } },
-        include: { hourStates: true },
-      });
+      const dayKey = day;
+      const existingAvailability = existingAvailabilityMap.get(dayKey);
 
       // Merge existing hourStates with new hourStates
       const updatedHourStates =

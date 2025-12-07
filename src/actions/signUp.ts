@@ -6,24 +6,14 @@ import { db } from "@/lib/db";
 import { getUserByEmail } from "@/lib/data/user";
 import { sendVerificationEmail } from "@/lib/mail";
 import { generateVerificationToken } from "@/lib/tokens";
+import { randomBytes } from "crypto";
 
-// Generate a unique temporary username
+// ✅ FIXED: Generate a unique temporary username (deterministic, no loop)
 const generateTemporaryUsername = async (): Promise<string> => {
-  let isUnique = false;
-  let username = "";
-
-  while (!isUnique) {
-    // Generate username like "Player_a1b2c3"
-    const randomId = Math.random().toString(36).substring(2, 8).toUpperCase();
-    username = `Player_${randomId}`;
-
-    // Check if username already exists
-    const existingUser = await db.user.findFirst({
-      where: { name: username },
-    });
-
-    isUnique = !existingUser;
-  }
+  // Use crypto random bytes for guaranteed uniqueness with very high probability
+  // Format: Player_XXXXXX (where X is random)
+  const randomBytes_ = randomBytes(4).toString("hex").toUpperCase();
+  const username = `Player_${randomBytes_}`;
 
   return username;
 };

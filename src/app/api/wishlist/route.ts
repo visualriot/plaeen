@@ -15,9 +15,18 @@ export async function GET(req: Request) {
 
     const userId = session.user.id; // Get userId from session for security
 
-    // Query the favourited games for the given userId
+    // ✅ OPTIMIZATION: Add select to only fetch necessary fields
     const favouritedGames = await prisma.favouritedGame.findMany({
       where: { userId },
+      select: {
+        id: true,
+        gameId: true,
+        gameName: true,
+        backgroundImage: true,
+        genres: true,
+        platforms: true,
+        rating: true,
+      },
     });
 
     return NextResponse.json(favouritedGames, { status: 200 });

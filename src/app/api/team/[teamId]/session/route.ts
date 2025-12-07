@@ -88,8 +88,10 @@ export async function GET(req: Request, props: Props) {
 
     const userId = session.user.id; // Get userId from session for security
 
+    // ✅ OPTIMIZATION: Only fetch userId field from team, not entire team
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },
+      select: { userId: true },
     });
 
     if (!team || team.userId !== userId) {
@@ -99,12 +101,21 @@ export async function GET(req: Request, props: Props) {
       );
     }
 
+    // ✅ OPTIMIZATION: Add select to fetch only necessary fields
     const gameSessions = await prisma.gameSession.findMany({
       where: {
         teamId: parseInt(teamId, 10),
-        team: {
-          userId: userId,
-        },
+      },
+      select: {
+        id: true,
+        gameId: true,
+        gameName: true,
+        backgroundImage: true,
+        genres: true,
+        platforms: true,
+        rating: true,
+        teamId: true,
+        availability: true,
       },
     });
 

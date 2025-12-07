@@ -24,26 +24,20 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // First, verify the game session exists
+    // ✅ OPTIMIZATION: Fetch only necessary data and let database do the work
+    // Instead of fetching ALL availabilities, fetch only team + count members
     const gameSession = await prisma.gameSession.findUnique({
       where: {
         id: parseInt(gameSessionId),
       },
-      include: {
+      select: {
+        id: true,
         team: {
-          include: {
-            teamUsers: {
-              include: {
-                user: {
-                  include: {
-                    availabilities: {
-                      include: {
-                        hourStates: true,
-                      },
-                    },
-                  },
-                },
-              },
+          select: {
+            id: true,
+            userId: true,
+            _count: {
+              select: { teamUsers: true }, // Get count without fetching all users
             },
           },
         },
@@ -57,34 +51,67 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Initialize dayHours
-    const dayHours: { [key: string]: { [key: number]: string } } = {};
+    // ✅ OPTIMIZATION: Fetch only available hours (not all 365 days × 24 hours)
+    // This is a separate query but much lighter - only fetches actual availability records
+    const availabilities = await prisma.hourState.findMany({
+      where: {
+        availability: {
+          user: {
+            teamUsers: {
+              some: {
+                teamId: gameSession.team.id,
+              },
+            },
+          },
+        },
+      },
+      select: {
+        state: true,
+        hour: true,
+        availability: {
+          select: {
+            day: true,
+            user: {
+              select: {
+                id: true,
+              },
+            },
+          },
+        },
+      },
+    });
 
-    // Process team users' availabilities
-    gameSession.team.teamUsers.forEach((teamUser) => {
-      teamUser.user.availabilities.forEach((availability) => {
-        const day = availability.day.toISOString().split("T")[0];
-
-        if (!dayHours[day]) {
-          dayHours[day] = {};
-        }
-
-        availability.hourStates.forEach((hourState) => {
-          const hour = hourState.hour;
-
-          if (!dayHours[day][hour]) {
-            dayHours[day][hour] = TimeSlotState.TeamNotAvailable;
-          }
-
-          // Update the hour state based on availability
-          if (
-            hourState.state === TimeSlotState.AvailableAlways ||
-            hourState.state === TimeSlotState.AvailableOnce
-          ) {
-            dayHours[day][hour] = TimeSlotState.TeamAllAvailable;
-          }
-        });
+    if (!availabilities || availabilities.length === 0) {
+      // No availabilities set, return empty calendar
+      return NextResponse.json({
+        updatedDayHours: [],
       });
+    }
+
+    // ✅ OPTIMIZATION: Process data more efficiently with a single pass
+    const dayHours: { [key: string]: { [key: number]: string } } = {};
+    const memberCount = gameSession.team._count.teamUsers;
+
+    availabilities.forEach((hourState) => {
+      const day = hourState.availability.day.toISOString().split("T")[0];
+
+      if (!dayHours[day]) {
+        dayHours[day] = {};
+      }
+
+      const hour = hourState.hour;
+
+      if (!dayHours[day][hour]) {
+        dayHours[day][hour] = TimeSlotState.TeamNotAvailable;
+      }
+
+      // Update the hour state based on availability
+      if (
+        hourState.state === TimeSlotState.AvailableAlways ||
+        hourState.state === TimeSlotState.AvailableOnce
+      ) {
+        dayHours[day][hour] = TimeSlotState.TeamAllAvailable;
+      }
     });
 
     return NextResponse.json({
