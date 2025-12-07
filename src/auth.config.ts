@@ -6,12 +6,13 @@ import Credentials from "next-auth/providers/credentials";
 import { LoginSchema } from "@/schemas";
 import bcrypt from "bcryptjs";
 import { getUserByEmail } from "@/lib/data/user";
+import { getEnv } from "@/lib/env";
 
 export const authOptions: NextAuthConfig = {
   providers: [
     Google({
-      clientId: process.env.GOOGLE_ID as string,
-      clientSecret: process.env.GOOGLE_SECRET as string,
+      clientId: getEnv("GOOGLE_ID", ""),
+      clientSecret: getEnv("GOOGLE_SECRET", ""),
     }),
     Twitch,
     Discord,

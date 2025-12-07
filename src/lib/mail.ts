@@ -1,7 +1,8 @@
 import { Resend } from "resend";
+import { getEnv } from "@/lib/env";
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-const domain = process.env.NEXT_PUBLIC_APP_URL
+const resend = new Resend(getEnv("RESEND_API_KEY"));
+const domain = getEnv("NEXT_PUBLIC_APP_URL");
 export const sendVerificationEmail = async (email: string, token: string) => {
   const confirmLink = `${domain}/new-verification?token=${token}`;
 
