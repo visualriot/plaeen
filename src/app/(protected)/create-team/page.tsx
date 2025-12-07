@@ -18,7 +18,7 @@ export default function Page() {
   const [selectedTeamAvatar, setSelectedTeamAvatar] = useState<string | null>(
     null
   );
-  const [username, setUsername] = useState<string>("");
+  const [_username, setUsername] = useState<string>("");
   const [isAddTeamVisible, setIsAddTeamVisible] = useState(false);
   const [isChooseAvatarVisible, setIsChooseAvatarVisible] = useState(false);
   const [teamName, setTeamName] = useState<string>("");
