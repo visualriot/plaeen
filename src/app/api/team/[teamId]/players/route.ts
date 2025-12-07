@@ -1,8 +1,5 @@
-import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-
-const prisma = db;
+import { NextRequest, NextResponse } from "next/server";
+import { auth, prisma } from "@/lib/api";
 
 export async function GET(req: Request) {
   try {

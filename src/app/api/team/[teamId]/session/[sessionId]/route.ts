@@ -1,8 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-
-const prisma = db;
+import { auth, prisma } from "@/lib/api";
 
 interface Params {
   teamId: string;

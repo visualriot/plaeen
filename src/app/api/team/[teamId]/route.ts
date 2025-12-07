@@ -1,13 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
 import {
   validateImageBase64,
   validateStringField,
 } from "@/lib/utils/imageValidation";
-import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
-
-const prisma = db;
 
 interface Params {
   teamId: string;

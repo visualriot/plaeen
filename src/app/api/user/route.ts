@@ -1,13 +1,9 @@
 import { NextResponse, NextRequest } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
 import {
   validateImageBase64,
   validateStringField,
 } from "@/lib/utils/imageValidation";
-import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
-
-const prisma = db;
 
 // GET: Retrieve details for the logged-in user
 export async function GET(req: Request) {

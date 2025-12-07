@@ -1,13 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-import {
-  rateLimiter,
-  getClientIp,
-  rateLimitResponse,
-} from "@/lib/utils/rateLimit";
-
-const prisma = db;
+import { auth, prisma, rateLimiter, getClientIp, rateLimitResponse } from "@/lib/api";
 
 // GET: Fetch all games from wish list for the current user (GET method) -------------------------------------------------------------------------
 export async function GET(req: Request) {

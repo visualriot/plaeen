@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
-
-const prisma = db;
+import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
 
 // REMOVE GAME FROM WISH LIST (DELETE) --------------------------------------------------------------
 export async function DELETE(req: Request) {

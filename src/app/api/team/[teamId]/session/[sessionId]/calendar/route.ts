@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { auth, prisma } from "@/lib/api";
 import { TimeSlotState } from "@/types/TimeSlotState";
-
-const prisma = db;
 
 // GET: Retrieve game session details and process team calendar ------------------------------------------------------------------------------------------------------
 export async function GET(req: NextRequest) {
