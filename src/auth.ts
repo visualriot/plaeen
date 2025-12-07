@@ -38,10 +38,10 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
       return session;
     },
     async jwt({ token, user }) {
-      if (!token.sub) return token;
-      const existingUser = await getUserById(token.sub);
-      if (!existingUser) return token;
-      token.role = existingUser.role;
+      // Only update token if user object is provided (during sign-in)
+      if (user) {
+        token.role = (user as any).role;
+      }
       return token;
     },
   },

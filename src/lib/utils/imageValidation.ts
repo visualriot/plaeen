@@ -53,7 +53,9 @@ export function validateImageBase64(
     if (base64Data.length > MAX_BASE64_SIZE) {
       return {
         valid: false,
-        error: `${fieldName} must be less than ${MAX_FILE_SIZE / 1024 / 1024}MB`,
+        error: `${fieldName} must be less than ${
+          MAX_FILE_SIZE / 1024 / 1024
+        }MB`,
       };
     }
 
@@ -118,6 +120,17 @@ export function validateStringField(
   // Check if empty after trimming
   if (!trimmed) {
     return { valid: false, error: `${fieldName} cannot be empty` };
+  }
+
+  // Validate username specifically (only letters, numbers, and _ - . allowed)
+  if (fieldName === "username") {
+    const usernameRegex = /^[a-zA-Z0-9._-]+$/;
+    if (!usernameRegex.test(trimmed)) {
+      return {
+        valid: false,
+        error: `${fieldName} can only contain letters, numbers, and the characters: _ - .`,
+      };
+    }
   }
 
   return { valid: true };

@@ -14,7 +14,7 @@ export default function Page() {
   const [usernameInput, setUsernameInput] = useState<string>("");
   const [isUsernameValid, setIsUsernameValid] = useState<boolean>(true); // Track username validity
   const [isUsernameChecking, setIsUsernameChecking] = useState<boolean>(false); // Track username checking
-  const [fileError, setFileError] = useState<string | null>(null); // State for error message
+  const [message, setMessage] = useState<string | null>(null); // State for all messages (errors, feedback, etc)
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const { data: session, status } = useSession(); // Get the user session
@@ -97,10 +97,10 @@ export default function Page() {
     const file = event.target.files?.[0];
     if (file) {
       if (file.size > 2 * 1024 * 1024) {
-        setFileError("File size exceeds 2MB.");
+        setMessage("File size exceeds 2MB.");
         return;
       } else {
-        setFileError(null);
+        setMessage(null);
         const reader = new FileReader();
         reader.onloadend = () => setSelectedImage(reader.result as string);
         reader.readAsDataURL(file);
@@ -189,30 +189,68 @@ export default function Page() {
 
     if (status === "loading") {
       console.error("Session is still loading. Please wait.");
-      alert("Session is still loading. Please wait.");
+      setMessage("Session is still loading. Please wait.");
       return;
     }
 
     if (status === "unauthenticated") {
       console.error("User is not authenticated. Please log in first.");
-      alert("You must be logged in to continue.");
+      setMessage("You must be logged in to continue.");
       return;
     }
 
     if (!session?.user?.id) {
       console.error("Session exists but user ID is missing.");
-      alert("Session error: user ID not found. Please try logging in again.");
+      setMessage(
+        "Session error: user ID not found. Please try logging in again."
+      );
       return;
     }
 
-    if (!selectedImage) {
-      alert("Please select an avatar image.");
-      return;
+    // Validate username on client side before sending
+    if (usernameInput) {
+      // Check length
+      if (usernameInput.length > 25) {
+        setMessage("Username must be less than 25 characters.");
+        return;
+      }
+
+      // Check for allowed characters (letters, numbers, _ - .)
+      const usernameRegex = /^[a-zA-Z0-9._-]+$/;
+      if (!usernameRegex.test(usernameInput)) {
+        setMessage(
+          "Username can only contain letters, numbers, and the characters: _ - ."
+        );
+        return;
+      }
+
+      // Check if username is valid (not just whitespace)
+      if (usernameInput.trim().length === 0) {
+        setMessage("Username cannot be empty.");
+        return;
+      }
+    }
+
+    // Validate avatar image size if provided
+    if (selectedImage) {
+      const dataUrlMatch = selectedImage.match(
+        /^data:([a-zA-Z0-9/-]+);base64,(.*)$/
+      );
+      if (dataUrlMatch) {
+        const base64Data = dataUrlMatch[2];
+        const estimatedSizeBytes = (base64Data.length * 3) / 4;
+        const estimatedSizeMB = estimatedSizeBytes / (1024 * 1024);
+
+        if (estimatedSizeMB > 2) {
+          setMessage("Avatar image must be less than 2MB.");
+          return;
+        }
+      }
     }
 
     const avatarData = {
       name: usernameInput || null,
-      image: selectedImage,
+      image: selectedImage || null,
       userId: session.user.id,
     };
 
@@ -225,14 +263,19 @@ export default function Page() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        console.error("Failed to update avatar:", errorData.error);
-        alert("Failed to update avatar. Please try again.");
+        console.error("Failed to update profile:", errorData.error);
+        setMessage(
+          errorData.error || "Failed to update profile. Please try again."
+        );
       } else {
-        router.push("/calendar");
+        setMessage("Profile updated successfully! Redirecting...");
+        setTimeout(() => router.push("/calendar"), 1000);
       }
     } catch (error) {
-      console.error("Error updating avatar:", error);
-      alert("An error occurred while updating your avatar. Please try again.");
+      console.error("Error updating profile:", error);
+      setMessage(
+        "An error occurred while updating your profile. Please try again."
+      );
     }
   };
 
@@ -314,17 +357,15 @@ export default function Page() {
                   onChange={handleFileChange}
                 />
               </div>
-              {fileError && (
-                <div className="text-white mt-2 text-sm">{fileError}</div>
+              {message && (
+                <div className="text-white mt-2 text-sm">{message}</div>
               )}
               <div onClick={handleContinue}>
                 <GreenButton
                   onClick={handleContinue}
-                  disabled={!isUsernameValid || isUsernameChecking}
+                  disabled={isUsernameChecking}
                   className={`mt-8 p-[1.25rem!important] text-black w-full ${
-                    isUsernameValid && !isUsernameChecking
-                      ? ""
-                      : "opacity-50 cursor-not-allowed"
+                    !isUsernameChecking ? "" : "opacity-50 cursor-not-allowed"
                   }`}
                 >
                   {isUsernameChecking ? "Checking..." : "Continue"}
