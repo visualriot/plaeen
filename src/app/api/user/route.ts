@@ -1,9 +1,16 @@
 import { NextResponse, NextRequest } from "next/server";
-import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
 import {
-  validateImageBase64,
-  validateStringField,
-} from "@/lib/utils/imageValidation";
+  auth,
+  prisma,
+  rateLimiter,
+  rateLimitResponse,
+  withValidation,
+} from "@/lib/api";
+import {
+  UpdateUserSchema,
+  type UpdateUserInput,
+} from "@/lib/middleware/validationSchemas";
+import { ValidatedRequest } from "@/lib/middleware/validation";
 
 // GET: Retrieve details for the logged-in user
 export async function GET(req: Request) {
@@ -43,8 +50,10 @@ export async function GET(req: Request) {
   }
 }
 
-// POST: Update the logged-in user's data
-export async function POST(req: Request) {
+// POST: Update the logged-in user's data (with automatic request validation)
+export const POST = withValidation(UpdateUserSchema, postHandler);
+
+async function postHandler(req: ValidatedRequest<UpdateUserInput>) {
   try {
     const session = await auth();
 
@@ -65,21 +74,11 @@ export async function POST(req: Request) {
       return rateLimitResponse(retryAfter);
     }
 
-    const body = await req.json(); // Parse the incoming request body
-    const { name, image } = body;
+    const { name, image } = req.validatedData;
 
     // Validate name if provided
     if (name) {
-      const nameValidation = validateStringField(name, "username", 25);
-      if (!nameValidation.valid) {
-        return NextResponse.json(
-          { error: nameValidation.error },
-          { status: 400 }
-        );
-      }
-
       // ✅ OPTIMIZATION: Check uniqueness only if name is different from current
-      // Fetch current user to compare
       const currentUser = await prisma.user.findUnique({
         where: { id: userId },
         select: { name: true },
@@ -104,9 +103,8 @@ export async function POST(req: Request) {
       }
     }
 
-    // Validate image if provided (avatar is optional)
+    // Validate image size if provided (avatar is optional)
     if (image) {
-      // Check if image is a data URL and validate size
       const dataUrlMatch = image.match(/^data:([a-zA-Z0-9/-]+);base64,(.*)$/);
       if (dataUrlMatch) {
         const base64Data = dataUrlMatch[2];
@@ -120,14 +118,6 @@ export async function POST(req: Request) {
             { status: 400 }
           );
         }
-      }
-
-      const imageValidation = validateImageBase64(image, "avatar");
-      if (!imageValidation.valid) {
-        return NextResponse.json(
-          { error: imageValidation.error },
-          { status: 400 }
-        );
       }
     }
 
@@ -150,13 +140,6 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: "Username is already taken", code: "DUPLICATE_USERNAME" },
         { status: 409 }
-      );
-    }
-
-    if (errorMessage.includes("JSON")) {
-      return NextResponse.json(
-        { error: "Invalid request body format", code: "INVALID_JSON" },
-        { status: 400 }
       );
     }
 

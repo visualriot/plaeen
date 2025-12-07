@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
 import {
-  validateImageBase64,
-  validateStringField,
-} from "@/lib/utils/imageValidation";
+  auth,
+  prisma,
+  rateLimiter,
+  rateLimitResponse,
+  withValidation,
+} from "@/lib/api";
+import {
+  CreateTeamSchema,
+  UpdateTeamSchema,
+  type CreateTeamInput,
+  type UpdateTeamInput,
+} from "@/lib/middleware/validationSchemas";
+import { ValidatedRequest } from "@/lib/middleware/validation";
 
 // GET: Retrieve details for a specific team by its ID --------------------------------------------------
 export async function GET(req: NextRequest) {
@@ -41,7 +50,9 @@ export async function GET(req: NextRequest) {
 }
 
 // CREATE TEAM (POST) -----------------------------------------------------------------------
-export async function POST(req: Request) {
+export const POST = withValidation(CreateTeamSchema, postHandler);
+
+async function postHandler(req: ValidatedRequest<CreateTeamInput>) {
   try {
     const session = await auth();
 
@@ -62,25 +73,7 @@ export async function POST(req: Request) {
       return rateLimitResponse(retryAfter);
     }
 
-    const body = await req.json();
-    const { name, avatar } = body;
-
-    // Validate input
-    if (!name || !avatar || !userId) {
-      return NextResponse.json(
-        { error: "Team name and avatar are required", code: "MISSING_FIELDS" },
-        { status: 422 }
-      );
-    }
-
-    // Validate team name
-    const teamNameValidation = validateStringField(name, "Team Name", 30);
-    if (!teamNameValidation.valid) {
-      return NextResponse.json(
-        { error: teamNameValidation.error, code: "VALIDATION_FAILED" },
-        { status: 422 }
-      );
-    }
+    const { name, avatar } = req.validatedData;
 
     // Create a new team
     const newTeam = await prisma.team.create({
@@ -95,13 +88,6 @@ export async function POST(req: Request) {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Error creating team:", errorMessage);
-
-    if (errorMessage.includes("JSON")) {
-      return NextResponse.json(
-        { error: "Invalid request body format", code: "INVALID_JSON" },
-        { status: 400 }
-      );
-    }
 
     if (errorMessage.includes("Unique constraint")) {
       return NextResponse.json(
@@ -118,7 +104,9 @@ export async function POST(req: Request) {
 }
 
 // PUT: Update a Team belonging to a User --------------------------------------------------------
-export async function PUT(req: NextRequest) {
+export const PUT = withValidation(UpdateTeamSchema, putHandler);
+
+async function putHandler(req: ValidatedRequest<UpdateTeamInput>) {
   try {
     const session = await auth();
 
@@ -126,22 +114,12 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
-
-    // Parse request body
-    const body = await req.json();
-    const { teamId, teamName, image } = body;
-
-    if (!teamId || !teamName) {
-      return NextResponse.json(
-        { error: "Team ID and Team Name are required", code: "MISSING_FIELDS" },
-        { status: 422 }
-      );
-    }
+    const userId = session.user.id;
+    const { teamId, teamName, image } = req.validatedData;
 
     // Verify team ownership
     const team = await prisma.team.findUnique({
-      where: { id: parseInt(teamId, 10) },
+      where: { id: teamId },
     });
 
     if (!team) {
@@ -166,7 +144,7 @@ export async function PUT(req: NextRequest) {
     if (image) updateData.image = image;
 
     const updatedTeam = await prisma.team.update({
-      where: { id: parseInt(teamId, 10) },
+      where: { id: teamId },
       data: updateData,
     });
 
@@ -174,13 +152,6 @@ export async function PUT(req: NextRequest) {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Error updating team:", errorMessage);
-
-    if (errorMessage.includes("JSON")) {
-      return NextResponse.json(
-        { error: "Invalid request body format", code: "INVALID_JSON" },
-        { status: 400 }
-      );
-    }
 
     if (errorMessage.includes("Unique constraint")) {
       return NextResponse.json(

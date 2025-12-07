@@ -1,7 +1,18 @@
 import { NextResponse } from "next/server";
-import { auth, prisma, rateLimiter, getClientIp, rateLimitResponse } from "@/lib/api";
+import {
+  auth,
+  prisma,
+  rateLimiter,
+  rateLimitResponse,
+  withValidation,
+} from "@/lib/api";
+import {
+  AddToWishlistSchema,
+  type AddToWishlistInput,
+} from "@/lib/middleware/validationSchemas";
+import { ValidatedRequest } from "@/lib/middleware/validation";
 
-// GET: Fetch all games from wish list for the current user (GET method) -------------------------------------------------------------------------
+// GET: Fetch all games from wish list for the current user (GET method)
 export async function GET(req: Request) {
   try {
     const session = await auth();
@@ -38,7 +49,9 @@ export async function GET(req: Request) {
 }
 
 // ADD GAME TO WISH LIST (POST) -----------------------------------------------------------------------
-export async function POST(req: Request) {
+export const POST = withValidation(AddToWishlistSchema, postHandler);
+
+async function postHandler(req: ValidatedRequest<AddToWishlistInput>) {
   try {
     // ✅ SECURITY: Rate limit wishlist modifications (20 per minute per user)
     const session = await auth();
@@ -58,41 +71,12 @@ export async function POST(req: Request) {
       return rateLimitResponse(retryAfter);
     }
 
-    const body = await req.json();
-    const {
-      gameId,
-      gameName,
-      backgroundImage,
-      genres,
-      platforms,
-      rating,
-      teamId,
-      team,
-    } = body;
-
-    // Validate required fields
-    if (!userId || !gameId || !gameName) {
-      return NextResponse.json(
-        { error: "Game ID and name are required", code: "MISSING_FIELDS" },
-        { status: 422 }
-      );
-    }
-
-    // Convert gameId to integer if necessary
-    const parsedGameId = parseInt(gameId, 10);
-
-    if (isNaN(parsedGameId)) {
-      return NextResponse.json(
-        { error: "Invalid game ID format", code: "INVALID_PARAM" },
-        { status: 422 }
-      );
-    }
-
-    const parsedTeamId = parseInt(teamId, 10);
+    const { gameId, gameName, backgroundImage, genres, teamId } =
+      req.validatedData;
 
     // Check if the game is already in wishlist for this user
     const existingFavourite = await prisma.favouritedGame.findFirst({
-      where: { userId, gameId: parsedGameId },
+      where: { userId, gameId },
     });
 
     if (existingFavourite) {
@@ -109,14 +93,11 @@ export async function POST(req: Request) {
     const favouritedGame = await prisma.favouritedGame.create({
       data: {
         userId,
-        gameId: parsedGameId,
+        gameId,
         gameName,
-        backgroundImage,
-        genres,
-        platforms,
-        rating,
-        teamId: parsedTeamId,
-        team,
+        backgroundImage: backgroundImage || null,
+        genres: genres || null,
+        teamId: teamId || null,
       },
     });
 
@@ -124,13 +105,6 @@ export async function POST(req: Request) {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Error adding game to wishlist:", errorMessage);
-
-    if (errorMessage.includes("JSON")) {
-      return NextResponse.json(
-        { error: "Invalid request body format", code: "INVALID_JSON" },
-        { status: 400 }
-      );
-    }
 
     return NextResponse.json(
       { error: "Failed to add game to wishlist", code: "ADD_FAILED" },

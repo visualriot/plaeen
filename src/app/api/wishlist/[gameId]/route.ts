@@ -1,8 +1,26 @@
 import { NextResponse } from "next/server";
-import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
+import {
+  auth,
+  prisma,
+  rateLimiter,
+  rateLimitResponse,
+  withValidation,
+} from "@/lib/api";
+import { z } from "zod";
+import { ValidatedRequest } from "@/lib/middleware/validation";
+
+const RemoveFromWishlistSchema = z.object({
+  gameId: z
+    .union([z.string(), z.number()])
+    .transform((val) => (typeof val === "string" ? parseInt(val, 10) : val)),
+});
+
+type RemoveFromWishlistInput = z.infer<typeof RemoveFromWishlistSchema>;
 
 // REMOVE GAME FROM WISH LIST (DELETE) --------------------------------------------------------------
-export async function DELETE(req: Request) {
+export const DELETE = withValidation(RemoveFromWishlistSchema, deleteHandler);
+
+async function deleteHandler(req: ValidatedRequest<RemoveFromWishlistInput>) {
   const session = await auth();
 
   if (!session?.user?.id) {
@@ -23,28 +41,11 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    const body = await req.json();
-    const { gameId } = body;
-
-    if (!gameId) {
-      return NextResponse.json(
-        { error: "Game ID is required", code: "MISSING_FIELDS" },
-        { status: 422 }
-      );
-    }
-
-    // Convert gameId to integer if necessary
-    const parsedGameId = parseInt(gameId, 10);
-    if (isNaN(parsedGameId)) {
-      return NextResponse.json(
-        { error: "Invalid game ID format", code: "INVALID_PARAM" },
-        { status: 422 }
-      );
-    }
+    const { gameId } = req.validatedData;
 
     // Remove game from wishlist for this user
     const result = await prisma.favouritedGame.deleteMany({
-      where: { userId, gameId: parsedGameId },
+      where: { userId, gameId },
     });
 
     if (result.count === 0) {
@@ -61,13 +62,6 @@ export async function DELETE(req: Request) {
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
     console.error("Error removing game from wishlist:", errorMessage);
-
-    if (errorMessage.includes("JSON")) {
-      return NextResponse.json(
-        { error: "Invalid request body format", code: "INVALID_JSON" },
-        { status: 400 }
-      );
-    }
 
     return NextResponse.json(
       { error: "Failed to remove game from wishlist", code: "DELETE_FAILED" },
