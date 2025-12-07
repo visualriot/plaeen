@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import {
   validateImageBase64,
   validateStringField,
@@ -60,7 +61,7 @@ export async function GET(req: Request, props: Props) {
     return NextResponse.json(team, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error fetching team:", errorMessage);
+    logger.error("Error fetching team", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to fetch team", code: "FETCH_FAILED" },
       { status: 500 }
@@ -155,7 +156,7 @@ export async function PUT(req: NextRequest, props: Props) {
     return NextResponse.json(updatedTeam, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error updating team:", errorMessage);
+    logger.error("Error updating team", { error: errorMessage });
 
     if (errorMessage.includes("JSON")) {
       return NextResponse.json(
@@ -239,7 +240,7 @@ export async function DELETE(req: NextRequest, props: Props) {
     return NextResponse.json(deletedTeam, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error deleting team:", errorMessage);
+    logger.error("Error deleting team", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to delete team", code: "DELETE_FAILED" },
       { status: 500 }

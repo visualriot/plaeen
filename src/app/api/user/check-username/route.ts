@@ -1,13 +1,7 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { prisma, rateLimiter, getClientIp, rateLimitResponse } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import { validateStringField } from "@/lib/utils/imageValidation";
-import {
-  rateLimiter,
-  getClientIp,
-  rateLimitResponse,
-} from "@/lib/utils/rateLimit";
-
-const prisma = db;
 
 export async function GET(req: Request) {
   // ✅ SECURITY: Rate limit username checks (10 per minute per IP)
@@ -42,7 +36,6 @@ export async function GET(req: Request) {
   }
 
   try {
-    console.log("Checking username uniqueness for:", username);
     const user = await prisma.user.findFirst({
       where: { name: username.trim() },
     });
@@ -50,7 +43,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ isAvailable }, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error checking username uniqueness:", errorMessage);
+    logger.error("Error checking username uniqueness", { error: errorMessage });
     return NextResponse.json(
       {
         error: "Failed to check username availability",

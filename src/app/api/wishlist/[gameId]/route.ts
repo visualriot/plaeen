@@ -6,6 +6,7 @@ import {
   rateLimitResponse,
   withValidation,
 } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import { z } from "zod";
 import { ValidatedRequest } from "@/lib/middleware/validation";
 
@@ -61,7 +62,7 @@ async function deleteHandler(req: ValidatedRequest<RemoveFromWishlistInput>) {
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error removing game from wishlist:", errorMessage);
+    logger.error("Error removing game from wishlist", { error: errorMessage });
 
     return NextResponse.json(
       { error: "Failed to remove game from wishlist", code: "DELETE_FAILED" },

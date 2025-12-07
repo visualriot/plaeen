@@ -6,6 +6,7 @@ import {
   rateLimitResponse,
   withValidation,
 } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import {
   UpdateUserSchema,
   type UpdateUserInput,
@@ -39,7 +40,7 @@ export async function GET(req: Request) {
     return NextResponse.json(user, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error fetching user:", errorMessage);
+    logger.error("Error fetching user", { error: errorMessage });
     return NextResponse.json(
       {
         error: "Failed to fetch user profile",
@@ -133,7 +134,7 @@ async function postHandler(req: ValidatedRequest<UpdateUserInput>) {
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error updating user:", errorMessage);
+    logger.error("Error updating user", { error: errorMessage });
 
     // Distinguish between different error types
     if (errorMessage.includes("Unique constraint failed")) {

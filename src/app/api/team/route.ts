@@ -6,6 +6,7 @@ import {
   rateLimitResponse,
   withValidation,
 } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import {
   CreateTeamSchema,
   UpdateTeamSchema,
@@ -38,7 +39,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json(teams, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error fetching teams:", errorMessage);
+    logger.error("Error fetching teams", { error: errorMessage });
     return NextResponse.json(
       {
         error: "Failed to fetch user teams",
@@ -87,7 +88,7 @@ async function postHandler(req: ValidatedRequest<CreateTeamInput>) {
     return NextResponse.json(newTeam, { status: 201 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error creating team:", errorMessage);
+    logger.error("Error creating team", { error: errorMessage });
 
     if (errorMessage.includes("Unique constraint")) {
       return NextResponse.json(
@@ -151,7 +152,7 @@ async function putHandler(req: ValidatedRequest<UpdateTeamInput>) {
     return NextResponse.json(updatedTeam, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error updating team:", errorMessage);
+    logger.error("Error updating team", { error: errorMessage });
 
     if (errorMessage.includes("Unique constraint")) {
       return NextResponse.json(

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth, prisma } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 
 export async function GET(req: Request) {
   try {
@@ -35,11 +36,10 @@ export async function GET(req: Request) {
       },
     });
 
-    console.log("Fetched team users: ", teamPlayers);
     return NextResponse.json(teamPlayers);
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error fetching team players:", errorMessage);
+    logger.error("Error fetching team players", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to fetch team players", code: "FETCH_FAILED" },
       { status: 500 }
@@ -95,7 +95,7 @@ export async function POST(req: Request) {
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error adding player:", errorMessage);
+    logger.error("Error adding player", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to add player", code: "ADD_FAILED" },
       { status: 500 }
@@ -161,7 +161,7 @@ export async function PUT(req: Request) {
     }
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error updating player status:", errorMessage);
+    logger.error("Error updating player status", { error: errorMessage });
 
     if (errorMessage.includes("JSON")) {
       return NextResponse.json(
@@ -176,45 +176,3 @@ export async function PUT(req: Request) {
     );
   }
 }
-
-// confirmed players ----------------------------------------------------------
-// export async function POST(req: Request) {
-//   try {
-// const session = await auth();
-
-// if (!session?.user?.id) {
-//   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-// }
-
-// const userId = session.user.id; // Get userId from session for security
-//     const { teamId } = await req.json();
-
-//     if (!teamId || !userId) {
-//       return NextResponse.json(
-//         { error: "Team ID and User ID are required" },
-//         { status: 400 }
-//       );
-//     }
-
-//     // Update player's status to confirmed
-//     const updatedPlayer = await prisma.teamUser.update({
-//       where: {
-//         teamId_userId: {
-//           teamId: parseInt(teamId),
-//           userId: userId,
-//         },
-//       },
-//       data: {
-//         status: "confirmed",
-//       },
-//     });
-
-//     return NextResponse.json(updatedPlayer, { status: 200 });
-//   } catch (error) {
-//     console.error("Error confirming player:", error);
-//     return NextResponse.json(
-//       { error: "Failed to confirm player" },
-//       { status: 500 }
-//     );
-//   }
-// }

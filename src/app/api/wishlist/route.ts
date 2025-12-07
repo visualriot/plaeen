@@ -6,6 +6,7 @@ import {
   rateLimitResponse,
   withValidation,
 } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import {
   AddToWishlistSchema,
   type AddToWishlistInput,
@@ -40,7 +41,7 @@ export async function GET(req: Request) {
     return NextResponse.json(favouritedGames, { status: 200 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error fetching favourited games:", errorMessage);
+    logger.error("Error fetching favourited games", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to fetch wishlist", code: "FETCH_FAILED" },
       { status: 500 }
@@ -104,7 +105,7 @@ async function postHandler(req: ValidatedRequest<AddToWishlistInput>) {
     return NextResponse.json(favouritedGame, { status: 201 });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error adding game to wishlist:", errorMessage);
+    logger.error("Error adding game to wishlist", { error: errorMessage });
 
     return NextResponse.json(
       { error: "Failed to add game to wishlist", code: "ADD_FAILED" },
