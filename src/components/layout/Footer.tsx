@@ -64,25 +64,29 @@ const Footer: React.FC<FooterProps> = ({
             </Link>
           </div>
           <div className="flex flex-col space-y-3 sm:flex-row sm:space-y-0 sm:space-x-16 mb-10 text-sm font-sofia font-light justify-center items-center">
-            <Link href="#" legacyBehavior>
-              <a className="hover:text-neonGreen transition duration-300">
-                Cookie Policy
-              </a>
+            <Link
+              href="#"
+              className="hover:text-neonGreen transition duration-300"
+            >
+              Cookie Policy
             </Link>
-            <Link href="#" legacyBehavior>
-              <a className="hover:text-neonGreen transition duration-300">
-                Terms of Use
-              </a>
+            <Link
+              href="#"
+              className="hover:text-neonGreen transition duration-300"
+            >
+              Terms of Use
             </Link>
-            <Link href="#" legacyBehavior>
-              <a className="hover:text-neonGreen transition duration-300">
-                Plaeen & Privacy
-              </a>
+            <Link
+              href="#"
+              className="hover:text-neonGreen transition duration-300"
+            >
+              Plaeen & Privacy
             </Link>
-            <Link href="#" legacyBehavior>
-              <a className="hover:text-neonGreen transition duration-300">
-                Contact Us
-              </a>
+            <Link
+              href="#"
+              className="hover:text-neonGreen transition duration-300"
+            >
+              Contact Us
             </Link>
           </div>
           <div className="text-xs opacity-70 text-white font-sofia font-extralight mb-5">
