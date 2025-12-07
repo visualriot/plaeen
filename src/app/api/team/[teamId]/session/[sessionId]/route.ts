@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-
-const prisma = db;
+import { auth, prisma } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 
 interface Params {
   teamId: string;
@@ -68,7 +66,9 @@ export async function GET(req: NextRequest, props: Props) {
 
     return NextResponse.json(gameSessions || [], { status: 200 });
   } catch (error) {
-    console.error("Error fetching team or game sessions:", error);
+    logger.error("Error fetching team or game sessions", {
+      error: String(error),
+    });
     return NextResponse.json(
       { error: "Failed to fetch team or game sessions" },
       { status: 500 }
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest, props: Props) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error adding game to team:", error);
+    logger.error("Error adding game to team", { error: String(error) });
     return NextResponse.json(
       { error: "Failed to add game to team schedule" },
       { status: 500 }

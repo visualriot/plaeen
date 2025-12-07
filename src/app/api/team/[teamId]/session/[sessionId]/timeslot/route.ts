@@ -1,10 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
+import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 import { TimeSlotState } from "@/types/TimeSlotState";
-import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
-
-const prisma = db;
 
 // GET: Retrieve game session details and process team calendar ------------------------------------------------------------------------------------------------------
 export async function GET(req: NextRequest) {
@@ -125,7 +122,7 @@ export async function GET(req: NextRequest) {
       })),
     });
   } catch (error) {
-    console.error("Error processing team calendar:", error);
+    logger.error("Error processing team calendar", { error: String(error) });
     return NextResponse.json(
       { error: "Internal server error" },
       { status: 500 }

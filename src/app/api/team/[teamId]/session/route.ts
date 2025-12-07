@@ -1,9 +1,6 @@
 import { NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
-
-const prisma = db;
+import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 
 interface Params {
   teamId: string;
@@ -76,7 +73,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json(newSession, { status: 201 });
   } catch (error) {
-    console.error("Error creating session:", error);
+    logger.error("Error creating session", { error: String(error) });
     return NextResponse.json(
       { error: "Failed to create session" },
       { status: 500 }
@@ -135,7 +132,9 @@ export async function GET(req: Request, props: Props) {
 
     return NextResponse.json(gameSessions || [], { status: 200 });
   } catch (error) {
-    console.error("Error fetching team or game sessions:", error);
+    logger.error("Error fetching team or game sessions", {
+      error: String(error),
+    });
     return NextResponse.json(
       { error: "Failed to fetch team or game sessions" },
       { status: 500 }
@@ -143,42 +142,4 @@ export async function GET(req: Request, props: Props) {
   }
 }
 
-// // ✅ **POST: Add a new game to the team's schedule** -----------------------------------------------------------------------------------
-// export async function POST(req: NextRequest, props: Props) {
-//   const params = await props.params;
-//   const { userId, teamId } = params;
-
-//   if (!userId || !teamId) {
-//     return NextResponse.json(
-//       { error: "Invalid userId or teamId" },
-//       { status: 400 }
-//     );
-//   }
-
-//   try {
-//     const body = await req.json();
-
-//     const newGame = await prisma.gameSession.create({
-//       data: {
-//         teamId: parseInt(teamId, 10),
-//         gameId: body.gameId,
-//         gameName: body.gameName,
-//         backgroundImage: body.backgroundImage || "",
-//         genres: body.genres || [],
-//         platforms: body.platforms || [],
-//         rating: body.rating ?? null,
-//       },
-//     });
-
-//     return NextResponse.json(
-//       { message: "Game added successfully", game: newGame },
-//       { status: 201 }
-//     );
-//   } catch (error) {
-//     console.error("Error adding game to team:", error);
-//     return NextResponse.json(
-//       { error: "Failed to add game to team schedule" },
-//       { status: 500 }
-//     );
-//   }
-// }
+// ✅ **POST: Add a new game to the team's schedule** -----------------------------------------------------------------------------------

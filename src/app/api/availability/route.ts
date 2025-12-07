@@ -1,9 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth } from "@/auth";
-import { db } from "@/lib/db";
-import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
-
-const prisma = db;
+import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
+import { logger } from "@/lib/utils/logger";
 
 interface HourState {
   [hour: number]: string;
@@ -60,7 +57,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ dayHours });
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error fetching availability:", errorMessage);
+    logger.error("Error fetching availability", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to fetch availability data", code: "FETCH_FAILED" },
       { status: 500 }
@@ -175,7 +172,7 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error saving calendar data:", errorMessage);
+    logger.error("Error saving calendar data", { error: errorMessage });
 
     if (errorMessage.includes("JSON")) {
       return NextResponse.json(
@@ -214,7 +211,7 @@ export async function DELETE(req: NextRequest) {
       where: { userId },
     });
 
-    console.log(`All availability for user ${userId} has been deleted.`);
+    logger.info(`All availability for user ${userId} has been deleted`);
 
     return NextResponse.json(
       { message: "All availability data deleted" },
@@ -222,7 +219,7 @@ export async function DELETE(req: NextRequest) {
     );
   } catch (error) {
     const errorMessage = error instanceof Error ? error.message : String(error);
-    console.error("Error deleting all availability:", errorMessage);
+    logger.error("Error deleting all availability", { error: errorMessage });
     return NextResponse.json(
       { error: "Failed to delete availability data", code: "DELETE_FAILED" },
       { status: 500 }

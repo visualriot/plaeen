@@ -3,6 +3,8 @@
  * Uses a sliding window approach with automatic cleanup
  */
 
+import { NextResponse } from "next/server";
+
 interface RateLimitStore {
   [key: string]: {
     count: number;
@@ -103,18 +105,17 @@ export function getClientIp(request: Request): string {
 /**
  * Create rate limit error response
  */
-export function rateLimitResponse(retryAfter: number) {
-  return new Response(
-    JSON.stringify({
+export function rateLimitResponse(retryAfter: number): NextResponse {
+  return NextResponse.json(
+    {
       error: "Too many requests",
       code: "RATE_LIMIT_EXCEEDED",
       retryAfter,
-    }),
+    },
     {
       status: 429,
       headers: {
         "Retry-After": retryAfter.toString(),
-        "Content-Type": "application/json",
       },
     }
   );
