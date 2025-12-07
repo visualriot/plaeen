@@ -46,7 +46,7 @@ export default function TeamSchedulePage() {
   const { id: teamId } = useParams();
   const { data: session } = useSession(); // Get the user session
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
-  const [username, setUsername] = useState<string>("");
+  const [_username, setUsername] = useState<string>("");
 
   const [isNotificationVisible, setIsNotificationVisible] = useState(true);
   const [selectedGame, setSelectedGame] = useState<GameSession | null>(null);
@@ -67,7 +67,6 @@ export default function TeamSchedulePage() {
     teamName,
     setTeamName,
     teamGames,
-    setTeamGames,
     filteredGames,
     setFilteredGames,
     mostRecentGame,

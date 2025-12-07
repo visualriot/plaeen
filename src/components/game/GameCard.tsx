@@ -47,7 +47,7 @@ const GameCard: React.FC<GameCardProps> = ({
   onFavourite,
   gameInfoUrl,
 }) => {
-  const [isFavourited, setIsFavourited] = useState(false);
+  const [_isFavourited, setIsFavourited] = useState(false);
   const { data: session } = useSession(); // Get the user session
   const router = useRouter();
 
@@ -64,40 +64,40 @@ const GameCard: React.FC<GameCardProps> = ({
 
   const { id } = useParams(); // Capture teamId from the URL
 
-  const handleFavouriteClick = () => {
-    let favouritedGames = JSON.parse(
-      localStorage.getItem("favouritedGames") || "[]"
-    );
+  // const handleFavouriteClick = () => {
+  //   let favouritedGames = JSON.parse(
+  //     localStorage.getItem("favouritedGames") || "[]"
+  //   );
 
-    if (isFavourited) {
-      // Remove the game from wishlist
-      favouritedGames = favouritedGames.filter(
-        (game: { name: string }) => game.name !== name
-      );
-      localStorage.setItem("favouritedGames", JSON.stringify(favouritedGames));
-    } else {
-      // Add the game to wishlist
-      const favouriteGameDetails = {
-        name,
-        releaseDate: formattedDate,
-        genre,
-        platform,
-        rating,
-        coverImage,
-      };
-      favouritedGames.push(favouriteGameDetails);
-      localStorage.setItem("favouritedGames", JSON.stringify(favouritedGames));
-    }
+  //   if (isFavourited) {
+  //     // Remove the game from wishlist
+  //     favouritedGames = favouritedGames.filter(
+  //       (game: { name: string }) => game.name !== name
+  //     );
+  //     localStorage.setItem("favouritedGames", JSON.stringify(favouritedGames));
+  //   } else {
+  //     // Add the game to wishlist
+  //     const favouriteGameDetails = {
+  //       name,
+  //       releaseDate: formattedDate,
+  //       genre,
+  //       platform,
+  //       rating,
+  //       coverImage,
+  //     };
+  //     favouritedGames.push(favouriteGameDetails);
+  //     localStorage.setItem("favouritedGames", JSON.stringify(favouritedGames));
+  //   }
 
-    // Store the user details (for example, username) in local storage
-    const username = localStorage.getItem("plaeenUsername");
-    if (username) {
-      localStorage.setItem("favouriteUser", username);
-    }
+  //   // Store the user details (for example, username) in local storage
+  //   const username = localStorage.getItem("plaeenUsername");
+  //   if (username) {
+  //     localStorage.setItem("favouriteUser", username);
+  //   }
 
-    setIsFavourited(!isFavourited);
-    onFavourite();
-  };
+  //   setIsFavourited(!isFavourited);
+  //   onFavourite();
+  // };
 
   const formattedDate = isValid(new Date(releaseDate))
     ? format(new Date(releaseDate), "dd MMMM yyyy")

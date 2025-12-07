@@ -9,7 +9,7 @@ interface TimeSlotBtnProps {
   state: TimeSlotState;
   displayedHour?: { hour: number; ampm: string };
   onStateChange: (day: string, hour: number, newState: TimeSlotState) => void;
-  openModal?: () => void;
+  // openModal?: () => void;
   isDragging?: boolean;
   className?: string;
 }
@@ -20,7 +20,7 @@ const TimeSlotBtn: React.FC<TimeSlotBtnProps> = ({
   displayedHour,
   state: initialState,
   onStateChange,
-  openModal,
+  // openModal,
   className = "",
   isDragging,
 }) => {
@@ -39,7 +39,7 @@ const TimeSlotBtn: React.FC<TimeSlotBtnProps> = ({
   }, [initialState]);
 
   // handle click on the button
-  const handleClick = (e: React.MouseEvent) => {
+  const handleClick = (_e: React.MouseEvent) => {
     if (isDragging) return;
 
     // If the state is not 1, 2, or 3, prevent further state changes

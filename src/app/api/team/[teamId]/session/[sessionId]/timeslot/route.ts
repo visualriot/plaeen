@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { auth, prisma, rateLimiter, rateLimitResponse } from "@/lib/api";
+import { auth, prisma } from "@/lib/api";
 import { logger } from "@/lib/utils/logger";
 import { TimeSlotState } from "@/types/TimeSlotState";
 
@@ -88,7 +88,6 @@ export async function GET(req: NextRequest) {
 
     // ✅ OPTIMIZATION: Process data more efficiently with a single pass
     const dayHours: { [key: string]: { [key: number]: string } } = {};
-    const memberCount = gameSession.team._count.teamUsers;
 
     availabilities.forEach((hourState) => {
       const day = hourState.availability.day.toISOString().split("T")[0];

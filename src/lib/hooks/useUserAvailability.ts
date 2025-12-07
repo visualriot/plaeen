@@ -1,5 +1,4 @@
 import { useEffect, useState, useCallback } from "react";
-import { useSession } from "next-auth/react";
 
 interface CalendarData {
   [day: string]: {
@@ -11,8 +10,6 @@ export function useUserAvailability() {
   const [isLoading, setIsLoading] = useState(true);
   const [userAvailability, setUserAvailability] = useState<CalendarData>({});
   const [error, setError] = useState<string | null>(null);
-
-  const { data: session } = useSession();
 
   const fetchUserAvailability = useCallback(async () => {
     try {

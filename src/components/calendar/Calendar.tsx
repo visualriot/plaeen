@@ -27,7 +27,6 @@ import {
   isBefore,
 } from "date-fns";
 import { useState, useEffect, useRef } from "react";
-import CalendarSkeleton from "./MobileCalendarSkeleton";
 
 interface CalendarProps {
   dayHours: { [key: string]: { [key: number]: string } };
