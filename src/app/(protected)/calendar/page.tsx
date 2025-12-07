@@ -108,7 +108,6 @@ export default function Page() {
   // SAVE CALENDAR DATA
 
   const handleSaveCalendar = () => {
-    const day = new Date();
     const weekKey = format(
       startOfWeek(currentDate, { weekStartsOn: 1 }),
       "yyy-MM-dd"
