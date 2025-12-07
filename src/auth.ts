@@ -3,6 +3,10 @@ import { authOptions } from "@/auth.config";
 import { db } from "@/lib/db";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import { getUserById } from "@/lib/data/user";
+import { assertValidEnvironment } from "@/lib/env";
+
+// ✅ VALIDATION: Ensure all required environment variables are set at startup
+assertValidEnvironment();
 
 export const { auth, handlers, signIn, signOut } = NextAuth({
   // TODO decide on session strategy
