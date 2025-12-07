@@ -97,7 +97,9 @@ async function postHandler(req: ValidatedRequest<AddToWishlistInput>) {
         gameId,
         gameName,
         backgroundImage: backgroundImage || null,
-        genres: genres || null,
+        genres: genres || [],
+        platforms: [],
+        rating: null,
         teamId: teamId || null,
       },
     });

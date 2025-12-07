@@ -51,9 +51,9 @@ export async function GET(req: NextRequest) {
 }
 
 // CREATE TEAM (POST) -----------------------------------------------------------------------
-export const POST = withValidation(CreateTeamSchema, postHandler);
-
-async function postHandler(req: ValidatedRequest<CreateTeamInput>) {
+async function postHandler(
+  req: ValidatedRequest<CreateTeamInput>
+): Promise<NextResponse> {
   try {
     const session = await auth();
 
@@ -104,10 +104,12 @@ async function postHandler(req: ValidatedRequest<CreateTeamInput>) {
   }
 }
 
-// PUT: Update a Team belonging to a User --------------------------------------------------------
-export const PUT = withValidation(UpdateTeamSchema, putHandler);
+export const POST = withValidation(CreateTeamSchema, postHandler);
 
-async function putHandler(req: ValidatedRequest<UpdateTeamInput>) {
+// PUT: Update a Team belonging to a User --------------------------------------------------------
+async function putHandler(
+  req: ValidatedRequest<UpdateTeamInput>
+): Promise<NextResponse> {
   try {
     const session = await auth();
 
@@ -167,3 +169,5 @@ async function putHandler(req: ValidatedRequest<UpdateTeamInput>) {
     );
   }
 }
+
+export const PUT = withValidation(UpdateTeamSchema, putHandler);

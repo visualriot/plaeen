@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ZodSchema } from "zod";
 
 export interface ValidatedRequest<T = any> extends NextRequest {
-  validatedData?: T;
+  validatedData: T;
 }
 
 /**
