@@ -86,8 +86,24 @@ export async function POST(req: Request) {
       }
     }
 
-    // Validate image if provided
+    // Validate image if provided (avatar is optional)
     if (image) {
+      // Check if image is a data URL and validate size
+      const dataUrlMatch = image.match(/^data:([a-zA-Z0-9/-]+);base64,(.*)$/);
+      if (dataUrlMatch) {
+        const base64Data = dataUrlMatch[2];
+        // Base64 encoded data is roughly 33% larger than original
+        const estimatedSizeBytes = (base64Data.length * 3) / 4;
+        const estimatedSizeMB = estimatedSizeBytes / (1024 * 1024);
+
+        if (estimatedSizeMB > 2) {
+          return NextResponse.json(
+            { error: "Avatar image must be less than 2MB" },
+            { status: 400 }
+          );
+        }
+      }
+
       const imageValidation = validateImageBase64(image, "avatar");
       if (!imageValidation.valid) {
         return NextResponse.json(

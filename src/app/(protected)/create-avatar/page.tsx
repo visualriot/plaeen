@@ -205,14 +205,50 @@ export default function Page() {
       return;
     }
 
-    if (!selectedImage) {
-      alert("Please select an avatar image.");
-      return;
+    // Validate username on client side before sending
+    if (usernameInput) {
+      // Check length
+      if (usernameInput.length > 25) {
+        alert("Username must be less than 25 characters.");
+        return;
+      }
+
+      // Check for allowed characters (letters, numbers, _ - .)
+      const usernameRegex = /^[a-zA-Z0-9._-]+$/;
+      if (!usernameRegex.test(usernameInput)) {
+        alert(
+          "Username can only contain letters, numbers, and the characters: _ - ."
+        );
+        return;
+      }
+
+      // Check if username is valid (not just whitespace)
+      if (usernameInput.trim().length === 0) {
+        alert("Username cannot be empty.");
+        return;
+      }
+    }
+
+    // Validate avatar image size if provided
+    if (selectedImage) {
+      const dataUrlMatch = selectedImage.match(
+        /^data:([a-zA-Z0-9/-]+);base64,(.*)$/
+      );
+      if (dataUrlMatch) {
+        const base64Data = dataUrlMatch[2];
+        const estimatedSizeBytes = (base64Data.length * 3) / 4;
+        const estimatedSizeMB = estimatedSizeBytes / (1024 * 1024);
+
+        if (estimatedSizeMB > 2) {
+          alert("Avatar image must be less than 2MB.");
+          return;
+        }
+      }
     }
 
     const avatarData = {
       name: usernameInput || null,
-      image: selectedImage,
+      image: selectedImage || null,
       userId: session.user.id,
     };
 
@@ -225,14 +261,14 @@ export default function Page() {
 
       if (!response.ok) {
         const errorData = await response.json();
-        console.error("Failed to update avatar:", errorData.error);
-        alert("Failed to update avatar. Please try again.");
+        console.error("Failed to update profile:", errorData.error);
+        alert(errorData.error || "Failed to update profile. Please try again.");
       } else {
         router.push("/calendar");
       }
     } catch (error) {
-      console.error("Error updating avatar:", error);
-      alert("An error occurred while updating your avatar. Please try again.");
+      console.error("Error updating profile:", error);
+      alert("An error occurred while updating your profile. Please try again.");
     }
   };
 
@@ -320,11 +356,9 @@ export default function Page() {
               <div onClick={handleContinue}>
                 <GreenButton
                   onClick={handleContinue}
-                  disabled={!isUsernameValid || isUsernameChecking}
+                  disabled={isUsernameChecking}
                   className={`mt-8 p-[1.25rem!important] text-black w-full ${
-                    isUsernameValid && !isUsernameChecking
-                      ? ""
-                      : "opacity-50 cursor-not-allowed"
+                    !isUsernameChecking ? "" : "opacity-50 cursor-not-allowed"
                   }`}
                 >
                   {isUsernameChecking ? "Checking..." : "Continue"}
