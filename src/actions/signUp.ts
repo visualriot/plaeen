@@ -7,6 +7,8 @@ import { getUserByEmail } from "@/lib/data/user";
 import { sendVerificationEmail } from "@/lib/mail";
 import { generateVerificationToken } from "@/lib/tokens";
 import { randomBytes } from "crypto";
+import { rateLimiter } from "@/lib/utils/rateLimit";
+import { headers } from "next/headers";
 
 // ✅ FIXED: Generate a unique temporary username (deterministic, no loop)
 const generateTemporaryUsername = async (): Promise<string> => {
@@ -26,6 +28,24 @@ export const signUp = async (values: z.infer<typeof SignUpSchema>) => {
   }
 
   const { email, password } = validatedFields.data;
+
+  // ✅ SECURITY: Rate limit signup attempts (3 per minute per IP)
+  const headersList = await headers();
+  const clientIp =
+    headersList.get("x-forwarded-for")?.split(",")[0].trim() ||
+    headersList.get("x-real-ip") ||
+    "unknown";
+  const { isLimited, retryAfter } = rateLimiter.check(
+    `signup:${clientIp}`,
+    3,
+    60
+  );
+
+  if (isLimited) {
+    return {
+      error: `Too many signup attempts. Please try again in ${retryAfter} seconds.`,
+    };
+  }
   const hashedPassword = await bcrypt.hash(password, 10);
 
   const existingUser = await getUserByEmail(email);

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
@@ -77,7 +78,18 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
+    const userId = session.user.id;
+
+    // ✅ SECURITY: Rate limit calendar updates (30 per minute per user)
+    const { isLimited, retryAfter } = rateLimiter.check(
+      `availability-post:${userId}`,
+      30,
+      60
+    );
+
+    if (isLimited) {
+      return rateLimitResponse(retryAfter);
+    }
 
     const { calendarData }: { calendarData: CalendarData } = await req.json();
 

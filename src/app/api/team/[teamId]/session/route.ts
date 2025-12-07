@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
+import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
@@ -19,6 +20,19 @@ export async function POST(request: Request) {
 
     if (!session?.user?.id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const userId = session.user.id;
+
+    // ✅ SECURITY: Rate limit game session creation (20 per minute per user)
+    const { isLimited, retryAfter } = rateLimiter.check(
+      `session-post:${userId}`,
+      20,
+      60
+    );
+
+    if (isLimited) {
+      return rateLimitResponse(retryAfter);
     }
 
     const body = await request.json();

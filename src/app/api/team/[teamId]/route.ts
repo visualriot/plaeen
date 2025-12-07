@@ -5,6 +5,7 @@ import {
   validateImageBase64,
   validateStringField,
 } from "@/lib/utils/imageValidation";
+import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
@@ -90,7 +91,19 @@ export async function PUT(req: NextRequest, props: Props) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
+    const userId = session.user.id;
+
+    // ✅ SECURITY: Rate limit team updates (15 per minute per user)
+    const { isLimited, retryAfter } = rateLimiter.check(
+      `team-put:${userId}`,
+      15,
+      60
+    );
+
+    if (isLimited) {
+      return rateLimitResponse(retryAfter);
+    }
+
     // Parse request body
     const { teamName, image } = await req.json();
 
@@ -188,7 +201,19 @@ export async function DELETE(req: NextRequest, props: Props) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
+    const userId = session.user.id;
+
+    // ✅ SECURITY: Rate limit team deletions (5 per minute per user)
+    const { isLimited, retryAfter } = rateLimiter.check(
+      `team-delete:${userId}`,
+      5,
+      60
+    );
+
+    if (isLimited) {
+      return rateLimitResponse(retryAfter);
+    }
+
     // Verify the team belongs to this user
     const team = await prisma.team.findUnique({
       where: { id: parseInt(teamId, 10) },

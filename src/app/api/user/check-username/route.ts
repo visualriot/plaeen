@@ -1,10 +1,27 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { validateStringField } from "@/lib/utils/imageValidation";
+import {
+  rateLimiter,
+  getClientIp,
+  rateLimitResponse,
+} from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
 export async function GET(req: Request) {
+  // ✅ SECURITY: Rate limit username checks (10 per minute per IP)
+  const clientIp = getClientIp(req);
+  const { isLimited, retryAfter } = rateLimiter.check(
+    `check-username:${clientIp}`,
+    10,
+    60
+  );
+
+  if (isLimited) {
+    return rateLimitResponse(retryAfter);
+  }
+
   const url = new URL(req.url);
   const username = url.searchParams.get("username");
 

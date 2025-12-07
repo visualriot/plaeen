@@ -5,6 +5,7 @@ import {
   validateImageBase64,
   validateStringField,
 } from "@/lib/utils/imageValidation";
+import { rateLimiter, rateLimitResponse } from "@/lib/utils/rateLimit";
 
 const prisma = db;
 
@@ -52,7 +53,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const userId = session.user.id; // Get userId from session for security
+    const userId = session.user.id;
+
+    // ✅ SECURITY: Rate limit team creation (10 per minute per user)
+    const { isLimited, retryAfter } = rateLimiter.check(
+      `team-post:${userId}`,
+      10,
+      60
+    );
+
+    if (isLimited) {
+      return rateLimitResponse(retryAfter);
+    }
 
     const body = await req.json();
     const { name, avatar } = body;

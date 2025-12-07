@@ -9,6 +9,8 @@ import { LoginSchema } from "@/schemas";
 import { AuthError } from "next-auth";
 import { redirect } from "next/navigation";
 import * as z from "zod";
+import { rateLimiter } from "@/lib/utils/rateLimit";
+import { headers } from "next/headers";
 
 export const login = async (values: z.infer<typeof LoginSchema>) => {
   const validatedFields = LoginSchema.safeParse(values);
@@ -18,6 +20,24 @@ export const login = async (values: z.infer<typeof LoginSchema>) => {
   }
 
   const { email, password } = validatedFields.data;
+
+  // ✅ SECURITY: Rate limit login attempts (5 per minute per IP)
+  const headersList = await headers();
+  const clientIp =
+    headersList.get("x-forwarded-for")?.split(",")[0].trim() ||
+    headersList.get("x-real-ip") ||
+    "unknown";
+  const { isLimited, retryAfter } = rateLimiter.check(
+    `login:${clientIp}`,
+    5,
+    60
+  );
+
+  if (isLimited) {
+    return {
+      error: `Too many login attempts. Please try again in ${retryAfter} seconds.`,
+    };
+  }
 
   const existingUser = await getUserByEmail(email);
 
