@@ -8,6 +8,8 @@ import { assertValidEnvironment } from "@/lib/env";
 // ✅ VALIDATION: Ensure all required environment variables are set at startup
 assertValidEnvironment();
 
+// pull request test
+
 export const { auth, handlers, signIn, signOut } = NextAuth({
   // TODO decide on session strategy
   adapter: PrismaAdapter(db),
